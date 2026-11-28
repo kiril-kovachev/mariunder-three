@@ -1,0 +1,389 @@
+# ESP32 RC Controller Schematic Reference
+
+## Overview
+
+Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Communicates wirelessly via NRF24L01 2.4GHz transceiver. Powered by a dual-rail supply module providing 3.3V and 5V.
+
+## Component List
+
+| Qty | Component | Notes |
+|-----|-----------|-------|
+| 1 | ESP32-DevKitC (38-pin, WROOM-32) | Main controller |
+| 2 | Dual-axis joystick module (X, Y, SW) | Analog X/Y + digital click button |
+| 2 | Potentiometer (10kΩ recommended) | Analog input |
+| 6 | Push button (momentary, NO) | Active-LOW wiring |
+| 1 | 0.96" OLED display (I2C, 4-pin: GND/VCC/SCL/SDA) | 128×64 |
+| 1 | NRF24L01 2.4GHz transceiver module | SPI interface |
+| 1 | LED (3mm or 5mm, green recommended) | Power-on indicator (always-on) |
+| 1 | LED (3mm or 5mm, blue recommended) | Connection established indicator (firmware-controlled) |
+| 1 | Active buzzer module (3.3V) | Feedback buzzer |
+| 1 | Power supply module (3.3V + 5V) | e.g. LeoBot or YwRobot MB102 |
+| 1 | BC547 (or 2N2222) NPN transistor | Buzzer driver |
+| 1 | 1N4148 signal diode | Flyback protection for buzzer |
+| — | Resistors and capacitors | See BOM section |
+
+---
+
+## ESP32-DevKitC Pin Assignment
+
+> GPIO6–11 are **reserved for internal SPI flash — do not use**.
+> GPIO34–39 are **input-only** (no internal pull-up/down, ADC use only).
+> GPIO0, GPIO2, GPIO12, GPIO15 are **strapping pins** — see Boot Safety section.
+
+| GPIO | ESP32 Pin Label | Connected To | Direction | Notes |
+|------|----------------|--------------|-----------|-------|
+| 36 | VP / ADC1_CH0 | Joystick 1 VRX (X-axis) | IN (ADC) | Input-only |
+| 39 | VN / ADC1_CH3 | Joystick 1 VRY (Y-axis) | IN (ADC) | Input-only |
+| 34 | ADC1_CH6 | Joystick 2 VRX (X-axis) | IN (ADC) | Input-only |
+| 35 | ADC1_CH7 | Joystick 2 VRY (Y-axis) | IN (ADC) | Input-only |
+| 32 | ADC1_CH4 | Potentiometer 1 wiper | IN (ADC) | |
+| 33 | ADC1_CH5 | Potentiometer 2 wiper | IN (ADC) | |
+| 25 | GPIO25 | Joystick 1 SW (button) | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 26 | GPIO26 | Joystick 2 SW (button) | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 13 | GPIO13 | Button 1 | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 14 | GPIO14 | Button 2 | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 15 | GPIO15 | Button 3 | IN | 10kΩ pull-up + 10kΩ pull-down; see Boot Safety |
+| 16 | GPIO16 | Button 4 | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 17 | GPIO17 | Button 5 | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 18 | GPIO18 | Button 6 | IN | 10kΩ pull-up to 3.3V; active-LOW |
+| 21 | GPIO21 | OLED SDA | IN/OUT (I2C) | 4.7kΩ pull-up to 3.3V (see note) |
+| 22 | GPIO22 | OLED SCL | OUT (I2C) | 4.7kΩ pull-up to 3.3V (see note) |
+| 23 | GPIO23 | NRF24L01 MOSI | OUT (SPI) | |
+| 19 | GPIO19 | NRF24L01 MISO | IN (SPI) | |
+| 5  | GPIO5  | NRF24L01 SCK | OUT (SPI) | |
+| 27 | GPIO27 | NRF24L01 CSN | OUT | Active-LOW chip select |
+| 4  | GPIO4  | NRF24L01 CE | OUT | Chip enable |
+| 2  | GPIO2  | (unused / onboard LED) | — | GPIO2 freed; onboard blue DevKitC LED remains connected but not driven by this design |
+| 0  | GPIO0  | Connection LED | OUT | 150Ω series resistor to LED2 anode; DevKitC onboard pull-up holds HIGH at boot (LED off if cathode to GND) — safe for normal boot |
+| 12 | GPIO12 | Buzzer transistor base (via 1kΩ) | OUT | 10kΩ pull-down to GND; see Boot Safety |
+
+---
+
+## Wiring Sections
+
+### 1. Power Supply and Rails
+
+```
+Power Supply Module
+│
+├── 5V output  ──────────────────────────────────► ESP32 VIN pin
+│                                                   (ESP32 onboard LDO → 3.3V internal)
+│
+└── 3.3V output ─┬── 100µF electrolytic (to GND) ─► Rail decoupling
+                 ├──► NRF24L01 VCC  (+ local 10µF + 100nF, see §6)
+                 ├──► OLED VCC      (+ local 100nF)
+                 ├──► Joystick 1 VCC (+ local 100nF)
+                 ├──► Joystick 2 VCC (+ local 100nF)
+                 ├──► Potentiometer 1 (one end)
+                 ├──► Potentiometer 2 (one end)
+                 ├──► Button pull-up network (8× 10kΩ to button pins)
+                 └──► Power LED (via 150Ω to LED anode)
+
+GND (common) ───────────────────────────────────► All component GND pins
+```
+
+### 2. Joystick Modules (×2)
+
+Each dual-axis joystick module has 5 pins: GND, VCC, VRX, VRY, SW.
+
+**Joystick 1:**
+
+| Module Pin | Connects To | Note |
+|-----------|-------------|------|
+| GND | GND rail | |
+| VCC | 3.3V rail | + 100nF ceramic cap to GND at module |
+| VRX | GPIO36 (ADC1_CH0) | X-axis analog output |
+| VRY | GPIO39 (ADC1_CH3) | Y-axis analog output |
+| SW | GPIO25 | 10kΩ pull-up to 3.3V; button shorts to GND when pressed |
+
+**Joystick 2:**
+
+| Module Pin | Connects To | Note |
+|-----------|-------------|------|
+| GND | GND rail | |
+| VCC | 3.3V rail | + 100nF ceramic cap to GND at module |
+| VRX | GPIO34 (ADC1_CH6) | X-axis analog output |
+| VRY | GPIO35 (ADC1_CH7) | Y-axis analog output |
+| SW | GPIO26 | 10kΩ pull-up to 3.3V; button shorts to GND when pressed |
+
+### 3. Potentiometers (×2)
+
+Wire each 10kΩ potentiometer as a voltage divider:
+
+| Pot Pin | Connects To | Note |
+|---------|-------------|------|
+| Pin 1 (left) | 3.3V rail | Full-scale reference |
+| Pin 2 (wiper) | GPIO32 (Pot 1) / GPIO33 (Pot 2) | Analog output 0–3.3V |
+| Pin 3 (right) | GND rail | Zero reference |
+
+### 4. Push Buttons (×6)
+
+All buttons are **active-LOW**: one terminal to GPIO, other terminal to GND. A 10kΩ pull-up resistor connects the GPIO to 3.3V. When button is pressed, GPIO reads LOW.
+
+| Button | GPIO | Pull-up | To GND via |
+|--------|------|---------|------------|
+| Button 1 | GPIO13 | 10kΩ to 3.3V | Button terminal |
+| Button 2 | GPIO14 | 10kΩ to 3.3V | Button terminal |
+| Button 3 | GPIO15 | 10kΩ to 3.3V | Button terminal (also 10kΩ pull-down — see Boot Safety) |
+| Button 4 | GPIO16 | 10kΩ to 3.3V | Button terminal |
+| Button 5 | GPIO17 | 10kΩ to 3.3V | Button terminal |
+| Button 6 | GPIO18 | 10kΩ to 3.3V | Button terminal |
+
+### 5. OLED Display (I2C, 0.96")
+
+4-pin I2C OLED module:
+
+| OLED Pin | Connects To | Note |
+|----------|-------------|------|
+| GND | GND rail | |
+| VCC | 3.3V rail | + 100nF ceramic cap to GND |
+| SCL | GPIO22 | 4.7kΩ pull-up to 3.3V (see note below) |
+| SDA | GPIO21 | 4.7kΩ pull-up to 3.3V (see note below) |
+
+> **Note on I2C pull-ups:** Many 0.96" OLED modules include onboard 4.7kΩ pull-up resistors on SDA and SCL. If your module has them (check PCB — look for two resistors near the I2C pins labeled SDA/SCL), do **not** add external pull-ups; double pull-ups will make the lines too strong and can cause I2C errors. If your module lacks them, install 4.7kΩ from each line to 3.3V.
+
+### 6. NRF24L01 2.4GHz Transceiver
+
+The NRF24L01 module has 8 pins (2×4 header):
+
+| NRF24L01 Pin | Connects To | Note |
+|-------------|-------------|------|
+| GND | GND rail | |
+| VCC | 3.3V rail | **Critical: 10µF electrolytic + 100nF ceramic in parallel, placed ≤5mm from module pins** |
+| CE | GPIO4 | Chip Enable — high = active |
+| CSN | GPIO27 | Chip Select Negative — active-LOW |
+| SCK | GPIO5 | SPI clock |
+| MOSI | GPIO23 | SPI data to NRF |
+| MISO | GPIO19 | SPI data from NRF |
+| IRQ | (not connected) | Optional; connect to any input GPIO if interrupt-driven RX desired |
+
+> **Power supply decoupling is critical for the NRF24L01.** This module is highly sensitive to VCC noise. Place the 10µF + 100nF capacitors physically as close as possible to the VCC and GND pins of the module. Without proper decoupling, the module will exhibit intermittent failures, dropped packets, and failure to initialize.
+
+### 7. Power LED (LED1 — Always-On)
+
+```
+3.3V rail ──► R1 (150Ω) ──► LED1 anode ──► LED1 cathode ──► GND
+```
+
+| Node | Detail |
+|------|--------|
+| R1 | 150Ω, 1/4W. Limits current to (3.3V − 2.0V) / 150Ω ≈ 8.7mA |
+| LED1 | Green 3mm/5mm LED, Vf ≈ 2.0V. Tied directly to 3.3V rail — lit whenever the board is powered |
+
+This LED is hardware-only and requires no firmware. It indicates that the 3.3V rail is live.
+
+### 8. Connection Established LED (LED2 — Firmware-Controlled)
+
+```
+GPIO0 ──► R15 (150Ω) ──► LED2 anode ──► LED2 cathode ──► GND
+```
+
+| Node | Detail |
+|------|--------|
+| R15 | 150Ω, 1/4W. Limits current to (3.3V − 2.0V) / 150Ω ≈ 8.7mA |
+| LED2 | Blue 3mm/5mm LED, Vf ≈ 2.0V (blue Vf ≈ 3.0V → use 100Ω if blue: (3.3V − 3.0V) / 100Ω = 3mA, dim but visible; 68Ω for 4.4mA) |
+| GPIO0 | GPIO0 drives HIGH when NRF24L01 link is established, LOW otherwise |
+
+> **Boot safety (GPIO0):** GPIO0 is the boot-mode strapping pin — HIGH = normal run, LOW = download mode. The DevKitC has an onboard 10kΩ pull-up. The LED circuit pulls GPIO0 HIGH through R15 when the firmware drives it, and the pin floats to the onboard pull-up HIGH at power-on before firmware initializes. This means the connection LED is briefly on at boot (< 1 second), then goes off and turns on only when firmware establishes a link. This is acceptable behavior. Do **not** add an external pull-down on GPIO0.
+
+### 9. Buzzer (Active, 3.3V)
+
+The GPIO can source/sink max 40mA. An active buzzer may draw more than this at startup. Use a BC547 (or 2N2222) NPN transistor as a low-side switch:
+
+```
+GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
+                         Collector ──► Buzzer (−)
+                         Emitter  ──► GND
+
+3.3V rail ──► Buzzer (+)
+                │
+               D1 (1N4148, cathode to +, anode to −) ← flyback diode
+```
+
+| Component | Value | Purpose |
+|-----------|-------|---------|
+| R2 | 1kΩ | Base current limiter; Ib = (3.3V − 0.7V) / 1kΩ ≈ 2.6mA → Ic saturated ~26mA |
+| R3 | 10kΩ, GPIO12 to GND | Pull-down; holds base LOW during boot (strapping pin safety) |
+| D1 | 1N4148 | Flyback protection for inductive buzzer coil |
+| Q1 | BC547 or 2N2222 | NPN transistor, TO-92 package |
+
+> GPIO12 (MTDI strapping pin) must be LOW during boot to select 3.3V flash voltage. The 10kΩ pull-down (R3) ensures this. The firmware then drives GPIO12 HIGH to activate the buzzer.
+
+---
+
+## Passive Components Bill of Materials
+
+| Ref | Value | Qty | Placement | Purpose |
+|-----|-------|-----|-----------|---------|
+| C1 | 100µF electrolytic | 1 | 3.3V rail output | Bulk rail decoupling |
+| C2 | 100µF electrolytic | 1 | 5V rail output | Bulk rail decoupling |
+| C3 | 10µF electrolytic | 1 | NRF24L01 VCC to GND | Low-freq decoupling, ≤5mm from module |
+| C4 | 100nF ceramic | 1 | NRF24L01 VCC to GND | High-freq decoupling, ≤5mm from module |
+| C5 | 100nF ceramic | 1 | OLED VCC to GND | Decoupling |
+| C6 | 100nF ceramic | 1 | Joystick 1 VCC to GND | Decoupling |
+| C7 | 100nF ceramic | 1 | Joystick 2 VCC to GND | Decoupling |
+| C8 | 100nF ceramic | 1 | ESP32 3.3V pin to GND | Supplemental decoupling |
+| R1 | 150Ω, 1/4W | 1 | Power LED1 series | Current limiting (power-on LED) |
+| R15 | 150Ω, 1/4W (or 100Ω for blue LED) | 1 | Connection LED2 series | Current limiting (connection LED) |
+| R2 | 1kΩ | 1 | GPIO12 to BC547 base | Transistor base current limit |
+| R3 | 10kΩ | 1 | GPIO12 to GND | Boot-safe pull-down (buzzer) |
+| R4 | 10kΩ | 1 | GPIO25 to 3.3V | Joystick 1 SW pull-up |
+| R5 | 10kΩ | 1 | GPIO26 to 3.3V | Joystick 2 SW pull-up |
+| R6 | 10kΩ | 1 | GPIO13 to 3.3V | Button 1 pull-up |
+| R7 | 10kΩ | 1 | GPIO14 to 3.3V | Button 2 pull-up |
+| R8 | 10kΩ | 1 | GPIO15 to 3.3V | Button 3 pull-up |
+| R9 | 10kΩ | 1 | GPIO15 to GND | Button 3 / boot pull-down (strapping) |
+| R10 | 10kΩ | 1 | GPIO16 to 3.3V | Button 4 pull-up |
+| R11 | 10kΩ | 1 | GPIO17 to 3.3V | Button 5 pull-up |
+| R12 | 10kΩ | 1 | GPIO18 to 3.3V | Button 6 pull-up |
+| R13 | 4.7kΩ | 1 | OLED SDA (GPIO21) to 3.3V | I2C pull-up (omit if module has onboard) |
+| R14 | 4.7kΩ | 1 | OLED SCL (GPIO22) to 3.3V | I2C pull-up (omit if module has onboard) |
+| Q1 | BC547 or 2N2222 | 1 | Buzzer driver | NPN transistor, TO-92 |
+| D1 | 1N4148 | 1 | Across buzzer terminals | Flyback protection |
+
+**Total passive count:** 8 capacitors, 15 resistors, 1 transistor, 1 diode
+
+---
+
+## Power Distribution
+
+```
+┌─────────────────────────────────┐
+│  Power Supply Module            │
+│  (LeoBot / MB102 or equivalent) │
+└──┬──────────────┬───────────────┘
+   │ 5V rail      │ 3.3V rail
+   │              ├─[C1: 100µF]─► GND
+   │              │
+   ▼              ├──────────────────────► NRF24L01 VCC
+ESP32 VIN         │                       [C3: 10µF + C4: 100nF to GND]
+(onboard LDO)     │
+                  ├──────────────────────► OLED VCC [C5: 100nF to GND]
+                  │
+                  ├──────────────────────► Joystick 1 VCC [C6: 100nF to GND]
+                  │
+                  ├──────────────────────► Joystick 2 VCC [C7: 100nF to GND]
+                  │
+                  ├──────────────────────► Potentiometer 1 & 2 (one end each)
+                  │
+                  ├──────────────────────► Button pull-up network (R6–R12, R4, R5)
+                  │
+                  ├──────────────────────► Button pull-up network (R6–R12, R4, R5)
+                  │
+                  ├──────────────────────► Power LED1 via R1 (150Ω) — always-on
+                  └──────────────────────► (GPIO0-switched) Connection LED2 via R15 (150Ω)
+
+GND ─────────────────────────────────────► All GND pins (common ground)
+```
+
+### 3.3V Rail Current Budget
+
+| Consumer | Typical | Peak |
+|----------|---------|------|
+| NRF24L01 | 13.5mA (RX) | 115mA (TX) |
+| OLED 128×64 | 10mA | 15mA |
+| Joystick 1 (internal pot) | 0.3mA | 1mA |
+| Joystick 2 (internal pot) | 0.3mA | 1mA |
+| Potentiometers (3.3V / 10kΩ) | 0.33mA × 2 | 0.7mA |
+| Pull-up resistors (8× 10kΩ at 3.3V, all floating) | 2.6mA | 2.6mA |
+| Power LED1 (always-on) | 8.7mA | 8.7mA |
+| Connection LED2 (GPIO0, when on) | 8.7mA | 8.7mA |
+| Buzzer (via transistor) | 0 (off) | 30mA |
+| **Total** | **~45mA** | **~185mA** |
+
+> Power supply modules of this type (MB102 / LeoBot equivalent) typically supply 700–800mA on the 3.3V rail. Peak draw of ~185mA provides a comfortable margin. ✓
+
+---
+
+## Assembly Notes and Boot Safety
+
+### Strapping Pin Summary
+
+The ESP32 samples these pins at reset to determine boot mode and flash voltage. Incorrect logic levels cause boot failure or flash corruption.
+
+| GPIO | Strapping Function | Required Level at Boot | This Design |
+|------|--------------------|----------------------|-------------|
+| GPIO0 | Boot mode (DOWNLOAD vs NORMAL) | HIGH = normal run | Not used in this design; has onboard pull-up on DevKitC |
+| GPIO2 | Must not hold LOW during programming | LOW OK during run | Power LED; driven by firmware after boot |
+| GPIO12 | Flash voltage select (3.3V vs 1.8V) | **LOW = 3.3V flash** | R3 (10kΩ to GND) holds LOW at boot; buzzer driver |
+| GPIO15 | MTDO, JTAG | Should be HIGH or LOW depending on use | R8 (pull-up) + R9 (pull-down) form 20kΩ divider → ~1.65V. Acceptable as floating-safe; ensure button is not held at boot |
+
+> **Critical:** R3 (10kΩ, GPIO12 to GND) is mandatory. If GPIO12 floats HIGH at boot, the ESP32 attempts to use 1.8V flash voltage and will not start.
+
+### NRF24L01 Decoupling Placement
+
+Place C3 (10µF electrolytic) and C4 (100nF ceramic) **physically as close as possible** to the VCC and GND pins of the NRF24L01 module — ideally within 5mm. The 10µF handles the slow bulk current demand; the 100nF handles high-frequency switching noise. Without these, the module will fail intermittently.
+
+### OLED I2C Pull-up Resistors
+
+Inspect your OLED module before installing R13/R14. Many modules include two 4.7kΩ resistors on the PCB near the SDA/SCL pins. If present, **omit** R13 and R14 from your build — double pull-ups lower the effective resistance and reduce noise margin.
+
+### Buzzer Transistor Circuit
+
+The active buzzer is driven through Q1 (BC547 NPN) as a low-side switch:
+- GPIO12 HIGH → Q1 saturates → buzzer current flows from 3.3V through buzzer → collector → emitter → GND → buzzer activates
+- GPIO12 LOW (default/boot) → Q1 off → buzzer silent
+- D1 (1N4148) across buzzer clamps any reverse EMF spike from the buzzer's internal coil
+
+### SPI Bus (NRF24L01)
+
+The NRF24L01 uses SPI Mode 0 (CPOL=0, CPHA=0). The ESP32 SPI2 (HSPI) bus is used:
+- MOSI: GPIO23
+- MISO: GPIO19
+- SCK: GPIO5
+- CSN: GPIO27 (software CS — drive LOW before transaction, HIGH after)
+- CE: GPIO4 (held HIGH during active RX/TX)
+
+No other SPI devices on this bus. CSN and CE are independent GPIO, not tied to the hardware CS pin.
+
+### ADC Linearity Note
+
+The ESP32's onboard ADC has known non-linearity, especially at the top and bottom of the range (< 0.1V and > 3.1V). For joystick and potentiometer readings, use an ADC calibration scheme in firmware (esp-idf provides `esp_adc_cal` for this). Mechanically, joystick center will read ~1.65V; expect ±50mV variation unit-to-unit.
+
+---
+
+## Quick-Reference Wiring Summary
+
+```
+ESP32-DevKitC                    Components
+─────────────────────────────────────────────────────
+GPIO36 (ADC1_CH0) ──────────────► Joystick1 VRX
+GPIO39 (ADC1_CH3) ──────────────► Joystick1 VRY
+GPIO25            ──[R4:10k]3V3──► Joystick1 SW (also to GND)
+
+GPIO34 (ADC1_CH6) ──────────────► Joystick2 VRX
+GPIO35 (ADC1_CH7) ──────────────► Joystick2 VRY
+GPIO26            ──[R5:10k]3V3──► Joystick2 SW (also to GND)
+
+GPIO32 (ADC1_CH4) ──────────────► Pot1 wiper
+GPIO33 (ADC1_CH5) ──────────────► Pot2 wiper
+
+GPIO13 ──[R6:10k]3V3──► Button1 (also to GND)
+GPIO14 ──[R7:10k]3V3──► Button2 (also to GND)
+GPIO15 ──[R8:10k]3V3──► Button3 (also to GND, + R9:10k to GND boot)
+GPIO16 ──[R10:10k]3V3─► Button4 (also to GND)
+GPIO17 ──[R11:10k]3V3─► Button5 (also to GND)
+GPIO18 ──[R12:10k]3V3─► Button6 (also to GND)
+
+GPIO21 ──[R13:4.7k]3V3─► OLED SDA  (omit R13 if module has pull-up)
+GPIO22 ──[R14:4.7k]3V3─► OLED SCL  (omit R14 if module has pull-up)
+
+GPIO23 ──────────────────► NRF24L01 MOSI
+GPIO19 ──────────────────► NRF24L01 MISO
+GPIO5  ──────────────────► NRF24L01 SCK
+GPIO27 ──────────────────► NRF24L01 CSN
+GPIO4  ──────────────────► NRF24L01 CE
+
+3.3V ──[R1:150Ω]──► LED1(+) ──► LED1(−) ──► GND   (power-on, always-on)
+GPIO0 ──[R15:150Ω]─► LED2(+) ──► LED2(−) ──► GND  (connection established, firmware)
+
+GPIO12 ──[R2:1kΩ]───► Q1 Base
+       ──[R3:10kΩ]──► GND  (boot pull-down)
+3.3V ──► Buzzer(+) ──► Buzzer(−) ──► Q1 Collector
+D1 (1N4148): cathode to Buzzer(+), anode to Buzzer(−)
+Q1 Emitter ──► GND
+
+VIN ──► 5V rail
+GND ──► Common GND
+3.3V ──► 3.3V rail (supplemental)
+```
