@@ -61,7 +61,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 | nRF24L01+PA/LNA with SMA antenna | Default 2.4 GHz link |
 | Active buzzer + NPN driver | Audible alerts |
 | Green power LED, blue link LED | Power on / connection state |
-| 18650 Battery Shield V3 + TP4056 USB-C board | Battery, 5 V / 3.3 V rails, and a USB-C charging socket |
+| 18650 Battery Shield V3 + TP4056 USB-C board | Battery, the 5 V rail (into the DevKit's VIN) and a USB-C charging socket. The DevKit's own regulator makes the single 3.3 V rail for every part; the shield's 3V pins stay unconnected. |
 
 All parts mount on a 130 × 60 mm perfboard. The full pin map, passives and power budget are in
 [docs/rc-controller-schematic.md](docs/rc-controller-schematic.md).

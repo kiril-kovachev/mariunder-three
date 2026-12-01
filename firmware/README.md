@@ -76,8 +76,10 @@ If your buttons sit differently on the PCB, change the `PIN_BTN_*` defines in `c
    a supply module with a low-quiescent regulator.
 4. **GPIO0 drives the connection LED.** Don't press the DevKit's BOOT button while the firmware
    is running: it would short the driven-HIGH pin to GND.
-5. The nRF24 needs its 10 µF + 100 nF decoupling right at the module, as the schematic says.
-   PA/LNA modules at `Max` power draw over 100 mA in bursts.
+5. **Power the nRF24 from the DevKit's 3V3 pin, not the battery shield's 3V pins.** The shield's
+   3V output sags as the cell discharges. Give the module its own short wire pair with 47 µF
+   (10 µF minimum) + 100 nF right at its pins: PA/LNA modules at `Max` power draw 120–140 mA in
+   bursts. See §1 and §6 of the schematic doc.
 
 ## Using the transmitter
 

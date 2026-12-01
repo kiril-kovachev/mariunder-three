@@ -2,7 +2,7 @@
 
 ## Overview
 
-Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Communicates wirelessly via NRF24L01 2.4GHz transceiver. Powered by a dual-rail supply module providing 3.3V and 5V.
+Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Communicates wirelessly via an NRF24L01+PA/LNA 2.4GHz transceiver. Powered by one 18650 cell on an 18650 Battery Shield V3: the shield's 5V boost output feeds the DevKit's VIN pin, and the DevKit's on-board regulator is the **only 3.3V source**. It supplies the radio and every other peripheral (see §1).
 
 ## Component List
 
@@ -13,11 +13,12 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 | 2 | Potentiometer (10kΩ recommended) | Analog input |
 | 6 | Push button (momentary, NO) | Active-LOW wiring |
 | 1 | 0.96" OLED display (I2C, 4-pin: GND/VCC/SCL/SDA) | 128×64 |
-| 1 | NRF24L01 2.4GHz transceiver module | SPI interface |
+| 1 | NRF24L01+PA/LNA 2.4GHz transceiver module with SMA antenna (e.g. Ebyte E01-ML01DP5) | SPI interface; 120–140mA while transmitting at 20dBm |
 | 1 | LED (3mm or 5mm, green recommended) | Power-on indicator (always-on) |
 | 1 | LED (3mm or 5mm, blue recommended) | Connection established indicator (firmware-controlled) |
 | 1 | Active buzzer module (3.3V) | Feedback buzzer |
-| 1 | Power supply module (3.3V + 5V) | e.g. LeoBot or YwRobot MB102 |
+| 1 | 18650 Battery Shield V3 + one 18650 cell | Only its **5V output** is used (→ DevKit VIN). Its 3V output pins stay **unconnected** (see §1) |
+| 1 | TP4056 USB-C board | Only its USB-C socket is used, wired to the shield's charge input (external charging port) |
 | 1 | BC547 (or 2N2222) NPN transistor | Buzzer driver |
 | 1 | 1N4148 signal diode | Flyback protection for buzzer |
 | — | Resistors and capacitors | See BOM section |
@@ -64,23 +65,42 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 ### 1. Power Supply and Rails
 
 ```
-Power Supply Module
+18650 Battery Shield V3 (1× 18650 cell, 5V boost converter)
 │
-├── 5V output  ──────────────────────────────────► ESP32 VIN pin
-│                                                   (ESP32 onboard LDO → 3.3V internal)
+├── 5V output ──[C2: 100µF to GND]──────────────► ESP32 DevKit VIN pin
+│                                                   │
+│                                        DevKit on-board LDO (5V → 3.3V)
+│                                                   │
+│                                        ESP32 DevKit 3V3 pin = the ONLY 3.3V source
+│                                                   │
+│                    3.3V rail ─┬── C1: 100µF + C8: 100nF to GND, at the 3V3 pin
+│                               ├──► NRF24L01 VCC   (own short wire pair; C3 47µF + C4 100nF at the module, see §6)
+│                               ├──► OLED VCC       (+ C5 100nF)
+│                               ├──► Joystick 1 VCC (+ C6 100nF)
+│                               ├──► Joystick 2 VCC (+ C7 100nF)
+│                               ├──► Potentiometer 1 & 2 (one end each)
+│                               ├──► Button pull-up network (8× 10kΩ to button pins)
+│                               ├──► Power LED (via 150Ω to LED anode)
+│                               └──► Buzzer (+)
 │
-└── 3.3V output ─┬── 100µF electrolytic (to GND) ─► Rail decoupling
-                 ├──► NRF24L01 VCC  (+ local 10µF + 100nF, see §6)
-                 ├──► OLED VCC      (+ local 100nF)
-                 ├──► Joystick 1 VCC (+ local 100nF)
-                 ├──► Joystick 2 VCC (+ local 100nF)
-                 ├──► Potentiometer 1 (one end)
-                 ├──► Potentiometer 2 (one end)
-                 ├──► Button pull-up network (8× 10kΩ to button pins)
-                 └──► Power LED (via 150Ω to LED anode)
+└── 3V output pins ──── NOT CONNECTED
 
 GND (common) ───────────────────────────────────► All component GND pins
 ```
+
+> **Use the DevKit's 3V3 pin, not the shield's "3V 1A" pins.** The shield's 3V output is reportedly
+> three small XC6206 regulators (200mA each; the SOT-23 parts U4–U6 next to the "3V 1A Output"
+> label) wired in parallel and fed straight from the cell. Below about 3.5V cell voltage they lose
+> regulation, and the rail follows the battery down to about 3.1V and gets noisy during radio bursts. The
+> joysticks and pots are read against the ESP32's fixed internal ADC reference, so a sagging rail
+> would make stick centres and end points drift as the battery drains. The DevKit regulator runs
+> from the shield's 5V boost converter, so its 3.3V stays constant for the whole charge.
+>
+> **Never connect the two 3.3V outputs together.** Two regulators in parallel fight each other.
+>
+> **Check the DevKit's regulator** (the small chip next to the USB socket). An AMS1117-3.3 (1A) or
+> SGM2212 (800mA) is comfortable. A 500mA part (e.g. ME6211) still covers the nRF24 link but is tight
+> in WiFi mode. See the [current budget](#33v-rail-current-budget).
 
 ### 2. Joystick Modules (×2)
 
@@ -144,12 +164,14 @@ All buttons are **active-LOW**: one terminal to GPIO, other terminal to GND. A 1
 
 ### 6. NRF24L01 2.4GHz Transceiver
 
-The NRF24L01 module has 8 pins (2×4 header):
+The module is an NRF24L01+ with PA/LNA and an SMA antenna (e.g. Ebyte E01-ML01DP5). It draws
+120–140mA while transmitting at 20dBm, about 20mA receiving, and about 1µA powered down. It has
+8 pins (2×4 header):
 
 | NRF24L01 Pin | Connects To | Note |
 |-------------|-------------|------|
-| GND | GND rail | |
-| VCC | 3.3V rail | **Critical: 10µF electrolytic + 100nF ceramic in parallel, placed ≤5mm from module pins** |
+| GND | DevKit GND pin | Run GND and VCC as their **own short wire pair** from the DevKit, not daisy-chained through other parts |
+| VCC | DevKit 3V3 pin (3.3V rail) | **Critical: C3 47µF electrolytic (10µF minimum) + C4 100nF ceramic in parallel, placed ≤5mm from module pins** |
 | CE | GPIO4 | Chip Enable — high = active |
 | CSN | GPIO27 | Chip Select Negative — active-LOW |
 | SCK | GPIO5 | SPI clock |
@@ -157,7 +179,7 @@ The NRF24L01 module has 8 pins (2×4 header):
 | MISO | GPIO19 | SPI data from NRF |
 | IRQ | (not connected) | Optional; connect to any input GPIO if interrupt-driven RX desired |
 
-> **Power supply decoupling is critical for the NRF24L01.** This module is highly sensitive to VCC noise. Place the 10µF + 100nF capacitors physically as close as possible to the VCC and GND pins of the module. Without proper decoupling, the module will exhibit intermittent failures, dropped packets, and failure to initialize.
+> **Power supply decoupling is critical for the NRF24L01.** This module is highly sensitive to VCC noise, and the PA draws its current in short bursts. Place C3 (47µF) and C4 (100nF) physically as close as possible to the VCC and GND pins of the module. Without proper decoupling, the module will show intermittent failures, dropped packets, and failure to initialize. If packets still drop at Max power, give the module its own 3.3V regulator (e.g. AMS1117-3.3 fed from the 5V rail) instead of the DevKit's 3V3 pin.
 
 ### 7. Power LED (LED1 — Always-On)
 
@@ -215,14 +237,14 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 
 | Ref | Value | Qty | Placement | Purpose |
 |-----|-------|-----|-----------|---------|
-| C1 | 100µF electrolytic | 1 | 3.3V rail output | Bulk rail decoupling |
-| C2 | 100µF electrolytic | 1 | 5V rail output | Bulk rail decoupling |
-| C3 | 10µF electrolytic | 1 | NRF24L01 VCC to GND | Low-freq decoupling, ≤5mm from module |
+| C1 | 100µF electrolytic | 1 | ESP32 DevKit 3V3 pin to GND | Bulk decoupling of the 3.3V rail at its source |
+| C2 | 100µF electrolytic | 1 | 5V rail at the DevKit VIN pin | Bulk rail decoupling |
+| C3 | 47µF electrolytic (10µF minimum) | 1 | NRF24L01 VCC to GND | Supplies the PA's transmit bursts; ≤5mm from module |
 | C4 | 100nF ceramic | 1 | NRF24L01 VCC to GND | High-freq decoupling, ≤5mm from module |
 | C5 | 100nF ceramic | 1 | OLED VCC to GND | Decoupling |
 | C6 | 100nF ceramic | 1 | Joystick 1 VCC to GND | Decoupling |
 | C7 | 100nF ceramic | 1 | Joystick 2 VCC to GND | Decoupling |
-| C8 | 100nF ceramic | 1 | ESP32 3.3V pin to GND | Supplemental decoupling |
+| C8 | 100nF ceramic | 1 | ESP32 DevKit 3V3 pin to GND | High-frequency decoupling at the rail source |
 | R1 | 150Ω, 1/4W | 1 | Power LED1 series | Current limiting (power-on LED) |
 | R15 | 150Ω, 1/4W (or 100Ω for blue LED) | 1 | Connection LED2 series | Current limiting (connection LED) |
 | R2 | 1kΩ | 1 | GPIO12 to BC547 base | Transistor base current limit |
@@ -248,50 +270,62 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 ## Power Distribution
 
 ```
-┌─────────────────────────────────┐
-│  Power Supply Module            │
-│  (LeoBot / MB102 or equivalent) │
-└──┬──────────────┬───────────────┘
-   │ 5V rail      │ 3.3V rail
-   │              ├─[C1: 100µF]─► GND
-   │              │
-   ▼              ├──────────────────────► NRF24L01 VCC
-ESP32 VIN         │                       [C3: 10µF + C4: 100nF to GND]
-(onboard LDO)     │
-                  ├──────────────────────► OLED VCC [C5: 100nF to GND]
-                  │
-                  ├──────────────────────► Joystick 1 VCC [C6: 100nF to GND]
-                  │
-                  ├──────────────────────► Joystick 2 VCC [C7: 100nF to GND]
-                  │
-                  ├──────────────────────► Potentiometer 1 & 2 (one end each)
-                  │
-                  ├──────────────────────► Button pull-up network (R6–R12, R4, R5)
-                  │
-                  ├──────────────────────► Button pull-up network (R6–R12, R4, R5)
-                  │
-                  ├──────────────────────► Power LED1 via R1 (150Ω) — always-on
-                  └──────────────────────► (GPIO0-switched) Connection LED2 via R15 (150Ω)
+┌──────────────────────────────────┐
+│  18650 Battery Shield V3         │
+│  1× 18650 cell → 5V boost        │
+└──┬─────────────────────┬─────────┘
+   │ 5V output           │ 3V output pins: NOT CONNECTED
+   │ [C2: 100µF]
+   ▼
+ESP32 DevKit VIN ──► on-board LDO ──► 3V3 pin = 3.3V rail
+                                       ├─[C1: 100µF + C8: 100nF]─► GND
+                                       │
+                                       ├──────────► NRF24L01 VCC (own wire pair)
+                                       │            [C3: 47µF + C4: 100nF to GND at module]
+                                       │
+                                       ├──────────► OLED VCC [C5: 100nF to GND]
+                                       │
+                                       ├──────────► Joystick 1 VCC [C6: 100nF to GND]
+                                       │
+                                       ├──────────► Joystick 2 VCC [C7: 100nF to GND]
+                                       │
+                                       ├──────────► Potentiometer 1 & 2 (one end each)
+                                       │
+                                       ├──────────► Button pull-up network (R4–R12)
+                                       │
+                                       ├──────────► Buzzer (+) (switched by Q1)
+                                       │
+                                       ├──────────► Power LED1 via R1 (150Ω): always on
+                                       └──────────► (GPIO0-switched) Connection LED2 via R15 (150Ω)
 
 GND ─────────────────────────────────────► All GND pins (common ground)
 ```
 
 ### 3.3V Rail Current Budget
 
-| Consumer | Typical | Peak |
-|----------|---------|------|
-| NRF24L01 | 13.5mA (RX) | 115mA (TX) |
-| OLED 128×64 | 10mA | 15mA |
-| Joystick 1 (internal pot) | 0.3mA | 1mA |
-| Joystick 2 (internal pot) | 0.3mA | 1mA |
-| Potentiometers (3.3V / 10kΩ) | 0.33mA × 2 | 0.7mA |
-| Pull-up resistors (8× 10kΩ at 3.3V, all floating) | 2.6mA | 2.6mA |
-| Power LED1 (always-on) | 8.7mA | 8.7mA |
-| Connection LED2 (GPIO0, when on) | 8.7mA | 8.7mA |
-| Buzzer (via transistor) | 0 (off) | 30mA |
-| **Total** | **~45mA** | **~185mA** |
+The DevKit regulator now powers the ESP32 itself as well as every peripheral, so the ESP32 is
+included below. The firmware never runs WiFi or Bluetooth and the nRF24 at the same time, so their
+peaks don't add up.
 
-> Power supply modules of this type (MB102 / LeoBot equivalent) typically supply 700–800mA on the 3.3V rail. Peak draw of ~185mA provides a comfortable margin. ✓
+| Consumer | Typical | Peak, nRF24 link | Peak, WiFi link |
+|----------|---------|------------------|-----------------|
+| ESP32 (240MHz; radio off / WiFi transmitting) | 50–70mA | 70mA | 240mA (brief spikes higher) |
+| NRF24L01+PA/LNA (RX / TX at 20dBm) | 20mA | 140mA | ~0 (powered down) |
+| OLED 128×64 | 10mA | 20mA | 20mA |
+| Joysticks 1 + 2 (internal 10kΩ pots) | 0.7mA | 1mA | 1mA |
+| Potentiometers (2× 10kΩ) | 0.7mA | 0.7mA | 0.7mA |
+| Pull-up resistors (8× 10kΩ, current only while a button is pressed) | 0 | 2.6mA | 2.6mA |
+| Power LED1 (always on) | 8.7mA | 8.7mA | 8.7mA |
+| Connection LED2 (GPIO0, when on) | 8.7mA | 8.7mA | 8.7mA |
+| Buzzer (via transistor) | 0 (off) | 30mA | 30mA |
+| **Total** | **~110mA** | **~280mA** | **~330mA (spikes up to ~450mA)** |
+
+> - **Regulator:** DevKitC-class boards use an AMS1117-3.3 (1A) or SGM2212 (800mA) LDO, so both
+>   links have plenty of margin. With a 500mA part, the nRF24 link is still fine but WiFi mode is tight.
+>   Bluetooth mode peaks lower than WiFi (ESP32 BLE transmit is about 130mA).
+> - **Regulator heat:** about (5V − 3.3V) × 120mA average ≈ 0.2W. That's fine for SOT-223 or SOT-89.
+> - **Battery side:** the shield's 5V boost converter sees at most about 0.5A, which is about 0.8A
+>   from the cell at peak, well within the cell's rating.
 
 ---
 
@@ -312,7 +346,7 @@ The ESP32 samples these pins at reset to determine boot mode and flash voltage. 
 
 ### NRF24L01 Decoupling Placement
 
-Place C3 (10µF electrolytic) and C4 (100nF ceramic) **physically as close as possible** to the VCC and GND pins of the NRF24L01 module — ideally within 5mm. The 10µF handles the slow bulk current demand; the 100nF handles high-frequency switching noise. Without these, the module will fail intermittently.
+Place C3 (47µF electrolytic, 10µF minimum) and C4 (100nF ceramic) **physically as close as possible** to the VCC and GND pins of the NRF24L01 module, ideally within 5mm. C3 supplies the PA's 120–140mA transmit bursts; C4 handles high-frequency switching noise. Feed the module through its own short, thick VCC/GND wire pair from the DevKit's 3V3 and GND pins. Without these, the module will fail intermittently.
 
 ### OLED I2C Pull-up Resistors
 
@@ -368,6 +402,8 @@ GPIO18 ──[R12:10k]3V3─► Button6 (also to GND)
 GPIO21 ──[R13:4.7k]3V3─► OLED SDA  (omit R13 if module has pull-up)
 GPIO22 ──[R14:4.7k]3V3─► OLED SCL  (omit R14 if module has pull-up)
 
+3V3 ═════════════════════► NRF24L01 VCC  (own wire pair; C3 47µF + C4 100nF at module)
+GND ═════════════════════► NRF24L01 GND
 GPIO23 ──────────────────► NRF24L01 MOSI
 GPIO19 ──────────────────► NRF24L01 MISO
 GPIO5  ──────────────────► NRF24L01 SCK
@@ -383,7 +419,8 @@ GPIO12 ──[R2:1kΩ]───► Q1 Base
 D1 (1N4148): cathode to Buzzer(+), anode to Buzzer(−)
 Q1 Emitter ──► GND
 
-VIN ──► 5V rail
-GND ──► Common GND
-3.3V ──► 3.3V rail (supplemental)
+VIN  ◄── 18650 shield 5V output   (C2 100µF)
+3V3  ──► 3.3V rail: the ONLY 3.3V source for all parts above   (C1 100µF + C8 100nF)
+GND  ──► Common GND
+18650 shield 3V pins: NOT CONNECTED (never tie them to the DevKit 3V3)
 ```
