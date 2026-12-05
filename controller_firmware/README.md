@@ -35,7 +35,7 @@ receiver for the RC target.
 4. Open `rc_transmitter/rc_transmitter.ino` and upload.
 
 ```
-arduino-cli compile --fqbn "esp32:esp32:esp32:PartitionScheme=min_spiffs" firmware/rc_transmitter
+arduino-cli compile --fqbn "esp32:esp32:esp32:PartitionScheme=min_spiffs" controller_firmware/rc_transmitter
 ```
 
 Every pin and tunable is in [rc_transmitter/config.h](rc_transmitter/config.h).

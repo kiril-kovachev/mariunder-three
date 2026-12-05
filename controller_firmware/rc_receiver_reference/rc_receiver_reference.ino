@@ -1,7 +1,7 @@
 // =============================================================================
 //  RC TARGET - REFERENCE RECEIVER  (ESP32)
 // -----------------------------------------------------------------------------
-//  Minimal but complete counterpart of firmware/rc_transmitter. Use it as the
+//  Minimal but complete counterpart of controller_firmware/rc_transmitter. Use it as the
 //  starting point for a car / boat / drone flight-controller bridge.
 //
 //  * Listens on all three links at once: nRF24 (optional module), BLE GATT
