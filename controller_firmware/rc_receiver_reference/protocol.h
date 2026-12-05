@@ -1,8 +1,8 @@
 #pragma once
 // =============================================================================
 //  RC LINK PROTOCOL v1  -  shared by the transmitter and the RC target.
-//  Keep this file byte-identical in controller_firmware/rc_transmitter and
-//  controller_firmware/rc_receiver_reference.
+//  Keep this file byte-identical in controller_firmware/rc_transmitter,
+//  controller_firmware/rc_receiver_reference and car_firmware/rc_car.
 //
 //  All multi-byte fields are little-endian. Every packet starts with
 //  RC_MAGIC + type and ends with a CRC-16/CCITT-FALSE over all preceding bytes,
