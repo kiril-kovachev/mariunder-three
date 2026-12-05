@@ -72,6 +72,8 @@ bool NrfLink::initRadio() {
   m_radio->setAutoAck(true);
   m_radio->enableDynamicPayloads();
   m_radio->enableAckPayload();
+  m_pVariant = m_radio->isPVariant();
+  fixUnsupportedRate();
 
   m_curChannel = g_settings.nrfChannel;
   m_curRate    = g_settings.nrfRate;
@@ -86,7 +88,16 @@ bool NrfLink::initRadio() {
   RC_LOG("nRF24: ready ch=%u rate=%s pa=%s addr=%02X%02X%02X%02X%02X %s",
          m_curChannel, rateName(m_curRate), paName(m_curPa),
          m_addr[0], m_addr[1], m_addr[2], m_addr[3], m_addr[4],
-         m_radio->isPVariant() ? "(nRF24L01+)" : "");
+         m_pVariant ? "(nRF24L01+)" : "(nRF24L01, no 250 kbps)");
+  return true;
+}
+
+// The original nRF24L01 (without "+") has no 250 kbps mode: use 1 Mbps instead.
+bool NrfLink::fixUnsupportedRate() {
+  if (m_pVariant || g_settings.nrfRate != RC_NRF_RATE_250K) return false;
+  g_settings.nrfRate = RC_NRF_RATE_1M;
+  settingsRequestSave();
+  emit(LEV_INFO, "250k needs nRF24L01+");
   return true;
 }
 
@@ -194,7 +205,7 @@ void NrfLink::sendControl(const ControlPacket& pkt, uint32_t now) {
 
 // ---- Bind ----------------------------------------------------------------------
 // The TX repeatedly sends its address/channel/rate on the fixed bind rendezvous
-// (RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, 250 kbps) at minimum power, so only
+// (RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, RC_NRF_BIND_RATE) at minimum power, so only
 // a receiver that is close and in bind mode picks it up. The receiver stores
 // the parameters and answers with a PKT_BIND_ACK ack payload.
 void NrfLink::beginBindMode(uint32_t now) {
@@ -202,7 +213,7 @@ void NrfLink::beginBindMode(uint32_t now) {
   m_modeStart = now;
   setState(LS_BINDING);
   setHint("Put RX in bind mode");
-  configure(RC_NRF_BIND_CHANNEL, RC_NRF_RATE_250K, RC_NRF_BIND_ADDRESS, 0);
+  configure(RC_NRF_BIND_CHANNEL, RC_NRF_BIND_RATE, RC_NRF_BIND_ADDRESS, 0);
   RC_LOG("nRF24: bind started");
 }
 
@@ -244,6 +255,7 @@ void NrfLink::applyPending() {
     m_curPa = g_settings.nrfPower;
     m_radio->setPALevel(paLevel(m_curPa), true);
   }
+  fixUnsupportedRate();
   if (m_mode == M_BIND) return;  // bind will pick up the new values
   if (g_settings.nrfChannel != m_curChannel || g_settings.nrfRate != m_curRate) {
     if (state() == LS_CONNECTED) {

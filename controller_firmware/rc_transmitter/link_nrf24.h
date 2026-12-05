@@ -31,9 +31,11 @@ class NrfLink : public RcLink {
   void applyPending();
   void rfUpdateStep(uint32_t now);
   void updateDetail();
+  bool fixUnsupportedRate();             // 250 kbps on a non-"+" module -> 1 Mbps
 
   RF24*            m_radio = nullptr;
   bool             m_ok = false;
+  bool             m_pVariant = true;   // nRF24L01+ (supports 250 kbps)
   uint8_t          m_addr[5];
   uint8_t          m_curChannel = 0, m_curRate = 0, m_curPa = 0;
   uint8_t          m_pendingChannel = 0, m_pendingRate = 0;

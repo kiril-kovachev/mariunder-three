@@ -20,7 +20,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 - **6 proportional channels**: two joysticks (X/Y each) and two potentiometers.
 - **8 buttons**: a 4-button D-pad, OK and BACK, and a click on each stick.
 - **Three link types**, chosen in the on-screen menu:
-  - nRF24L01+PA/LNA with an external antenna. Long range and low latency.
+  - nRF24L01 (standard module). Low latency; a PA/LNA module can be fitted for more range.
   - Bluetooth LE, which connects directly to an ESP32-based model.
   - WiFi: the transmitter becomes an access point. It gives the model the login over Bluetooth,
     and the model then joins it.
@@ -40,7 +40,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 | Path | Contents |
 |---|---|
 | [docs/rc-controller-schematic.md](docs/rc-controller-schematic.md) | Wiring and schematic reference: pin assignment, passives, power budget, boot-safety notes |
-| [docs/rc-car-schematic.md](docs/rc-car-schematic.md) | RC car (receiver) schematic: Arduino Nano, nRF24L01+, MPU-6050 steering assist, HC-SR04 obstacle stop, HW-039 motor driver, MG995 steering, Parkside X12V power |
+| [docs/rc-car-schematic.md](docs/rc-car-schematic.md) | RC car (receiver) schematic: Arduino Nano, nRF24L01, MPU-6050 steering assist, HC-SR04 obstacle stop, HW-039 motor driver, MG995 steering, Parkside X12V power |
 | [car_firmware/](car_firmware/) | Arduino Nano firmware for the RC car: nRF24 receiver, heading-hold steering, obstacle stop, battery telemetry. Setup and tuning in [car_firmware/README.md](car_firmware/README.md) |
 | [docs/docs/superpowers/](docs/docs/superpowers/) | Design spec and plan behind the schematic |
 | [controller_firmware/](controller_firmware/) | Arduino firmware: [transmitter](controller_firmware/rc_transmitter/) and [reference receiver](controller_firmware/rc_receiver_reference/). Full manual in [controller_firmware/README.md](controller_firmware/README.md) |
@@ -58,7 +58,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 | 2 × 10 kΩ potentiometer, 6 mm T18 shaft | Rear dials, CH5 and CH6 |
 | 6 × push button | 4 blue in a diamond (D-pad), 2 yellow (OK and BACK) |
 | 0.96" SSD1306 OLED (I2C, 128×64) | Status screen and menu |
-| nRF24L01+PA/LNA with SMA antenna | Default 2.4 GHz link |
+| nRF24L01 (standard module) | Default 2.4 GHz link |
 | Active buzzer + NPN driver | Audible alerts |
 | Green power LED, blue link LED | Power on / connection state |
 | 18650 Battery Shield V3 + TP4056 USB-C board | Battery, the 5 V rail (into the DevKit's VIN) and a USB-C charging socket. The DevKit's own regulator makes the single 3.3 V rail for every part; the shield's 3V pins stay unconnected. |

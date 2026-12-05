@@ -77,9 +77,12 @@ If your buttons sit differently on the PCB, change the `PIN_BTN_*` defines in `c
 4. **GPIO0 drives the connection LED.** Don't press the DevKit's BOOT button while the firmware
    is running: it would short the driven-HIGH pin to GND.
 5. **Power the nRF24 from the DevKit's 3V3 pin, not the battery shield's 3V pins.** The shield's
-   3V output sags as the cell discharges. Give the module its own short wire pair with 47 µF
-   (10 µF minimum) + 100 nF right at its pins: PA/LNA modules at `Max` power draw 120–140 mA in
-   bursts. See §1 and §6 of the schematic doc.
+   3V output sags as the cell discharges. Give the module its own short wire pair with 10 µF +
+   100 nF right at its pins. A standard module draws only ~11 mA transmitting; if you swap in a
+   PA/LNA module (~130 mA), use 47 µF. See §1 and §6 of the schematic doc.
+6. **Original nRF24L01 vs nRF24L01+:** both work. Binding uses 1 Mbps, which every variant
+   supports. The 250 kbps data rate needs a "+" module: on an original nRF24L01 the transmitter
+   switches back to 1 Mbps automatically and shows "250k needs nRF24L01+".
 
 ## Using the transmitter
 
@@ -105,7 +108,7 @@ MENU
 ├─ Connection
 │   ├─ Link type ............ nRF24 / Bluetooth / WiFi
 │   ├─ RF channel ........... 0-83                     (nRF24)
-│   ├─ Data rate ............ 250k / 1M / 2M           (nRF24)
+│   ├─ Data rate ............ 250k (nRF24L01+ only) / 1M / 2M   (nRF24)
 │   ├─ TX power ............. Min / Low / High / Max   (nRF24)
 │   ├─ Bind receiver ........                          (nRF24)
 │   ├─ Pair target ..........                          (Bluetooth)
@@ -232,7 +235,7 @@ All fields are little-endian. Every packet is `magic 0xC5, type, …, CRC-16/CCI
 - **nRF24:** 5-byte address unique to each TX, 16-bit CRC, dynamic payloads, auto-ack with ack
   payloads, 3 retries. The auto-retransmit delay is 1500 µs at 250 kbps, 750 µs at 1 Mbps and
   500 µs at 2 Mbps (datasheet minimums for ack payloads).
-  Bind rendezvous: address `B3 5C 9E 27 D4`, channel 40, 250 kbps.
+  Bind rendezvous: address `B3 5C 9E 27 D4`, channel 40, 1 Mbps (works on every nRF24L01 variant).
 - **BLE:** service `6e2a0001-…a001`, with control `…0002` (WRITE_NR), telemetry `…0003`
   (NOTIFY) and WiFi config `…0004` (WRITE, encrypted). Connection interval 7.5–15 ms,
   supervision timeout 500 ms.

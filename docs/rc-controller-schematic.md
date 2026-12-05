@@ -2,7 +2,7 @@
 
 ## Overview
 
-Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Communicates wirelessly via an NRF24L01+PA/LNA 2.4GHz transceiver. Powered by one 18650 cell on an 18650 Battery Shield V3: the shield's 5V boost output feeds the DevKit's VIN pin, and the DevKit's on-board regulator is the **only 3.3V source**. It supplies the radio and every other peripheral (see §1).
+Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Communicates wirelessly via a standard NRF24L01 2.4GHz transceiver module. Powered by one 18650 cell on an 18650 Battery Shield V3: the shield's 5V boost output feeds the DevKit's VIN pin, and the DevKit's on-board regulator is the **only 3.3V source**. It supplies the radio and every other peripheral (see §1).
 
 ## Component List
 
@@ -13,7 +13,7 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 | 2 | Potentiometer (10kΩ recommended) | Analog input |
 | 6 | Push button (momentary, NO) | Active-LOW wiring |
 | 1 | 0.96" OLED display (I2C, 4-pin: GND/VCC/SCL/SDA) | 128×64 |
-| 1 | NRF24L01+PA/LNA 2.4GHz transceiver module with SMA antenna (e.g. Ebyte E01-ML01DP5) | SPI interface; 120–140mA while transmitting at 20dBm |
+| 1 | NRF24L01 2.4GHz transceiver module (standard, no PA/LNA) | SPI interface; 1.9–3.6V; 11.3mA transmitting at 0dBm, 13.5mA receiving; 5V-tolerant inputs |
 | 1 | LED (3mm or 5mm, green recommended) | Power-on indicator (always-on) |
 | 1 | LED (3mm or 5mm, blue recommended) | Connection established indicator (firmware-controlled) |
 | 1 | Active buzzer module (3.3V) | Feedback buzzer |
@@ -74,7 +74,7 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 │                                        ESP32 DevKit 3V3 pin = the ONLY 3.3V source
 │                                                   │
 │                    3.3V rail ─┬── C1: 100µF + C8: 100nF to GND, at the 3V3 pin
-│                               ├──► NRF24L01 VCC   (own short wire pair; C3 47µF + C4 100nF at the module, see §6)
+│                               ├──► NRF24L01 VCC   (own short wire pair; C3 10µF + C4 100nF at the module, see §6)
 │                               ├──► OLED VCC       (+ C5 100nF)
 │                               ├──► Joystick 1 VCC (+ C6 100nF)
 │                               ├──► Joystick 2 VCC (+ C7 100nF)
@@ -164,14 +164,14 @@ All buttons are **active-LOW**: one terminal to GPIO, other terminal to GND. A 1
 
 ### 6. NRF24L01 2.4GHz Transceiver
 
-The module is an NRF24L01+ with PA/LNA and an SMA antenna (e.g. Ebyte E01-ML01DP5). It draws
-120–140mA while transmitting at 20dBm, about 20mA receiving, and about 1µA powered down. It has
-8 pins (2×4 header):
+The module is a standard NRF24L01 (no PA/LNA). It runs from 1.9–3.6V and draws 11.3mA while
+transmitting at 0dBm (its maximum power), 13.5mA receiving, and about 1µA powered down. Its inputs
+are 5V-tolerant. It has 8 pins (2×4 header):
 
 | NRF24L01 Pin | Connects To | Note |
 |-------------|-------------|------|
 | GND | DevKit GND pin | Run GND and VCC as their **own short wire pair** from the DevKit, not daisy-chained through other parts |
-| VCC | DevKit 3V3 pin (3.3V rail) | **Critical: C3 47µF electrolytic (10µF minimum) + C4 100nF ceramic in parallel, placed ≤5mm from module pins** |
+| VCC | DevKit 3V3 pin (3.3V rail) | **Critical: C3 10µF electrolytic + C4 100nF ceramic in parallel, placed ≤5mm from module pins** |
 | CE | GPIO4 | Chip Enable — high = active |
 | CSN | GPIO27 | Chip Select Negative — active-LOW |
 | SCK | GPIO5 | SPI clock |
@@ -179,7 +179,9 @@ The module is an NRF24L01+ with PA/LNA and an SMA antenna (e.g. Ebyte E01-ML01DP
 | MISO | GPIO19 | SPI data from NRF |
 | IRQ | (not connected) | Optional; connect to any input GPIO if interrupt-driven RX desired |
 
-> **Power supply decoupling is critical for the NRF24L01.** This module is highly sensitive to VCC noise, and the PA draws its current in short bursts. Place C3 (47µF) and C4 (100nF) physically as close as possible to the VCC and GND pins of the module. Without proper decoupling, the module will show intermittent failures, dropped packets, and failure to initialize. If packets still drop at Max power, give the module its own 3.3V regulator (e.g. AMS1117-3.3 fed from the 5V rail) instead of the DevKit's 3V3 pin.
+> **Power supply decoupling is critical for the NRF24L01.** This module is highly sensitive to VCC noise. Place C3 (10µF) and C4 (100nF) physically as close as possible to the VCC and GND pins of the module. Without proper decoupling, the module will show intermittent failures, dropped packets, and failure to initialize.
+>
+> **Range:** with standard modules at both ends, expect a few tens of metres; vendors quote up to about 100m in open space. For more range, use 250 kbps (only if both modules are nRF24L01**+**; the firmware falls back to 1 Mbps on a module that can't) or fit a PA/LNA module. A PA/LNA module draws about 130mA in transmit: raise C3 to 47µF, and the DevKit regulator still has the margin for it.
 
 ### 7. Power LED (LED1 — Always-On)
 
@@ -239,7 +241,7 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 |-----|-------|-----|-----------|---------|
 | C1 | 100µF electrolytic | 1 | ESP32 DevKit 3V3 pin to GND | Bulk decoupling of the 3.3V rail at its source |
 | C2 | 100µF electrolytic | 1 | 5V rail at the DevKit VIN pin | Bulk rail decoupling |
-| C3 | 47µF electrolytic (10µF minimum) | 1 | NRF24L01 VCC to GND | Supplies the PA's transmit bursts; ≤5mm from module |
+| C3 | 10µF electrolytic (47µF if a PA/LNA module is fitted) | 1 | NRF24L01 VCC to GND | Low-frequency decoupling for transmit bursts; ≤5mm from module |
 | C4 | 100nF ceramic | 1 | NRF24L01 VCC to GND | High-freq decoupling, ≤5mm from module |
 | C5 | 100nF ceramic | 1 | OLED VCC to GND | Decoupling |
 | C6 | 100nF ceramic | 1 | Joystick 1 VCC to GND | Decoupling |
@@ -281,7 +283,7 @@ ESP32 DevKit VIN ──► on-board LDO ──► 3V3 pin = 3.3V rail
                                        ├─[C1: 100µF + C8: 100nF]─► GND
                                        │
                                        ├──────────► NRF24L01 VCC (own wire pair)
-                                       │            [C3: 47µF + C4: 100nF to GND at module]
+                                       │            [C3: 10µF + C4: 100nF to GND at module]
                                        │
                                        ├──────────► OLED VCC [C5: 100nF to GND]
                                        │
@@ -310,7 +312,7 @@ peaks don't add up.
 | Consumer | Typical | Peak, nRF24 link | Peak, WiFi link |
 |----------|---------|------------------|-----------------|
 | ESP32 (240MHz; radio off / WiFi transmitting) | 50–70mA | 70mA | 240mA (brief spikes higher) |
-| NRF24L01+PA/LNA (RX / TX at 20dBm) | 20mA | 140mA | ~0 (powered down) |
+| NRF24L01 (RX / TX at 0dBm) | 13.5mA | 15mA | ~0 (powered down) |
 | OLED 128×64 | 10mA | 20mA | 20mA |
 | Joysticks 1 + 2 (internal 10kΩ pots) | 0.7mA | 1mA | 1mA |
 | Potentiometers (2× 10kΩ) | 0.7mA | 0.7mA | 0.7mA |
@@ -318,12 +320,12 @@ peaks don't add up.
 | Power LED1 (always on) | 8.7mA | 8.7mA | 8.7mA |
 | Connection LED2 (GPIO0, when on) | 8.7mA | 8.7mA | 8.7mA |
 | Buzzer (via transistor) | 0 (off) | 30mA | 30mA |
-| **Total** | **~110mA** | **~280mA** | **~330mA (spikes up to ~450mA)** |
+| **Total** | **~100mA** | **~160mA** | **~330mA (spikes up to ~450mA)** |
 
 > - **Regulator:** DevKitC-class boards use an AMS1117-3.3 (1A) or SGM2212 (800mA) LDO, so both
 >   links have plenty of margin. With a 500mA part, the nRF24 link is still fine but WiFi mode is tight.
 >   Bluetooth mode peaks lower than WiFi (ESP32 BLE transmit is about 130mA).
-> - **Regulator heat:** about (5V − 3.3V) × 120mA average ≈ 0.2W. That's fine for SOT-223 or SOT-89.
+> - **Regulator heat:** about (5V − 3.3V) × 100mA average ≈ 0.2W. That's fine for SOT-223 or SOT-89.
 > - **Battery side:** the shield's 5V boost converter sees at most about 0.5A, which is about 0.8A
 >   from the cell at peak, well within the cell's rating.
 
@@ -346,7 +348,7 @@ The ESP32 samples these pins at reset to determine boot mode and flash voltage. 
 
 ### NRF24L01 Decoupling Placement
 
-Place C3 (47µF electrolytic, 10µF minimum) and C4 (100nF ceramic) **physically as close as possible** to the VCC and GND pins of the NRF24L01 module, ideally within 5mm. C3 supplies the PA's 120–140mA transmit bursts; C4 handles high-frequency switching noise. Feed the module through its own short, thick VCC/GND wire pair from the DevKit's 3V3 and GND pins. Without these, the module will fail intermittently.
+Place C3 (10µF electrolytic) and C4 (100nF ceramic) **physically as close as possible** to the VCC and GND pins of the NRF24L01 module, ideally within 5mm. C3 handles the transmit bursts; C4 handles high-frequency switching noise. Feed the module through its own short, thick VCC/GND wire pair from the DevKit's 3V3 and GND pins. Without these, the module will fail intermittently.
 
 ### OLED I2C Pull-up Resistors
 
@@ -402,7 +404,7 @@ GPIO18 ──[R12:10k]3V3─► Button6 (also to GND)
 GPIO21 ──[R13:4.7k]3V3─► OLED SDA  (omit R13 if module has pull-up)
 GPIO22 ──[R14:4.7k]3V3─► OLED SCL  (omit R14 if module has pull-up)
 
-3V3 ═════════════════════► NRF24L01 VCC  (own wire pair; C3 47µF + C4 100nF at module)
+3V3 ═════════════════════► NRF24L01 VCC  (own wire pair; C3 10µF + C4 100nF at module)
 GND ═════════════════════► NRF24L01 GND
 GPIO23 ──────────────────► NRF24L01 MOSI
 GPIO19 ──────────────────► NRF24L01 MISO

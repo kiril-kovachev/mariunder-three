@@ -3,7 +3,8 @@
 ## Overview
 
 The RC car (the "target") is driven by the Mariunder 3 transmitter. An **Arduino Nano** receives
-control packets over an **nRF24L01+** radio, using the transmitter's nRF24 link and protocol v1.
+control packets over a standard **nRF24L01** radio (the same module type as the transmitter),
+using the transmitter's nRF24 link and protocol v1.
 It then:
 
 - drives a **12V brushed motor** through an **HW-039 (BTS7960 / IBT-2) H-bridge**;
@@ -30,7 +31,7 @@ It then:
    12V motor         Arduino Nano  MG995   HC-SR04   MPU-6050   HW-039 VCC  AMS1117-3.3
                      (5V pin)      servo                                         │ 3.3V
                                                                                  ▼
-                                                                            nRF24L01+
+                                                                            nRF24L01
 ```
 
 ## Component List
@@ -38,7 +39,7 @@ It then:
 | Qty | Component | Notes |
 |-----|-----------|-------|
 | 1 | Arduino Nano (ATmega328P, 5V / 16MHz) | Main controller; powered through its **5V pin** from the converter |
-| 1 | nRF24L01**+** module (2×4 header, PCB antenna) | Must be the **"+" version** (or an Si24R1 clone): binding uses 250kbps, which the original nRF24L01 lacks. A PA/LNA version also works (see §5) |
+| 1 | nRF24L01 module (2×4 header, PCB antenna) | Standard module, 1.9–3.6V, 11.3mA transmitting / 13.5mA receiving. The original nRF24L01 and the nRF24L01+ both work: binding uses 1 Mbps. Only the 250 kbps data rate needs a "+" module. A PA/LNA version also works (see §5) |
 | 1 | AMS1117-3.3 regulator (or an "nRF24 socket adapter" board, which has one built in) | Dedicated 3.3V supply for the radio |
 | 1 | MPU-6050 module (GY-521) | 3-axis gyro + accelerometer, I2C 0x68; has its own 3.3V regulator, so VCC = 5V |
 | 1 | HC-SR04 ultrasonic sensor | 5V, ~15mA, 2–400cm, 15° cone, 10µs trigger pulse |
@@ -194,7 +195,7 @@ steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against
   `Wire.begin()` also turns on the AVR's weak internal pull-ups to 5V. If you want the bus to stay
   strictly at 3.3V, turn them off after `Wire.begin()`.
 
-### 5. nRF24L01+ radio
+### 5. nRF24L01 radio
 
 | nRF24 Pin (2×4 header) | Connects To | Note |
 |-----------|-------------|------|
@@ -210,12 +211,13 @@ steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against
 - **Don't power it from the Nano's 3V3 pin.** On most Nanos that pin comes from the USB chip and
   supplies only about 50mA or less. Use an AMS1117-3.3 from the 5V rail (C6 10µF in, C7 22µF out),
   or a ready-made nRF24 socket adapter that contains one.
-- **The nRF24L01+ data pins are 5V-tolerant**, so the Nano's 5V SPI lines connect directly. Only
+- **The nRF24L01 data pins are 5V-tolerant**, so the Nano's 5V SPI lines connect directly. Only
   VCC must be 3.3V.
 - **Radio placement:** away from the motor, HW-039 and converter, with the antenna end clear of
-  metal and carbon. A plain PCB-antenna module answering a PA/LNA transmitter is fine for normal
-  RC range. For longer range, use a PA/LNA module on the car too (powered the same way; it draws
-  up to ~130mA in transmit).
+  metal and carbon. With standard modules at both ends, expect a few tens of metres; vendors quote
+  up to about 100m in open space. For more range, set 250 kbps on the transmitter (only if both
+  modules are nRF24L01+), or fit PA/LNA modules. A PA/LNA module draws up to ~130mA in transmit:
+  the AMS1117 handles that, but raise C8 to 47µF.
 
 ### 6. HC-SR04 obstacle sensor
 
@@ -289,7 +291,7 @@ converter, so calibrate once against a multimeter.
 | Consumer | Typical | Peak |
 |----------|---------|------|
 | Arduino Nano | 20mA | 25mA |
-| nRF24L01+ (through AMS1117) | 13mA (RX) | 14mA (PA/LNA module: ~130mA) |
+| nRF24L01 (through AMS1117) | 13.5mA (RX) | 13.5mA (PA/LNA module: ~130mA) |
 | MPU-6050 (GY-521) | 5mA | 5mA |
 | HC-SR04 | 15mA | 15mA |
 | HW-039 logic | 10mA | 10mA |
@@ -324,7 +326,7 @@ stall current, not just its running current.
     or if `CTRL_FLAG_HOLD` is set (transmitter menu open);
   - accept a `PKT_BIND` on its bound address as a channel/rate change.
 - **Binding:** hold the bind button (A2) while switching the car on. The car listens on the bind
-  rendezvous (address `B3 5C 9E 27 D4`, channel 40, 250kbps). Then choose *Connection → Bind
+  rendezvous (address `B3 5C 9E 27 D4`, channel 40, 1 Mbps). Then choose *Connection → Bind
   receiver* on the transmitter, within 1m. The car stores the address, channel and rate in EEPROM.
   The nRF24 part of
   [controller_firmware/rc_receiver_reference](../controller_firmware/rc_receiver_reference/)

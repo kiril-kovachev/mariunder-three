@@ -32,7 +32,7 @@
 #define PIN_MOTOR_CURRENT  A6   // HW-039 R_IS + L_IS (reserved)
 
 // -----------------------------------------------------------------------------
-//  Radio (nRF24L01+) - must match the transmitter (Connection menu)
+//  Radio (nRF24L01 or nRF24L01+) - channel and rate come from the transmitter when binding
 // -----------------------------------------------------------------------------
 #define NRF_PA_LEVEL       3    // 0 = MIN, 1 = LOW, 2 = HIGH, 3 = MAX
 #define FAILSAFE_MS        300  // no valid packet for this long -> motor coasts, steering centres

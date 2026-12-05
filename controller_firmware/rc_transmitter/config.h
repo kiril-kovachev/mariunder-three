@@ -77,7 +77,7 @@ enum ButtonId : uint8_t {
 #define UI_FRAME_MS       80                // status screen refresh (~12 fps)
 
 // -----------------------------------------------------------------------------
-//  nRF24L01(+PA/LNA) on SPI
+//  nRF24L01 / nRF24L01+ module on SPI (a PA/LNA module also works)
 // -----------------------------------------------------------------------------
 #define PIN_NRF_MOSI 23
 #define PIN_NRF_MISO 19
@@ -88,8 +88,8 @@ enum ButtonId : uint8_t {
 
 #define NRF_DEFAULT_CHANNEL  76           // 2476 MHz, above WiFi channel 11
 #define NRF_CHANNEL_MAX      83           // 2483 MHz = top of the 2.4 GHz ISM band (legal limit)
-#define NRF_DEFAULT_RATE     1            // 0 = 250 kbps (range), 1 = 1 Mbps, 2 = 2 Mbps
-#define NRF_DEFAULT_PA       2            // 0 = MIN, 1 = LOW, 2 = HIGH, 3 = MAX
+#define NRF_DEFAULT_RATE     1            // 0 = 250 kbps (range, nRF24L01+ only), 1 = 1 Mbps, 2 = 2 Mbps
+#define NRF_DEFAULT_PA       3            // 0 = MIN, 1 = LOW, 2 = HIGH, 3 = MAX (0 dBm, ~11 mA on a standard module)
 #define NRF_RETRIES          3            // auto-retransmits per packet (keep low: stale RC data is useless)
 #define NRF_BIND_TIMEOUT_MS  15000
 #define NRF_RF_UPDATE_TRIES  40           // attempts to push a channel/rate change to the bound receiver

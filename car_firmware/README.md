@@ -19,7 +19,7 @@ car is driven by the Mariunder 3 transmitter
 |---|---|
 | `config.h` | **Every pin and tunable**: radio, channel mapping, motor, servo, assist gains, obstacle distances, battery thresholds |
 | `rc_car.ino` | Setup, the 100 Hz control loop, failsafe and arming, obstacle limit, button toggles, bind button, status LED, telemetry, watchdog |
-| `radio.*` | nRF24L01+ receiver: binding (stored in EEPROM), retune requests, ack-payload telemetry, link quality |
+| `radio.*` | nRF24L01 / nRF24L01+ receiver: binding (stored in EEPROM), retune requests, ack-payload telemetry, link quality |
 | `motor.*` | HW-039 driver: ramped drive, brake, coast; RPWM and LPWM are never high together |
 | `steering.*` | MG995 output and MPU-6050 driver (registers only, no extra library): gyro calibration and heading-hold PD loop |
 | `sonar.*` | HC-SR04: interrupt-timed echo, never blocks; median of 3 |

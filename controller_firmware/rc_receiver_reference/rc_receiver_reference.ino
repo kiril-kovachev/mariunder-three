@@ -211,7 +211,7 @@ static void nrfBegin(bool forceBind) {
   s_binding = forceBind || !bound;
   if (s_binding) {
     Serial.println("nRF24: BIND MODE - start 'Bind receiver' on the TX");
-    nrfListen(RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, RC_NRF_RATE_250K);
+    nrfListen(RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, RC_NRF_BIND_RATE);
   } else {
     Serial.printf("nRF24: bound, ch %u\n", s_nrfChannel);
     nrfListen(s_nrfAddr, s_nrfChannel, s_nrfRate);
@@ -239,7 +239,12 @@ static void nrfPoll() {
         s_radio.flush_tx();
         s_radio.writeAckPayload(1, &s_tlm, sizeof(s_tlm));
       }
-    } else if (rcParse(buf, len, PKT_BIND, bind) && bind.version == RC_PROTO_VERSION && bind.rfChannel <= 125) {
+    } else if (rcParse(buf, len, PKT_BIND, bind) && bind.version == RC_PROTO_VERSION && bind.rfChannel <= 125 &&
+               bind.dataRate <= RC_NRF_RATE_2M) {
+      if (bind.dataRate == RC_NRF_RATE_250K && !s_radio.isPVariant()) {
+        Serial.println("nRF24: 250 kbps requested, but this module is not an nRF24L01+ - ignored");
+        continue;
+      }
       // Bind (in bind mode) or retune request from the bound TX (normal mode)
       memcpy(s_nrfAddr, bind.address, 5);
       s_nrfChannel = bind.rfChannel;

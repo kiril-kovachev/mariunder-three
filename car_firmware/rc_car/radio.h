@@ -1,5 +1,5 @@
 #pragma once
-// nRF24L01+ receiver for the Mariunder 3 transmitter (protocol v1).
+// nRF24L01 / nRF24L01+ receiver for the Mariunder 3 transmitter (protocol v1).
 // The car is the PRX: it listens on pipe 1 and answers every control packet
 // with an auto-ack whose payload carries the latest telemetry.
 #include <Arduino.h>

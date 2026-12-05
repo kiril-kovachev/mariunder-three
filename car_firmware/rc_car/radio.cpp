@@ -38,6 +38,7 @@ uint32_t        s_lqMs = 0;
 uint32_t        s_lastInitTry = 0;
 uint32_t        s_lastChipCheck = 0;
 bool            s_wantBind = false;
+bool            s_pVariant = true;   // nRF24L01+ (supports 250 kbps)
 
 uint16_t bindingCrc(const Binding& b) {
   return rcCrc16(reinterpret_cast<const uint8_t*>(&b), sizeof(Binding) - sizeof(uint16_t));
@@ -114,7 +115,7 @@ void listen(const uint8_t* address, uint8_t channel, uint8_t rate, bool bindMode
 
 void enterBind() {
   s_state = Radio::RADIO_BIND;
-  listen(RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, RC_NRF_RATE_250K, true);
+  listen(RC_NRF_BIND_ADDRESS, RC_NRF_BIND_CHANNEL, RC_NRF_BIND_RATE, true);
   CAR_LOG("Radio: BIND MODE - choose 'Bind receiver' on the transmitter");
 }
 
@@ -129,9 +130,8 @@ void enterRun() {
 
 bool initRadio() {
   if (!s_radio.begin() || !s_radio.isChipConnected()) return false;
-  if (!s_radio.isPVariant()) {
-    CAR_LOG("Radio: WARNING - not an nRF24L01+ (no 250 kbps): binding will fail");
-  }
+  s_pVariant = s_radio.isPVariant();
+  if (!s_pVariant) CAR_LOG("Radio: nRF24L01 (no '+'): 250 kbps not available, use 1 or 2 Mbps");
   s_radio.setAddressWidth(5);
   s_radio.setCRCLength(RF24_CRC_16);
   s_radio.setAutoAck(true);
@@ -175,6 +175,10 @@ void handlePacket(const uint8_t* buf, uint8_t len, uint32_t now) {
   // bound transmitter (run mode). Either way: store it and retune.
   if (rcParse(buf, len, PKT_BIND, bind) && bind.version == RC_PROTO_VERSION &&
       bind.rfChannel <= 125 && bind.dataRate <= RC_NRF_RATE_2M) {
+    if (bind.dataRate == RC_NRF_RATE_250K && !s_pVariant) {
+      CAR_LOG("Radio: TX asked for 250 kbps - this module can't, ignored (set 1M on the TX)");
+      return;
+    }
     const bool wasBinding = s_state == Radio::RADIO_BIND;
     saveBinding(bind);
 #if DEBUG_SERIAL

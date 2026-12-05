@@ -119,9 +119,11 @@ static_assert(sizeof(WifiConfigPacket) == 110, "WifiConfigPacket size changed");
 // UDP port used in WiFi mode (TX = 192.168.4.1:RC_UDP_PORT)
 #define RC_UDP_PORT 4210
 
-// nRF24 bind rendezvous: fixed address/channel, 250 kbps, minimum power
+// nRF24 bind rendezvous: fixed address/channel/rate, minimum power.
+// 1 Mbps works on every nRF24L01 variant (250 kbps needs an nRF24L01+).
 static const uint8_t RC_NRF_BIND_ADDRESS[5] = {0xB3, 0x5C, 0x9E, 0x27, 0xD4};
 #define RC_NRF_BIND_CHANNEL 40
+#define RC_NRF_BIND_RATE    RC_NRF_RATE_1M
 
 // ---- CRC-16/CCITT-FALSE (poly 0x1021, init 0xFFFF) --------------------------
 static inline uint16_t rcCrc16(const uint8_t* data, size_t len) {
