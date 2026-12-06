@@ -42,6 +42,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 | [docs/rc-controller-schematic.md](docs/rc-controller-schematic.md) | Wiring and schematic reference: pin assignment, passives, power budget, boot-safety notes |
 | [docs/rc-car-schematic.md](docs/rc-car-schematic.md) | RC car (receiver) schematic: Arduino Nano, nRF24L01, MPU-6050 steering assist, HC-SR04 obstacle stop, HW-039 motor driver, MG995 steering, Parkside X12V power |
 | [car_firmware/](car_firmware/) | Arduino Nano firmware for the RC car: nRF24 receiver, heading-hold steering, obstacle stop, battery telemetry. Setup and tuning in [car_firmware/README.md](car_firmware/README.md) |
+| [car_chassis/](car_chassis/) | 3D-printed RC car chassis: the parametric Fusion [generator](car_chassis/car_chassis_generator.py), printable STLs, STEP/F3D and renders. Parts, hardware and assembly in [car_chassis/README.md](car_chassis/README.md) |
 | [docs/docs/superpowers/](docs/docs/superpowers/) | Design spec and plan behind the schematic |
 | [controller_firmware/](controller_firmware/) | Arduino firmware: [transmitter](controller_firmware/rc_transmitter/) and [reference receiver](controller_firmware/rc_receiver_reference/). Full manual in [controller_firmware/README.md](controller_firmware/README.md) |
 | [cad_joystick/](cad_joystick/) | All CAD files: the parametric [case generator](cad_joystick/rc_case_generator.py), the generated case and knob files (`rc_case_*`, `rc_knob*`), and the `joystick.f3d` design with its exports |

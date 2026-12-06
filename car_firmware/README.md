@@ -8,7 +8,7 @@ car is driven by the Mariunder 3 transmitter
 |---|---|
 | Drive | 12V motor through the HW-039 (BTS7960). The output is ramped (0 → full in 250 ms), Pot 1 sets the speed limit, and reverse is capped at 60 % |
 | Steering | MG995 servo, plus an **MPU-6050 heading hold** that keeps the car straight while the steering stick is centred. Pot 2 sets the gain |
-| Obstacle stop | The HC-SR04 slows forward throttle from 80 cm and blocks it at 25 cm (more at speed). Reverse always works |
+| Obstacle stop | The HC-SR04 slows forward throttle from 80 cm and blocks it at 25 cm (more at speed), measured from the front of the car (`SONAR_SETBACK_CM`). Reverse always works |
 | Failsafe | No packet for 300 ms, or the transmitter menu open: the motor coasts and the steering centres |
 | Telemetry | Battery voltage and %, low-battery and failsafe flags, link quality. The transmitter shows it as *Model battery* and sounds its alarms |
 | Battery protection | "Low" is reported at 10.2 V. Below 9.0 V for 2 s the motor is cut until power-off |

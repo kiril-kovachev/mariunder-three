@@ -228,8 +228,12 @@ steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against
 | ECHO | D3 (INT1) | 5V output: direct to the Nano |
 | GND | GND | |
 
-- **Mounting:** front bumper, 5–10cm above the ground, pointing forward and tilted about 5° up so
-  the 15° beam doesn't see the floor.
+- **Mounting:** in [car_chassis](../car_chassis/README.md) it sits inside the cabin and looks out
+  through the open windscreen, about 16cm above the ground and tilted 10° up so the beam passes
+  over the hood. It never sees the floor there, but it misses obstacles lower than about 12cm
+  within 25cm of the car. The firmware subtracts the 13cm setback (`SONAR_SETBACK_CM`). For low
+  obstacles, mount it on a front bumper instead: 5–10cm above the ground, tilted about 5° up so
+  the 15° beam doesn't see the floor, and set the setback to 0.
 - **Timing:** ping every 50–60ms (about 18Hz). Time the echo with the INT1 interrupt, never with a
   blocking `pulseIn()`: a missed echo would freeze the control loop for up to 38ms.
 - **Behaviour:** only *forward* throttle is limited. It's scaled down linearly between a slow-down

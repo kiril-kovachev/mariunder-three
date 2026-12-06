@@ -1,0 +1,32 @@
+following the rc car schematic build a 3d printed chasis. Use the autodesk fusion mcp.
+The chasis should accomodate the described rc car electronics. Mechanically the follwing components should be used:
+- upper body stl: images_rc_car/car_upper_body.stl (can be changed to accomodate the rest if needed)
+- sample image: images_rc_car/sample_view1.jpg, images_rc_car/sample_view2.jpg, images_rc_car/sample_view3.jpg
+- car rim - rim.f3d, rim.stl (rear rims mounted to 5mm hex, bolter to the axel with 2mm bolts)
+- tpu 3d printed tyres, not designed currently
+- rigid rear axle, connected to rear shock absorbers and suspension - rear_axle.jpg, axle diameter 3mm, rim mounting - hex 5mm;gear wheel diameter - 14mm, hex length - 10mm, total axle length with the hexes - 131mm
+- rear axle bearings(4 bearings available) - 3mm internal diameter, 6mm external diameter, bearing thickness - 2mm
+- rear axle pinion gear - rear_axle_pinion.jpg, rear_axle_pinion_top.jpg - 4mm diameter, lenght - 18.5mm, cone gear diameter - max - 8mm, min - 4mm
+- rear axle pinion gear bearings(2 bearings available) - internal diameter - 4mm, external diameter - 7mm, bearing thickness - 2mm 
+The rear axle and the pinion, together with the bearings should be placed in a 3d printed casing
+- driveshaft - driveshaft.jpg, driveshaft-open.jpg - TF2 D90 YK4082 96-143mm 
+- shock absorbers front - shock_absorbers_front.jpg - 1/14, max spread out(normal position) - from attachment center to attachment center - 74mm, min sread out(when pushed - from attachment center to attachment center - 58mm, attached with 3mm bolts, bolts length - 13mm
+- shock absorbers rear - shock_absorbers_reat.jpg, , max spread out(normal position) - from attachment center to attachment center - 87mm, min sread out(when pushed - from attachment center to attachment center - 70,,mm, attached with 3mm bolts, bolts length - 13mm on top and 4.5mm openings at the bottom
+- blue rods (count: 2) - blue_rods.jpg - attached with 3mm bolts, max length 72mm (from hole center to hole center), min length: 62mm (from hole center to hole center)
+-  ball-headed bolts (count: 4) - ball_headed_bolts.jpg - 13mm/4.8mm
+- M4 Tie Rod End Ball Joint Link Ball Joint CW Thread(count: 10) - M4_TieRod_End_BallJoint_Link_CW_Thread.jpg
+- mg996r motor for steering - mg996r-top.jpg, mg996r-side.jpg
+- drive motor - drive_motor.jpg - diameter 40mm, length - 64mm, driveshaft - 4mm
+- front wheels - installed with bearings - 5mm internal bearing diameter, connected to 5mm bolts, bolt length: 45mm
+- Independent front suspension responsible for steering - with ackermann steering geometry
+- battery - battery_side_view.jpg, battery_side_view_1.jpg, battery_top_view.jpg, battery_bottom_view.jpg, parkside 12v team 2A
+- bolts used for parts attachment: bolts.jpg
+- Motor to driveshaft connect - motor_connect.jpg
+
+
+
+
+
+ 
+
+

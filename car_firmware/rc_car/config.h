@@ -96,6 +96,8 @@
 #define OBSTACLE_STOP_CM   25     // forward throttle blocked below this
 #define OBSTACLE_SLOW_CM   80     // forward throttle scaled down below this
 #define OBSTACLE_SPEED_MARGIN_CM 40 // extra distance added at full forward speed
+#define SONAR_SETBACK_CM   13     // sensor face to the front of the car (behind the windscreen
+                                  // in car_chassis); distances above are from the front
 
 // -----------------------------------------------------------------------------
 //  Battery: Parkside X12V = 3S Li-ion, divider 100k / 33k on A0

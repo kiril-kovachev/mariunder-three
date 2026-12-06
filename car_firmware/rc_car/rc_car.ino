@@ -112,6 +112,7 @@ void controlStep(float dt) {
 
   // Obstacle stop: limit forward throttle only; reverse always works.
   s_distance = Sonar::distanceCm();
+  if (s_distance >= 0) s_distance = max(s_distance - SONAR_SETBACK_CM, 0);   // from the front of the car
   s_obstacleBlocking = false;
   if (s_obstacleOn && throttle > 0.0f && s_distance >= 0) {
     const float speed = max(Motor::output(), 0.0f);
