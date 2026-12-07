@@ -101,10 +101,13 @@ KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
 AXLE_L, AXLE_D, HEX_AF, HEX_L = 131.0, 3.0, 5.0, 10.0
 CROWN_Y, CROWN_D, CROWN_T = 7.0, 14.0, 4.0  # crown gear centre on the axle (teeth face the car centre)
 CROWN_HUB = (9.0, 19.0, 6.0)                # hub collar y0, y1, diameter
-REAR_WHEEL_Y = AXLE_L / 2 + 6.0             # 71.5: hex fully in the rim socket
-CASE_END_Y = 51.5                           # housing end (rim boss face at 52.5)
+TRACK_ADD = 6.0                             # each wheel 6 mm further out than on rim.stl / the bare M5
+REAR_RIM_SHIFT = TRACK_ADD                  # rim_rear.stl: hex socket this much deeper than in rim.stl
+REAR_RIM_HUB_EXT = 5.0 + REAR_RIM_SHIFT + HEX_L - 18.0   # 3: hub extended inward (socket flush with its face)
+REAR_WHEEL_Y = AXLE_L / 2 + 6.0 + REAR_RIM_SHIFT          # 77.5: rim centre plane
+CASE_END_Y = 54.5                           # housing end (rim hub face at 55.5, where the hex starts)
 AXLE_BRG_D, AXLE_BRG_T = 6.0, 2.0           # 3 x 6 x 2
-AXLE_BRG_Y = (-51.5, -6.0, 20.0, 49.5)      # start of each 2 mm bearing seat
+AXLE_BRG_Y = (-54.5, -6.0, 20.0, 52.5)      # start of each 2 mm bearing seat (outer ones at the tube ends)
 PINION_Y = 1.5                              # pinion axis (meshes on the crown's inner face)
 PINION_TIP_X, PINION_HEAD_L, PINION_L = 2.0, 5.0, 18.5
 PIN_BRG_D, PIN_BRG_T = 7.0, 2.0             # 4 x 7 x 2
@@ -160,7 +163,7 @@ FLOOR_F_HW = ((199.0, 30.0), (WB - 22.6, 22.0), (WB - 13.4, 6.0), (WB + 11.4, 9.
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
-FRONT_WHEEL_Y = 75.0
+FRONT_WHEEL_Y = 75.0 + TRACK_ADD     # rim.stl on its bearings, 6 mm spacer between knuckle and inner bearing
 F_LA = (5.5, 38.0)                   # lower-arm hinge axis (|y|, z), along X
 F_LA_BUSH = ((WB - 22.0, WB - 14.0), (WB + 12.0, WB + 20.0))   # arm bushings (x ranges)
 F_HINGE_BLOCKS = ((224.0, WB - 22.3), (WB - 13.7, WB + 11.7), (WB + 20.3, 285.0))
@@ -169,7 +172,7 @@ F_UL_IN = (WB - 3.0, 6.5, 76.0)      # upper link rod end on the bulkhead (bolt 
 F_UL_OUT = (WB, 45.0, 69.5)          # upper link rod end on the C-hub (bolt along X)
 F_KP0 = (WB, 47.0, AXLE_Z)           # kingpin axis through this point
 F_KPI, F_CASTER = 6.0, 4.0
-F_W = (WB, 75.5, AXLE_Z)             # tyre centre
+F_W = (WB, FRONT_WHEEL_Y + 0.5, AXLE_Z)   # tyre centre (rim centre offset 0.5)
 F_SB = (WB - 18.0, 24.0, 40.0)       # front shock ball stud (ball centre) on the arm
 F_ST = (WB - 19.0, 20.0, 108.3)      # front shock eye on the hoop (bolt along X)
 FRONT_SHOCK = (74.0, 58.0, 14.0)     # extended, compressed, body diameter
@@ -200,6 +203,7 @@ YOKE_TOP, YOKE_BOT = (73.0, 76.5), (47.5, 51.0)   # 0.75 washers on 2 mm bosses:
 YOKE_BOSS = 2.0                      # bosses around the tie-rod bolt; the plates stand clear of the rods
 YOKE_WEB_T, YOKE_WEB_W = 6.0, 15.0
 CAGE_TOP = 129.5
+CAGE_POST_W = 4.0                    # side posts of the servo cage
 
 # ---- TPU tyre (fits images_rc_car/rim.stl) ---------------------------------------------
 RIM_SEAT_D, RIM_LIP_D = 62.0, 63.0
@@ -218,7 +222,6 @@ TAIL_BUMPER = (-66.0, -58.0, 30.0, 45.0, 72.0)   # x0, x1, half width, z0, z1
 
 # HC-SR04 inside the cabin, looking out through the open windscreen.
 SONAR_X = 159.0                       # front face of the transducer cans
-SONAR_Z = 165.0                       # transducer axis height at the can faces
 SONAR_CAN_Y, SONAR_CAN_D, SONAR_CAN_L = 13.0, 16.0, 12.0
 SONAR_TILT_DEG = 10.0                 # nose up: the beam's lower edge passes over the hood
 SONAR_PCB = (45.0, 20.0, 1.6)         # width (Y), height (Z), thickness
@@ -230,7 +233,9 @@ BODY_ROT_DEG = -42.0                  # undoes the print tilt
 BODY_SCALE = 1.65                     # 201 mm -> 343 mm long (print the STL at 165 %)
 BODY_FLIP = False
 BODY_X_REAR = -68.0                   # body tail position (arches over both axles)
-BODY_LOW_Z = 87.0                     # lowest point of the shell
+BODY_LOW_Z = 81.5                     # lowest point of the shell: the hood 0.7 mm over the servo cage,
+                                      # the rear tyres just clear the arches at full bump / roll
+SONAR_Z = BODY_LOW_Z + 78.0           # transducer axis at the can faces: fixed place in the windscreen
 BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop: M3 insert, countersunk M3 x 10
 BODY_POST_F_SEC = (10.0, 10.0, 3.0)
 BODY_POST_R = (-60.0, 0.0)            # magnet post on the tail
@@ -1195,15 +1200,22 @@ def part_front_bulkhead():
     # servo cage: rear wall on the tower, ear shelves, side posts and a top bar
     sx0, sx1 = SPLINE_X - SERVO_W / 2, SPLINE_X + SERVO_W / 2
     sy0, sy1 = servo_case_y()
-    e0, e1 = sy0 - SERVO_EAR_L - 0.5, sy1 + SERVO_EAR_L + 0.5
+    # the frame is symmetric about the centre line although the servo case is not
+    e1 = max(SERVO_EAR_L + 0.5 - sy0, sy1 + SERVO_EAR_L + 0.5)
+    e0 = -e1
     shelf_z0 = SERVO_EAR_Z0 + SERVO_EAR_T + 0.1
     parts.append(box(ux + g, sx0 - 0.5, -12, 12, ul_top - 2, CAGE_TOP))
     parts.append(box(ux + g, sx0 - 0.5, e0, e1, shelf_z0 - 2, CAGE_TOP))   # wide above the C-hubs' bump travel
+    # shelves: under both ears, the short side carried on out to its side post
     for ya, yb in ((e0, sy0 - 0.5), (sy1 + 0.5, e1)):
         parts.append(box(sx0 - 0.5, sx1 + 0.5, ya, yb, shelf_z0, shelf_z0 + 5))
-    for ya, yb in ((e0, e0 + 3), (e1 - 3, e1)):
+    for ya, yb in ((e0, e0 + CAGE_POST_W), (e1 - CAGE_POST_W, e1)):
         parts.append(box(sx0 - 0.5, sx1 + 0.5, ya, yb, shelf_z0, CAGE_TOP))
     parts.append(box(sx0 - 0.5, sx1 + 0.5, e0, e1, SERVO_FACE_Z + SERVO_H + 0.5, CAGE_TOP))
+    # the cage is tied back to the shock hoop: two walls and a roof over the upper-link tower
+    for s in (-1, 1):
+        parts.append(box(HOOP_X[1] - 0.5, ux + g + 0.5, s * 8.5, s * 12.0, ul_top + 3.0, CAGE_TOP))
+    parts.append(box(HOOP_X[1] - 0.5, ux + g + 0.5, -12.0, 12.0, CAGE_TOP - 4.0, CAGE_TOP))
     body = U(*parts)
     cuts = []
     # lower-arm pins (M3 x 60): head counterbored at the rear, nut pocket at the front
@@ -1484,6 +1496,64 @@ def tyre_centre_y(yw):
     return yw + math.copysign(RIM_CENTRE_OFF, yw)
 
 
+RIM_F3D = os.path.join(REPO, "images_rc_car", "rim.f3d")
+_RIM = {}
+
+
+def rim_solid():
+    """rim.f3d (its two bodies united, as printed from rim.stl) as a temporary BRep in the rim's
+    own coordinates: axis Z, inner hub face at z = +18, outer edge at z = -20. Imported into a
+    scratch document that is closed again unsaved."""
+    if "b" not in _RIM:
+        app = adsk.core.Application.get()
+        prev = app.activeDocument
+        doc = app.documents.add(adsk.core.DocumentTypes.FusionDesignDocumentType)
+        bodies = []
+        try:
+            d = adsk.fusion.Design.cast(doc.products.itemByProductType("DesignProductType"))
+            im = app.importManager
+            im.importToTarget(im.createFusionArchiveImportOptions(RIM_F3D), d.rootComponent)
+
+            def walk(c):
+                for i in range(c.bRepBodies.count):
+                    bodies.append(tbm().copy(c.bRepBodies.item(i)))
+                for i in range(c.occurrences.count):
+                    walk(c.occurrences.item(i).component)
+            walk(d.rootComponent)
+        finally:
+            doc.close(False)
+            if prev:
+                prev.activate()
+        _RIM["b"] = U(*bodies) if len(bodies) > 1 else bodies[0]
+    return tbm().copy(_RIM["b"])
+
+
+def rim_rear_local():
+    """rim.stl with the 5 mm hex socket moved 6 mm deeper (old socket filled, hub 3 mm longer on
+    the inside, socket flush with the new hub face, centre screw hole lengthened): on the same
+    axle hex the wheel sits 6 mm further out. Rim coordinates (z inward)."""
+    z_floor = 5.0 + REAR_RIM_SHIFT
+    z_face = z_floor + HEX_L
+    body = U(rim_solid(), cyl((0, 0, 4.9), (0, 0, 18.05), 3.4), cyl((0, 0, 17.95), (0, 0, z_face), 13.0))
+    return D(body, hexprism((0, 0, z_floor), (0, 0, z_face + 1.0), HEX_AF),
+             cyl((0, 0, -5.0), (0, 0, z_floor + 0.1), 1.05))
+
+
+def rim_to_car(temp, x, yw):
+    """Place a body in rim coordinates on the wheel at (x, yw): rim z points to the car centre."""
+    s = 1.0 if yw > 0 else -1.0
+    m = adsk.core.Matrix3D.create()
+    m.setWithCoordinateSystem(P3(x, yw - s * 1.0, AXLE_Z), V3((s, 0, 0)), V3((0, 0, 1)), V3((0, -s, 0)))
+    tbm().transform(temp, m)
+    return temp
+
+
+def part_rims_rear():
+    """The two rear rims (rim_rear.stl: print two)."""
+    base = rim_rear_local()
+    return [(n, rim_to_car(tbm().copy(base), x, yw)) for n, x, yw in wheel_positions() if x < 1.0]
+
+
 def part_tyres():
     """The four tyres on the rims (one STL is exported: print four)."""
     base = part_tyre()
@@ -1499,10 +1569,12 @@ def part_tyres():
 # PURCHASED / REFERENCE PARTS (not printed: for fit, interference, movement and CG)
 # =====================================================================================
 def rim_envelope(x, yw):
-    """Solid stand-in for rim.stl (hub, spoke dish, barrel) for the interference checks."""
+    """Solid stand-in for rim.stl (hub, spoke dish, barrel) for the interference checks.
+    The rear rims (rim_rear.stl) have a hub 3 mm longer inside."""
     s = 1 if yw > 0 else -1
     y = lambda v: yw - s * v          # v measured inward from the rim's centre plane
-    return U(cyl((x, y(19.0), AXLE_Z), (x, y(1.0), AXLE_Z), 14.0),
+    hub = 19.0 + (REAR_RIM_HUB_EXT if abs(x) < 1.0 else 0.0)
+    return U(cyl((x, y(hub), AXLE_Z), (x, y(1.0), AXLE_Z), 14.0),
              cyl((x, y(6.6), AXLE_Z), (x, y(-7.5), AXLE_Z), 24.0),
              D(cyl((x, y(18.0), AXLE_Z), (x, y(-19.0), AXLE_Z), 31.0),
                cyl((x, y(19.0), AXLE_Z), (x, y(-20.0), AXLE_Z), 24.0)))
@@ -1616,7 +1688,7 @@ def ref_parts():
         re = U(re, ul, tr)
     r["rod_ends"] = re
     r["blue_rods"] = U(*[ref_blue_rod(side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s)) for s in (-1, 1)])
-    r["rims"] = U(*[rim_envelope(x, yw) for _, x, yw in wheel_positions()])
+    r["rims"] = U(*[rim_envelope(x, yw) for _, x, yw in wheel_positions() if x > 1.0])   # front: rim.stl
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
            box(-20, 23, -24, -4, SPINE_Z1, SPINE_Z1 + 16))            # Nano + nRF24 + MPU-6050
@@ -1665,7 +1737,7 @@ def make_reference_meshes(log):
     os.makedirs(REF_DIR, exist_ok=True)
     rim = read_stl(RIM_SRC)
     files = []
-    for name, x, yw in [("rim_" + n, x, yw) for n, x, yw in wheel_positions()]:
+    for name, x, yw in [("rim_" + n, x, yw) for n, x, yw in wheel_positions() if x > 1.0]:
         if yw > 0:   # rim z (inner face +18) -> towards the car centre
             fn = lambda rx, ry, rz, x=x, yw=yw: (x + rx, yw - (rz + 1.0), AXLE_Z + ry)
         else:
@@ -1786,12 +1858,13 @@ PRINTED = [
     ("motor_strap_front", lambda: part_motor_strap(1)),
     ("sonar_mast", part_sonar_mast),
     ("tyre", part_tyres),
+    ("rim_rear", part_rims_rear),
 ]
 
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "rims": 4 * 45, "electronics": 110}
+            "rims": 2 * 45, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -1862,7 +1935,8 @@ def bodies_by_prefix(root):
 
 
 # pairs that touch by design (press fits, seats) - not reported as interference
-TOUCHING = {frozenset(("tyre", "REF_rims")), frozenset(("REF_bearings", "REF_axle")),
+TOUCHING = {frozenset(("tyre", "REF_rims")), frozenset(("tyre", "rim_rear")), frozenset(("REF_axle", "rim_rear")),
+            frozenset(("REF_bearings", "REF_axle")),
             frozenset(("REF_pinion", "REF_bearings")), frozenset(("REF_driveshaft", "REF_pinion")),
             frozenset(("REF_coupler", "REF_motor")), frozenset(("REF_coupler", "REF_driveshaft")),
             frozenset(("REF_axle", "REF_pinion")), frozenset(("REF_axle", "REF_rims")),
@@ -2055,14 +2129,20 @@ def sweep_rear(des):
     return log
 
 
-def body_clearance(des, margin=2.0):
-    """Body shell vs every part (grown by 'margin' via a sampled offset test), and vs the
-    tyres at the extreme kinematic poses (front: bump + full lock, rear: bump, articulation)."""
+BODY_NEAR = {"front_bulkhead": 0.5}     # the hood is lowered onto the servo cage on purpose
+
+
+def body_clearance(des, margin=2.0, tyre_margin=0.01):
+    """Body shell vs every part (grown by 'margin' via a sampled offset test; BODY_NEAR parts by
+    their own margin), and vs the tyres at the extreme kinematic poses (front: bump + full lock,
+    rear: bump, articulation) - those are the end of the travel, so only real contact counts."""
     zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)] + [(BODY_POST_R[0], BODY_POST_R[1], 12.0)]
     V = [p for p in body_verts()
          if all((p[0] - zx) ** 2 + (p[1] - zy) ** 2 > zr * zr for zx, zy, zr in zones)]
     inside = adsk.fusion.PointContainment.PointInsidePointContainment
-    offs = [(0, 0, 0)] + [vmul(d, margin) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    def mk_offs(m):
+        return [(0, 0, 0)] + [vmul(d, m) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
+    offs = mk_offs(margin)
 
     def count(temp_or_body, m=margin, pts=None, o=None):
         bb = temp_or_body.boundingBox
@@ -2079,11 +2159,12 @@ def body_clearance(des, margin=2.0):
     log = []
     printed, refs = bodies_by_prefix(des.rootComponent)
     for name, b in printed + refs:
-        if name in ("tyre", "REF_rims"):
+        if name in ("tyre", "REF_rims", "rim_rear"):
             continue
-        n = count(b)
+        m = BODY_NEAR.get(name, margin)
+        n = count(b, m, None, mk_offs(m))
         if n:
-            log.append("   %-22s %d shell points closer than %.0f mm" % (name, n, margin))
+            log.append("   %-22s %d shell points closer than %.1f mm" % (name, n, m))
     cases = []
     for s in (-1, 1):
         for a in (-STEER_MAX, 0.0, STEER_MAX):
@@ -2095,19 +2176,20 @@ def body_clearance(des, margin=2.0):
         cases.append(("rear tyres heave %+.0f roll %+.0f" % (hv, rl),
                       moved(U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y)), r["axle"])))
     for label, t in cases:
-        n = count(t)
+        n = count(t, tyre_margin, None, mk_offs(tyre_margin))
         if n:
-            log.append("   %-36s %d shell points closer than %.0f mm" % (label, n, margin))
+            log.append("   %-36s %d shell points closer than %.1f mm" % (label, n, tyre_margin))
     away = set(V)
     post_pts = [p for p in body_verts() if p not in away]
     for name, b in printed:
-        if name == "tyre":
+        if name in ("tyre", "rim_rear"):
             continue
         n = count(b, 0.0, post_pts, [(0, 0, 0)])
         if n:
             log.append("   %-22s %d shell points inside it at the body posts" % (name, n))
-    return ["body shell clearance (%.0f mm margin, post seats exact): %s" %
-            (margin, "all clear" if not log else "%d problems" % len(log))] + log
+    return ["body shell clearance (%.0f mm margin, servo cage %.1f mm, tyres at full travel: no contact; "
+            "post seats exact): %s" % (margin, BODY_NEAR["front_bulkhead"],
+                                       "all clear" if not log else "%d problems" % len(log))] + log
 
 
 def sonar_beam_check(margin_deg=0.0):
