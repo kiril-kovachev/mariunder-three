@@ -27,6 +27,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Articulation, rear view](renders/15_articulation_rear.png) | ![TPU tyre on the rim](renders/10_tyre.png) |
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
+| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | |
 
 ## Key numbers
 
@@ -35,12 +36,12 @@ take the loads were sized by hand calculation. Both results are below.
 | Wheelbase | **255 mm**: both axles sit centred under the body's wheel arches |
 | Track front / rear | **163 / 156 mm**, 12 mm wider than on the plain rims (200 mm over the front tyres) |
 | Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
-| Tyres | Printed TPU, 94 x 37 mm, on `rim.stl` (front) and `rim_rear.stl` (rear) |
+| Tyres | Printed TPU, 94 x 37 mm, on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **30 mm** under the floor. The lowest points are unsprung (they rise with the wheel): front C-hubs 26 mm, lower arms 27 mm, rear housing 30.5 mm |
 | Body | Lowest point 81.5 mm above the ground: the hood sits 0.7 mm above the servo cage |
-| Mass without the body | About 1.73 kg with the battery (PETG at about 50 % infill) |
-| Centre of gravity | 69.8 mm above the ground, 135.8 mm ahead of the rear axle |
-| Weight split | 53 % front / 47 % rear |
+| Mass without the body | About 1.76 kg with the battery (PETG at about 50 % infill) |
+| Centre of gravity | 69.3 mm above the ground, 137.7 mm ahead of the rear axle |
+| Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
 | Steering | Yoke +-35 deg. Inner wheel 35 deg, outer 30 deg (about 85 % Ackermann). Turning circle about 1.02 m |
@@ -65,8 +66,8 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     longer on the inside, so the same axle hex holds the wheel 6 mm further out. The
     housing tube is 3 mm longer at each end, and the outer axle bearings moved out with it.
     The 3 mm axle then has only 3 mm more lever to the wheel, not 6.
-  * **Front:** a 6 mm spacer on each M5 stub axle, between the knuckle and the inner wheel
-    bearing.
+  * **Front:** the wheel bearings sit 6 mm further out on the axle bolt, and a boss on the
+    knuckle fills the gap (see the front wheel, below).
 * **Battery ahead of the rear axle**, across the car between the rear tower and the motor,
   above the driveshaft. That leaves the space behind the axle to the 4-link and the
   housing's travel, and keeps the heaviest part inside the wheelbase. It lifts straight up
@@ -134,8 +135,8 @@ and the lower links' tower clevises. The spine bolts on top of it.
   * The lower plate is rounded about the kingpin, so the steered rim never touches it.
   * The deep block under the ears takes the landing load.
 * **Knuckle:** it turns on two ISO 7379 d4 shoulder screws, one from below and one from
-  above, that thread into inserts in its bosses. It carries the M5 stub axle, with the head
-  in a hex pocket inside, and an 18 mm steering arm.
+  above, that thread into inserts in its bosses. It carries the wheel bolt (below) and an
+  18 mm steering arm.
 * **Upper link:** two M4 rod ends on a short M4 stud, 39.2 mm ball to ball. One end bolts to
   the upper-link tower on the bulkhead (double shear, M3 into an insert). The other bolts to
   the C-hub's upper clevis (double shear, M3 along X). Screw the ends in or out to set
@@ -146,8 +147,20 @@ and the lower links' tower clevises. The spine bolts on top of it.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws into inserts. It
   carries the hinge blocks, the shock hoop with the two body posts, the upper-link tower and
   the servo cage.
-* **Wheels:** each front wheel turns on its two bearings on an M5 x 50 bolt. A 6 mm spacer
-  between the knuckle and the inner bearing sets the wider track.
+* **Front wheel:** the axle is an **M5 x 40 socket-head bolt** (45 mm overall, 18 mm plain
+  shank), put in from the outside of the wheel. From the outside in:
+  * The head and an M5 washer sit in an 11 mm hole in the centre of `rim_front.stl`.
+  * Two **5 x 14 x 5 bearings**, side by side on the plain shank. They are pressed into a
+    14 mm bore from the inner side of the hub, up to a lip at its outer end.
+  * A second M5 washer, then a boss on the knuckle (11 mm across, 13.5 mm long) that
+    reaches into the bore.
+  * The thread runs through the knuckle into an **M5 nyloc** in a pocket on the knuckle's
+    inner face. The tip ends 0.5 mm past the nyloc.
+
+  Tightening the bolt clamps the bearings' inner races between the head and the boss, so
+  the bolt is rigid in the knuckle and only the outer races turn with the wheel. The lip
+  takes the push when the wheel is forced inward, which is what the outside wheel of a turn
+  does. The bearings sit on the plain shank; the thread starts 7 mm inside them.
 
 ### Steering
 
@@ -191,9 +204,9 @@ the front of the car.
 
 ### Tyres
 
-The tyres are printed in TPU (95A) to fit `rim.stl`. `rim_rear.stl` has the same seat. The
-rim is a plain 62 mm seat, 35 mm wide between two 0.5 mm lips, with a 1 mm ridge in the
-middle.
+The tyres are printed in TPU (95A) to fit `rim.stl`. `rim_front.stl` and `rim_rear.stl` keep
+its seat. The rim is a plain 62 mm seat, 35 mm wide between two 0.5 mm lips, with a 1 mm
+ridge in the middle.
 
 * **Size:** 94 x 37 mm. The whole chassis is laid out for this size.
 * **Fit:** the bore is 61.4 mm, so the tyre stretches 0.6 mm onto the seat. A groove inside
@@ -261,7 +274,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (1.98 kg).
+* A **5 g landing** on all four wheels with the body on (2.01 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -269,15 +282,15 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 210 MPa | 2.1 |
-| Housing tube at the chamber | 7.3 MPa | 2.8 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 209 MPa | 2.1 |
+| Housing tube at the chamber | 7.2 MPa | 2.8 |
 | Rear tower pillar root | 2.5 MPa | 8.1 |
 | A-frame apex M4 stud (1.5 g sideways) | 27 MPa | 11 |
-| Front lower arm at the shock stud | 4.7 MPa | 4.3 |
-| Front hinge pin M3, bending between the blocks | 65 MPa | 4.6 |
-| Front shock hoop crossbar | 2.3 MPa | 8.8 |
-| C-hub block under the ears | 1.4 MPa | 14.3 |
-| Knuckle M5 stub axle (6 mm spacer) | 103 MPa | 2.9 |
+| Front lower arm at the shock stud | 4.8 MPa | 4.2 |
+| Front hinge pin M3, bending between the blocks | 67 MPa | 4.5 |
+| Front shock hoop crossbar | 2.3 MPa | 8.6 |
+| C-hub block under the ears | 1.4 MPa | 14.0 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 104 MPa | 2.2 |
 | Steering arm root, 8 x 9 mm, at servo stall | 11.2 MPa | **1.8** |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -300,6 +313,8 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
     steel shoulder screws in ball bearings, in a C-hub pinned in double shear.
   * The lower arm runs on one pin through three hinge blocks.
   * The upper link and the shock eyes are held in double shear at the chassis end.
+  * Each front wheel runs on two 5 x 14 x 5 bearings in a printed rim (`rim_front.stl`), on
+    an M5 socket-head bolt clamped through a boss on the knuckle.
 * **Steering:**
   * The printed tie rods on M2 screws are gone. Both tie rods are now rod ends on one
     double-shear screw through a printed yoke, which sits on an aluminium horn.
@@ -309,7 +324,7 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
   * The servo cage is symmetric and braced back to the shock hoop.
 * **Track and body:**
   * The track is 12 mm wider: deeper hex sockets in the rear rims, a 3 mm longer housing tube
-    each side and a 6 mm spacer on each front stub axle.
+    each side, and the front bearings 6 mm further out on the axle bolt.
   * The body sits 12.5 mm lower, on top of the servo cage.
 
 **What is left:**
@@ -318,7 +333,7 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
   wider track). It is purchased and cannot be thicker.
 * **The steering arm root** is the most loaded printed part (safety factor 1.8). Print the
   knuckles at 100 % infill.
-* **The CG is higher** (69.8 mm). That is the price of the clearance and the travel.
+* **The CG is higher** (69.3 mm). That is the price of the clearance and the travel.
 * **No margin at the rear arches.** At full rear bump or full axle roll, the rear tyres
   just clear the inside of the arches (see the values to confirm).
 
@@ -327,11 +342,11 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
 | File | What it is |
 |---|---|
 | [car_chassis_generator.py](car_chassis_generator.py) | The parametric generator (Fusion Python API). Every dimension is a parameter at the top |
-| [stl/](stl/) | The 22 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
+| [stl/](stl/) | The 23 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
 | [car_chassis_assembly.step](car_chassis_assembly.step) | The whole assembly (printed parts + stand-ins for the purchased parts) for other CAD tools |
 | [car_chassis.f3d](car_chassis.f3d) | Fusion archive of the generated design, with the rims and the scaled body |
 | [renders/](renders/) | The pictures above |
-| `reference_meshes/` | Rims and scaled body, written by the generator on each run. Not needed for printing; git-ignored |
+| `reference_meshes/` | The scaled body, written by the generator on each run. Not needed for printing; git-ignored |
 
 ## Printed parts
 
@@ -358,15 +373,16 @@ Volumes and masses come from the generator (at about 50 % infill).
 | rear_tower | 1 | 44 cm3 | Feet on the bed, 5 walls | Bridges above every eye. Inserts: 4 in the feet, 4 on top for the spine |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid |
-| tail | 1 | 30 cm3 | On the hanging plate ("lay on face"), supports where the slicer asks | Rear bumper and magnet post. 2 inserts |
-| front_bulkhead | 1 | 89 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof and the hoop | 14 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 2 on the upper-link tower |
+| tail | 1 | 28 cm3 | On the hanging plate ("lay on face"), supports where the slicer asks | Rear bumper and magnet post. 2 inserts |
+| front_bulkhead | 1 | 88 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof and the hoop | 14 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 2 on the upper-link tower |
 | lower_arm_L / _R | 1 + 1 | 5 cm3 | Flat side down, small supports under the bushings | 1 insert for the shock ball stud |
 | c_hub_L / _R | 1 + 1 | 4.9 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | |
-| knuckle_L / _R | 1 + 1 | 4.4 cm3 | As in the car, supports under the steering arm | 2 inserts for the kingpin screws |
+| knuckle_L / _R | 1 + 1 | 5.5 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 10 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | tyre | **4** | 136 cm3 (about 49 g at the settings below) | **TPU 95A**, lying flat, no supports | 94 x 37 mm. One STL: print it four times |
-| rim_rear | **2** | 62 cm3 | Like `rim.stl` | The two rear rims (print `rim.stl` twice for the front). The 5 mm hex socket is 6 mm deeper, so the wheel sits 6 mm further out on the axle |
+| rim_front | **2** | 58 cm3 | Like `rim.stl` | The two front rims: a 14.1 mm seat for two 5 x 14 x 5 bearings, with a lip at the outer end |
+| rim_rear | **2** | 62 cm3 | Like `rim.stl` | The two rear rims. The 5 mm hex socket is 6 mm deeper, so the wheel sits 6 mm further out on the axle |
 
 **Tyres (TPU 95A):**
 
@@ -386,8 +402,9 @@ glue the halves.
 **Parts you specified:**
 
 * Rear axle (3 mm, crown gear, 5 mm hexes) with its pinion.
-* Bearings: 4 axle bearings (3 x 6 x 2), 2 pinion bearings (4 x 7 x 2), 2 per front wheel
-  (5 mm bore).
+* Bearings: 4 axle bearings (3 x 6 x 2), 2 pinion bearings (4 x 7 x 2), 4 front wheel
+  bearings (5 x 14 x 5, size 605).
+* 2 front axle bolts: M5 x 40 socket head (45 mm overall, 18 mm plain shank).
 * TF2 driveshaft and motor coupler.
 * Drive motor (40 x 64 mm).
 * MG996R servo. Use the metal-gear version, with an **aluminium 25T disc horn**.
@@ -395,8 +412,8 @@ glue the halves.
 * 2 blue rods.
 * 4 ball-headed bolts.
 * M4 rod ends.
-* Rims: `rim.stl` for the front. The rear rims are printed from `rim_rear.stl` (above), and
-  so are the tyres.
+* Rims: printed from `rim_front.stl` and `rim_rear.stl` (above), which are made from your
+  `rim.stl`. The tyres are printed too.
 * Parkside X12V battery.
 
 **New parts:**
@@ -446,8 +463,8 @@ every screw that passes through a rod-end ball.
 | M4 threaded rod | 2 x 18 mm, 2 x 33 mm | Upper-link studs, tie-rod studs |
 | M4 nuts | 5-7 | Tie rods 2 each, A-frame 1, upper links 1 each if there is room |
 | M3 washers | about 30 | Shim each rod-end ball to the middle of its 8 mm clevis gap; under the tie-rod balls on the steering arms |
-| M5 x 50 + nyloc | 2 | Front stub axles (through the knuckle, the spacer and the wheel bearings) |
-| 6 mm spacer, 5 mm bore (or M5 washers to 6 mm) | 2 | Front stub axles, between the knuckle and the inner wheel bearing |
+| M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
+| M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 4 | Front axles: one under each head, one between each inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
 | Neodymium magnet 10 x 3 mm | 2 | Rear body mount (one in the post, one glued in the body) |
 | Hook-and-loop strap, 20 mm | 2 | Battery |
 
@@ -492,8 +509,16 @@ every screw that passes through a rod-end ball.
      rest on, until the groove inside the tyre clicks over the centre ridge and both sides
      sit over the lips. Warming the tyre in hot water makes it easier. If a rear tyre slips
      on the rim under power, put a few drops of CA glue on the seat.
-   * Front wheels: put the bolt through the knuckle and the 6 mm spacer, then the wheel with
-     its 2 bearings, then the nyloc (M5 x 50).
+   * Front wheels:
+     * Press two bearings into each `rim_front` from the inner side, until they sit against
+       the lip. If they go in loose, put a drop of CA glue on the outer races.
+     * Push an M5 nyloc into the pocket on the knuckle's inner face, nylon ring facing the
+       car's centre line.
+     * Put a washer on the bolt and push it through the rim from the outside. Put the second
+       washer on the bolt where it comes out of the inner bearing, then slide the bolt
+       through the knuckle boss and screw it into the nyloc.
+     * Tighten it firmly: it clamps the bearings' inner races. The wheel should still spin
+       freely.
    * Rear wheels: push the `rim_rear` rims onto the axle hexes. If you hold them with a screw
      into the axle end, it must be 6 mm longer than with `rim.stl`.
 7. **Steering:**
@@ -554,9 +579,13 @@ every screw that passes through a rod-end ball.
   knuckle bosses. Choose the shoulder length (about 5 mm) to suit.
 * **Tyre fit.** Print one tyre first. If it won't go on the rim, raise `TYRE_BORE_D`
   (61.4 mm; 62 is no stretch). If it's loose, lower it.
-* **Front rims.** The front wheels run on bearings on the M5 bolts. `rim.stl` has the 5 mm
-  hex socket for the rear axle, so the two front rims need the hub bored for your bearings'
-  outside diameter (not given).
+* **Front axle bolt.** The design takes it as 40 mm under the head (45 mm overall, as in
+  the photo) with an 18 mm plain shank. Its tip ends 0.5 mm past the nyloc. If yours is
+  longer under the head, add M5 washers under the head until the tip ends just past the
+  nyloc; the head has room in the rim's hole. The strength check takes it as stainless
+  A2-70. A steel 8.8 or 12.9 bolt is stronger.
+* **Front wheel bearings.** The seat is 14.1 mm for a press fit. If it prints too tight,
+  ream it lightly; if too loose, glue the outer races with CA.
 * **Rear arches.** At full rear bump (+20 mm) or full axle roll (12 deg) the rear tyres just
   clear the inside of the arches, with no margin. If they rub, trim the arch lip, or put a
   1 mm spacer on each rear shock shaft as a bump stop.
@@ -574,7 +603,7 @@ The generator runs in Fusion. Use **Utilities > Scripts and Add-Ins > +** and se
 
 | step | does |
 |---|---|
-| `"geometry"` | Rebuilds every part in its own document (other documents are untouched) and writes the rim and body reference meshes |
+| `"geometry"` | Rebuilds every part in its own document (other documents are untouched) and writes the body reference mesh |
 | `"check"` | Mass and CG, static interference, body-shell clearance, the sonar beam, front and rear kinematics, strength |
 | `"sweep_front"` | Moves both front corners through droop / bump x full lock and tests every part pair |
 | `"sweep_rear"` | Moves the axle through heave, roll and mixed poses and tests every part pair |
@@ -586,8 +615,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1733 g
-CG: x = 135.8 mm, z = 69.8 mm  ->  front/rear = 53/47 %
+mass without body: 1759 g
+CG: x = 137.7 mm, z = 69.3 mm  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 160 mm above the ground):

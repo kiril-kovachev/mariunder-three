@@ -15,7 +15,7 @@ Every dimension below is a parameter: change it and run again.
 
 Layout
     * Wheelbase 255 mm: both axles sit under the wheel arches of car_upper_body.stl (165 %),
-      the body 7 mm lower than before.
+      the body as low as the servo cage allows.
     * Rear: rigid axle in a 3-part housing - upper half, lower half (split on the axle plane,
       8 bolts) and a pinion carrier with both pinion bearings (4 screws, shims set the mesh).
       4-link: the two blue rods are the lower links (rod ends at both ends, parallel, clevises
@@ -25,7 +25,9 @@ Layout
     * Front (TT-02 style): printed lower A-arm on a long M3 hinge pin through three blocks of
       the front bulkhead; a C-hub on the arm's tongue (M3 pin, double shear); the knuckle turns
       on two shoulder screws in MR74 bearings in the C-hub; the upper link is two M4 rod ends;
-      near-vertical shocks from a ball stud on the arm to the hoop of the bulkhead.
+      near-vertical shocks from a ball stud on the arm to the hoop of the bulkhead. Each front
+      wheel (rim_front.stl) turns on two 5x14x5 bearings on an M5 socket-head bolt from the
+      outside, clamped through a boss on the knuckle into a nyloc in the knuckle.
     * Steering: MG996R upside down across the car ahead of the axle, hanging in a cage on the
       bulkhead. A printed yoke on its aluminium disc horn holds both tie rods (M4 rod ends) on
       one M3 screw in double shear, on 2 mm bosses so the plates stand clear of the rods.
@@ -57,7 +59,6 @@ STL_DIR = os.path.join(OUT_DIR, "stl")
 REF_DIR = os.path.join(OUT_DIR, "reference_meshes")
 RENDER_DIR = os.path.join(OUT_DIR, "renders")
 BODY_SRC = os.path.join(REPO, "images_rc_car", "car_upper_body.stl")
-RIM_SRC = os.path.join(REPO, "images_rc_car", "rim.stl")
 DOC_NAME = "RC car chassis"
 
 # =====================================================================================
@@ -81,7 +82,8 @@ M3_CSK_D = 6.2                              # countersunk head
 M4_CLR, M4_INS = 4.4, 5.6
 M4_HEAD_AF, M4_HEAD_T = 7.2, 3.0            # M4 hex-head bolt
 M4_NUT_AF, M4_NUT_T = 7.2, 3.2
-M5_CLR, M5_HEAD_AF, M5_HEAD_T = 5.3, 8.2, 3.6
+M5_CLR = 5.3
+M5_NYLOC_AF, M5_NYLOC_T = 8.0, 5.0
 # rod ends (M4 thread, ball bored 3 mm): every bolt through a ball is an M3 class 12.9
 # socket-head screw, nut or insert on the far side
 RE_BOLT_CLR, RE_BOLT_CORE = M3_CLR, 2.39
@@ -163,7 +165,7 @@ FLOOR_F_HW = ((199.0, 30.0), (WB - 22.6, 22.0), (WB - 13.4, 6.0), (WB + 11.4, 9.
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
-FRONT_WHEEL_Y = 75.0 + TRACK_ADD     # rim.stl on its bearings, 6 mm spacer between knuckle and inner bearing
+FRONT_WHEEL_Y = 75.0 + TRACK_ADD     # rim_front.stl on its bearings (see FW_* below)
 F_LA = (5.5, 38.0)                   # lower-arm hinge axis (|y|, z), along X
 F_LA_BUSH = ((WB - 22.0, WB - 14.0), (WB + 12.0, WB + 20.0))   # arm bushings (x ranges)
 F_HINGE_BLOCKS = ((224.0, WB - 22.3), (WB - 13.7, WB + 11.7), (WB + 20.3, 285.0))
@@ -182,6 +184,23 @@ F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x 
                                      # end must stay clear of the rim hub (0.5 mm)
 F_KP_PLATES = ((30.5, 34.5), (59.5, 63.5))   # C-hub lower / upper plate z
 KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 41.0, 55.0, 39.0, 55.0
+# front wheel axle: M5 x 40 socket-head bolt (45 mm overall, 18 mm plain shank) in from the
+# outside of the wheel, through an M5 washer and two 5x14x5 bearings side by side (on the plain
+# shank), an M5 washer and the knuckle's boss, into an M5 nyloc in a pocket in the knuckle.
+# The stack is clamped: head - washer - inner races - washer - boss - knuckle - nyloc.
+FW_BOLT_D, FW_BOLT_L, FW_BOLT_SHANK = 5.0, 40.0, 18.0   # length under the head
+FW_HEAD_D, FW_HEAD_H = 8.5, 5.0
+FW_BRG = (5.0, 14.0, 5.0)            # bore, OD, width (two per wheel, side by side)
+FW_BRG_BORE = 14.1                   # press fit in the printed hub
+FW_WASHER = (5.3, 10.0, 1.0)         # M5 washer (10 mm OD: it must not reach the outer race)
+FW_LIP_D = 11.0                      # lip at the outer end of the bore: holds the outer races,
+                                     # the head and its washer pass through
+FW_BOSS_R = 5.5                      # knuckle boss = spacer to the inner bearing
+FW_BOLT_END = KNUCKLE_Y0 - 0.5       # bolt tip just through the nyloc
+FW_HEAD_Y = FW_BOLT_END + FW_BOLT_L  # underside of the head (|y|)
+FW_BRG_Y = (FW_HEAD_Y - FW_WASHER[2] - 2 * FW_BRG[2], FW_HEAD_Y - FW_WASHER[2])   # both bearings
+FW_BOSS_Y = FW_BRG_Y[0] - FW_WASHER[2]   # end of the knuckle boss
+FW_BOLT_ALLOW = 225.0                # MPa: stainless A2-70, about half of the yield strength
 KP_PLATE_R = 6.5                     # C-hub lower plate round about the kingpin (rim hub 1 mm away)
 FRONT_HEAVE = (-10.0, 18.0)
 STEER_MAX = 35.0                     # yoke angle at full lock (deg)
@@ -353,8 +372,9 @@ def torus(c, axis, R, r):
     return tbm().createTorus(P3(*c), V3(vnorm(axis)), cm(R), cm(r))
 
 
-def hexprism(p, q, af):
-    """Hexagonal prism (nut / bolt-head pocket) along p->q with across-flats af."""
+def hexprism(p, q, af, turn=0.0):
+    """Hexagonal prism (nut / bolt-head pocket) along p->q with across-flats af (turned by turn
+    radians about its axis: pi / 6 puts the flats on top and bottom of a horizontal pocket)."""
     d = vnorm(vsub(q, p))
     u0 = vcross(d, (0, 0, 1))
     if vlen(u0) < 1e-6:
@@ -364,7 +384,7 @@ def hexprism(p, q, af):
     L = vlen(vsub(q, p))
     out = None
     for k in range(3):
-        u = vrot(u0, d, k * math.pi / 3)
+        u = vrot(u0, d, turn + k * math.pi / 3)
         slab = obox(c, d, u, L, af, af * 2)
         if out is None:
             out = slab
@@ -833,7 +853,8 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
     depth = F_KP_PLATES[0][1] - (F_LO[2] - 5.5)
     row("C-hub lower block at the ears (17 x %.1f)" % depth,
         Ff * (kp_at(sum(F_KP_PLATES[0]) / 2)[1] - F_LO[1]) / W_rect(17.0, depth), PETG_ALLOW)
-    row("knuckle M5 stub axle (bending)", Ff * (F_W[1] - KNUCKLE_Y1 + 0.5) / W_round(4.1), BOLT_ALLOW)
+    row("front axle M5 bolt at the knuckle face (thread, bending)", Ff * (F_W[1] - KNUCKLE_Y1) / W_round(4.1),
+        FW_BOLT_ALLOW)
     # steering: servo stall into one arm
     Fst = 1.08e3 / HORN_X
     row("steering arm root 8 x 9 (stall %.0f N)" % Fst, Fst * F_ARM_L / W_rect(9.0, 8.0), PETG_ALLOW)
@@ -1333,9 +1354,10 @@ def part_c_hub(s):
 
 
 def part_knuckle(s):
-    """Knuckle: turns on the two kingpin shoulder screws (M3 inserts in its bosses), M5 stub
-    axle (head in a hex pocket inside), steering arm with the tie-rod ball on an M3 screw
-    (nut captured underneath)."""
+    """Knuckle: turns on the two kingpin shoulder screws (M3 inserts in its bosses), steering arm
+    with the tie-rod ball on an M3 screw (nut captured underneath). The wheel bolt comes in from
+    the outside through a boss (the spacer to the inner wheel bearing) into an M5 nyloc in a
+    pocket on the inner face (flats top and bottom: clear of the kingpin inserts)."""
     y = lambda v: s * v
     k0, k1 = kp_at(28.0, s), kp_at(66.0, s)
     body = I(box(WB - 8, WB + 8, y(KNUCKLE_Y0), y(KNUCKLE_Y1), KNUCKLE_Z0, KNUCKLE_Z1), cyl(k0, k1, 10.0))
@@ -1349,14 +1371,20 @@ def part_knuckle(s):
     arm = U(bar(root, (tip[0], tip[1], zc), 8.0, 9.0), cyl((tip[0], tip[1], top - 9.0), (tip[0], tip[1], top), 5.0))
     body = U(body, arm)
     cuts = [hole_y(WB, AXLE_Z, y(KNUCKLE_Y0 - 1), y(KNUCKLE_Y1 + 1), M5_CLR),
-            hexprism((WB, y(KNUCKLE_Y0 - 1), AXLE_Z), (WB, y(KNUCKLE_Y0 + M5_HEAD_T + 0.4), AXLE_Z), M5_HEAD_AF),
+            hexprism((WB, y(KNUCKLE_Y0 - 1), AXLE_Z), (WB, y(KNUCKLE_Y0 + M5_NYLOC_T + 0.4), AXLE_Z),
+                     M5_NYLOC_AF + 0.2, math.pi / 6),
             cyl(kp_at(pz1, s), kp_at(pz1 + 7.0, s), M3_INS / 2),
             cyl(kp_at(qz0 - 7.0, s), kp_at(qz0, s), M3_INS / 2),
             cyl((tip[0], tip[1], top - 10), (tip[0], tip[1], top + 1), RE_BOLT_CLR / 2),
             hexprism((tip[0], tip[1], top - 10), (tip[0], tip[1], top - 9.0 + M3_NUT_T + 0.4), M3_NUT_AF)]
     body = D(body, *cuts)
-    # keep the arm and its rod end inside the rim (barrel starts 1 mm outboard)
-    return D(body, box(WB - 30, WB + 30, y(KNUCKLE_Y1 + 0.01), y(80.0), 0, 90))
+    # keep the arm and its rod end inside the rim
+    body = D(body, box(WB - 30, WB + 30, y(KNUCKLE_Y1 + 0.01), y(80.0), 0, 90))
+    # boss out to the inner wheel bearing's washer (inside the rim's bearing bore)
+    boss = U(cone((WB, y(KNUCKLE_Y1 - 0.5), AXLE_Z), (WB, y(KNUCKLE_Y1 + 3.0), AXLE_Z), 7.5, FW_BOSS_R),
+             cyl((WB, y(KNUCKLE_Y1 + 2.9), AXLE_Z), (WB, y(FW_BOSS_Y - 0.5), AXLE_Z), FW_BOSS_R),
+             cone((WB, y(FW_BOSS_Y - 0.6), AXLE_Z), (WB, y(FW_BOSS_Y), AXLE_Z), FW_BOSS_R, FW_WASHER[1] / 2))
+    return U(body, D(boss, hole_y(WB, AXLE_Z, y(KNUCKLE_Y1 - 1), y(FW_BOSS_Y + 1), M5_CLR)))
 
 
 def part_steering_yoke():
@@ -1539,6 +1567,16 @@ def rim_rear_local():
              cyl((0, 0, -5.0), (0, 0, z_floor + 0.1), 1.05))
 
 
+def rim_front_local():
+    """rim.stl for the front wheels: the hex socket and centre hole bored out to a 14 mm seat for
+    two 5x14x5 bearings side by side, pressed in from the inner face up to a lip at the outer
+    end. The lip's 11 mm hole lets the M5 head and its washer through. Rim coordinates (z inward,
+    z = FRONT_WHEEL_Y - 1 - |y|)."""
+    z_out = FRONT_WHEEL_Y - 1.0 - FW_BRG_Y[1]      # outer face of the outer bearing
+    return D(rim_solid(), cyl((0, 0, -10.0), (0, 0, z_out + 0.01), FW_LIP_D / 2),
+             cyl((0, 0, z_out), (0, 0, 19.0), FW_BRG_BORE / 2))
+
+
 def rim_to_car(temp, x, yw):
     """Place a body in rim coordinates on the wheel at (x, yw): rim z points to the car centre."""
     s = 1.0 if yw > 0 else -1.0
@@ -1546,6 +1584,12 @@ def rim_to_car(temp, x, yw):
     m.setWithCoordinateSystem(P3(x, yw - s * 1.0, AXLE_Z), V3((s, 0, 0)), V3((0, 0, 1)), V3((0, -s, 0)))
     tbm().transform(temp, m)
     return temp
+
+
+def part_rims_front():
+    """The two front rims (rim_front.stl: print two)."""
+    base = rim_front_local()
+    return [(n, rim_to_car(tbm().copy(base), x, yw)) for n, x, yw in wheel_positions() if x > 1.0]
 
 
 def part_rims_rear():
@@ -1569,8 +1613,8 @@ def part_tyres():
 # PURCHASED / REFERENCE PARTS (not printed: for fit, interference, movement and CG)
 # =====================================================================================
 def rim_envelope(x, yw):
-    """Solid stand-in for rim.stl (hub, spoke dish, barrel) for the interference checks.
-    The rear rims (rim_rear.stl) have a hub 3 mm longer inside."""
+    """Solid stand-in for the rims (hub, spoke dish, barrel) for the movement sweeps and the body
+    check. The rear rims (rim_rear.stl) have a hub 3 mm longer inside."""
     s = 1 if yw > 0 else -1
     y = lambda v: yw - s * v          # v measured inward from the rim's centre plane
     hub = 19.0 + (REAR_RIM_HUB_EXT if abs(x) < 1.0 else 0.0)
@@ -1650,6 +1694,17 @@ def front_links(s, pose=None):
     return ul, tr
 
 
+def front_axle_hw(s):
+    """One front wheel's M5 bolt, two 5x14x5 bearings, two M5 washers and the nyloc."""
+    c = lambda a, b, r: cyl((WB, s * a, AXLE_Z), (WB, s * b, AXLE_Z), r)
+    b0, b1 = FW_BRG_Y
+    wt, wr = FW_WASHER[2], FW_WASHER[1] / 2
+    return U(c(FW_BOLT_END, FW_HEAD_Y, FW_BOLT_D / 2), c(FW_HEAD_Y, FW_HEAD_Y + FW_HEAD_H, FW_HEAD_D / 2),
+             c(b0, b1, FW_BRG[1] / 2), c(b0 - wt, b0, wr), c(b1, b1 + wt, wr),
+             hexprism((WB, s * KNUCKLE_Y0, AXLE_Z), (WB, s * (KNUCKLE_Y0 + M5_NYLOC_T), AXLE_Z),
+                      M5_NYLOC_AF, math.pi / 6))
+
+
 def ref_parts():
     r = {}
     ax = cyl((0, -AXLE_L / 2 + HEX_L, AXLE_Z), (0, AXLE_L / 2 - HEX_L, AXLE_Z), AXLE_D / 2)
@@ -1688,7 +1743,7 @@ def ref_parts():
         re = U(re, ul, tr)
     r["rod_ends"] = re
     r["blue_rods"] = U(*[ref_blue_rod(side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s)) for s in (-1, 1)])
-    r["rims"] = U(*[rim_envelope(x, yw) for _, x, yw in wheel_positions() if x > 1.0])   # front: rim.stl
+    r["front_axles"] = U(front_axle_hw(1), front_axle_hw(-1))
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
            box(-20, 23, -24, -4, SPINE_Z1, SPINE_Z1 + 16))            # Nano + nRF24 + MPU-6050
@@ -1735,16 +1790,7 @@ def map_tris(tris, fn):
 
 def make_reference_meshes(log):
     os.makedirs(REF_DIR, exist_ok=True)
-    rim = read_stl(RIM_SRC)
     files = []
-    for name, x, yw in [("rim_" + n, x, yw) for n, x, yw in wheel_positions() if x > 1.0]:
-        if yw > 0:   # rim z (inner face +18) -> towards the car centre
-            fn = lambda rx, ry, rz, x=x, yw=yw: (x + rx, yw - (rz + 1.0), AXLE_Z + ry)
-        else:
-            fn = lambda rx, ry, rz, x=x, yw=yw: (x - rx, yw + (rz + 1.0), AXLE_Z + ry)
-        p = os.path.join(REF_DIR, name + ".stl")
-        write_stl(p, map_tris(rim, fn))
-        files.append(p)
     bm = body_map()
     p = os.path.join(REF_DIR, "body_scaled.stl")
     write_stl(p, bm["tris"])
@@ -1858,13 +1904,14 @@ PRINTED = [
     ("motor_strap_front", lambda: part_motor_strap(1)),
     ("sonar_mast", part_sonar_mast),
     ("tyre", part_tyres),
+    ("rim_front", part_rims_front),
     ("rim_rear", part_rims_rear),
 ]
 
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "rims": 2 * 45, "electronics": 110}
+            "front_axles": 2 * 18, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -1935,11 +1982,11 @@ def bodies_by_prefix(root):
 
 
 # pairs that touch by design (press fits, seats) - not reported as interference
-TOUCHING = {frozenset(("tyre", "REF_rims")), frozenset(("tyre", "rim_rear")), frozenset(("REF_axle", "rim_rear")),
+TOUCHING = {frozenset(("tyre", "rim_front")), frozenset(("tyre", "rim_rear")), frozenset(("REF_axle", "rim_rear")),
             frozenset(("REF_bearings", "REF_axle")),
             frozenset(("REF_pinion", "REF_bearings")), frozenset(("REF_driveshaft", "REF_pinion")),
             frozenset(("REF_coupler", "REF_motor")), frozenset(("REF_coupler", "REF_driveshaft")),
-            frozenset(("REF_axle", "REF_pinion")), frozenset(("REF_axle", "REF_rims")),
+            frozenset(("REF_axle", "REF_pinion")),
             frozenset(("REF_driveshaft", "REF_motor"))}
 
 
@@ -2083,7 +2130,7 @@ def sweep_front(des, sides=(1, -1)):
                     ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"), ("tie_rod", "knuckle")]
     worst = {}
     for s in sides:
-        base = {"arm": part_lower_arm(s), "c_hub": part_c_hub(s), "knuckle": part_knuckle(s),
+        base = {"arm": part_lower_arm(s), "c_hub": part_c_hub(s), "knuckle": U(part_knuckle(s), front_axle_hw(s)),
                 "wheel": wheel_temp(WB, s * FRONT_WHEEL_Y), "yoke": part_steering_yoke()}
         cases = []
         for dz in (FRONT_HEAVE[0], 0.0, FRONT_HEAVE[1]):
@@ -2159,7 +2206,7 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
     log = []
     printed, refs = bodies_by_prefix(des.rootComponent)
     for name, b in printed + refs:
-        if name in ("tyre", "REF_rims", "rim_rear"):
+        if name in ("tyre", "rim_front", "rim_rear"):
             continue
         m = BODY_NEAR.get(name, margin)
         n = count(b, m, None, mk_offs(m))
@@ -2182,7 +2229,7 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
     away = set(V)
     post_pts = [p for p in body_verts() if p not in away]
     for name, b in printed:
-        if name in ("tyre", "rim_rear"):
+        if name in ("tyre", "rim_front", "rim_rear"):
             continue
         n = count(b, 0.0, post_pts, [(0, 0, 0)])
         if n:
