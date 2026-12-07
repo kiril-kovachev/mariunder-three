@@ -119,13 +119,21 @@ PINION_Y = 1.5                              # pinion axis (meshes on the crown's
 PINION_TIP_X, PINION_HEAD_L, PINION_L = 2.0, 5.0, 18.5
 PIN_BRG_D, PIN_BRG_T = 7.0, 2.0             # 4 x 7 x 2
 PIN_BRG_X = (7.5, 11.5)
+PIN_LEDGE_D = 5.8                           # hole in the ledge between the pinion bearings: the ledge bears on
+                                            # the outer rings only, clear of the turning inner rings (~5 mm)
 
 # ---- rear axle housing (3 parts) ------------------------------------------------------
 CASE_SPLIT_Z = AXLE_Z                       # upper / lower half split on the axle plane
 TUBE_R = 7.5                                # axle tube outer radius
 CH_X0, CH_X1, CH_Y0, CH_Y1, CH_Z0, CH_Z1 = -13.0, 13.0, -10.0, 26.0, 34.0, 60.0   # gear chamber
-CARRIER_X0, CARRIER_X1 = 7.5, 15.5          # pinion carrier: spigot rear end, flange front face
-CARRIER_R, CARRIER_HALF = 6.0, 11.0         # spigot radius, flange half size
+CARRIER_X0, CARRIER_X1 = 7.5, 18.0          # pinion carrier: spigot rear end, flange front face (5 mm
+                                            # flange; 2.5 before)
+CARRIER_R, CARRIER_HALF = 6.75, 12.0        # spigot radius (3.2 mm wall round the bearings; 6 before),
+                                            # flange half size (11 before)
+CARRIER_POCKET = (15.5, 7.5)                # pocket in the flange's front for the driveshaft cup: floor x,
+                                            # radius. The cup stays where it was, on 4 mm of the pinion shaft
+CARRIER_PAD_L = 6.5                         # square pad on the chamber's front wall under the flange: the
+                                            # 4 inserts sat half in the wall's rounded edges
 CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-8.0, 8.0) for dz in (-8.0, 8.0)]   # (y, z)
 CASE_BOLTS = [(-9.5, -7.5), (5.0, -7.5), (-9.5, 23.0), (5.0, 23.0)]   # chamber bolts (x, y), from below
 TUBE_BOLTS = [(x, s * 49.5) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y), clear of the
@@ -171,7 +179,7 @@ MOTOR_X0 = 156.0                # rear face
 MOTOR_Y, MOTOR_Z = PINION_Y, FZ + 21.0
 MOTOR_SHAFT_D, MOTOR_SHAFT_L = 4.0, 22.0
 COUPLER_D, COUPLER_L = 10.0, 21.0
-DS_REAR_X = CARRIER_X1 + 1.0    # driveshaft rear cup end (on the pinion shaft)
+DS_REAR_X = CARRIER_POCKET[0] + 1.0   # driveshaft rear cup end (on the pinion shaft), in the flange's pocket
 STRAP_W = 10.0                  # motor straps and saddles, along X
 STRAP_X = (157.0, 174.5, 192.0) # their rear faces: 3 along the motor (the front one ends where it
                                 # used to, clear of the front tyres at full lock)
@@ -187,6 +195,11 @@ FF_RAIL_W, FF_RAIL_H = 4.0, 14.0   # front floor side rails on the floor edges (
 FF_RAIL_B_X = (190.0, 229.0)       # the rails step in where the floor narrows, on past the bulkhead's rear screws
 FF_GUSSET_Z = (76.0, 53.0)         # flange gusset webs: top on the flange, top at the first saddle
 FF_HOLE = (206.0, 222.0, 10.0)     # lightening hole under the motor's front end: x range, half width
+# floor brace: a separate X-brace screwed under the front floor (the floor prints on its underside)
+FB_T, FB_W = 4.0, 8.0              # thickness, member width
+FB_X = (162.0, 227.0)              # cross members (centres): under the rear motor saddle, on the bulkhead's
+                                   # rear floor screws
+FB_HW = (22.0, 15.0)               # half width of the frame's corners at the rear / front cross member
 CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-wall windows)
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
@@ -305,6 +318,13 @@ BRACE_LIP = (3.5, 76.0)               # lip down in front of the mast base and t
 BRACE_PLATE = (5.0, 12.0, 96.0)       # plate on the hoop's back face: thickness, half width, bottom z
 BRACE_BOLTS = [(s * 8.5, 108.5) for s in (-1, 1)]   # (y, z): M3 x 12 along X into inserts in the hoop
 BRACE_BOLT_L, MAST_BOLT_L = 12.0, 14.0
+BRACE_WEB_GAP = 3.0                   # web under the bar: its lower edge this far over the motor straps
+# the brace goes on forward over the front suspension's mounts: up the plate, over the hoop's top
+# between the body posts, then a cap on the servo cage's roof over the upper-link tower
+BRACE_CAP_T, BRACE_CAP_HW = 5.0, 12.0 # cap on the cage roof: thickness, half width (the roof's)
+BRACE_CAP_BOLTS = [(249.5, s * 5.0) for s in (-1, 1)]   # (x, y): M3 x 10 down into inserts in the tower
+BRACE_CAP_BOLT_L = 10.0
+BRACE_GUSSET_X = 200.0                # gusset from the bar's top edge here up to the cap
 BODY_POST_F_SEC = (10.0, 10.0, 3.0)
 BODY_POST_R = (-60.0, 0.0)            # magnet post on the tail
 BODY_POST_R_SEC = (12.0, 16.0, 3.0)
@@ -1017,6 +1037,16 @@ SPINE_BOLTS = [(x, s * 14.0) for x in (56.0, 76.0) for s in (-1, 1)]
 TAIL_BOLTS = [(x, s * 19.0) for x in (-20.0, -10.0) for s in (-1, 1)]     # through the deck into the tail's saddle
 SG_BOLTS = [(RT_X0 - 6.0, s * 12.0) for s in (-1, 1)]       # M3 x 20 through the deck and a rib boss into a gusset
 BULKHEAD_BOLTS = [(227.0, 15.0), (227.0, -15.0), (286.0, 15.0), (286.0, -15.0), (WB - 8.0, 0.0), (WB + 6.0, 0.0)]
+FB_THROUGH = [(x, y) for x, y in BULKHEAD_BOLTS if x == FB_X[1]]   # bulkhead screws through the floor brace
+
+
+def _fb_rail_y(x):
+    return FB_HW[0] + (FB_HW[1] - FB_HW[0]) * (x - FB_X[0]) / (FB_X[1] - FB_X[0])
+
+
+# floor brace screws (countersunk M3 x 10 from below into inserts in the rear and front motor saddles)
+FB_SCREWS = [(FB_X[0], s * 20.0) for s in (-1, 1)] + \
+            [(STRAP_X[2] + STRAP_W / 2, s * _fb_rail_y(STRAP_X[2] + STRAP_W / 2)) for s in (-1, 1)]
 MAST_BOLTS = [(CRADLE_X1 - 2.0, s * 10.0) for s in (-1, 1)]
 
 
@@ -1162,11 +1192,34 @@ def part_floor_front():
             cuts.append(box(xc - w, xc + w, yb - s * w / math.cos(math.pi / 6), s * (hw0 + 1),
                             zt - M3_NYLOC_T - 0.4, zt))
     for x, y in BULKHEAD_BOLTS:
-        cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
+        if (x, y) in FB_THROUGH:        # through the floor brace: its countersink takes the head
+            cuts.append(vhole(x, y, FLOOR_Z - 1, FZ + 1, M3_CLR))
+        else:
+            cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
+    for x, y in FB_SCREWS:              # floor brace: inserts up into the motor saddles
+        cuts.append(insert_up(x, y, FLOOR_Z))
     cuts.append(box(FF_HOLE[0], FF_HOLE[1], -FF_HOLE[2], FF_HOLE[2], FLOOR_Z - 1, FZ + 1))   # lightening
     for xa, xb in F_LA_BUSH:      # 0.6 mm reliefs: the arm legs' corners pass here at full droop
         cuts.append(box(xa - 0.5, xb + 0.5, -11.0, 11.0, FZ - 0.6, FZ + 1))
     return D(body, *cuts)
+
+
+def part_floor_brace():
+    """X-brace under the front floor, from the rear motor saddle to the front bulkhead's rear
+    floor screws: a cross member at each end, a rail along each side and an X between them,
+    FB_T thick. 4 countersunk M3 x 10 go up into inserts in the rear and front saddles, and the
+    bulkhead's 2 rear floor screws (M3 x 12) go through it. A separate part: the floor prints on
+    its underside, so ribs under it could not print."""
+    (xr, xf), (hr, hf) = FB_X, FB_HW
+    w, z0, z1 = FB_W, FLOOR_Z - FB_T, FLOOR_Z
+    zc = (z0 + z1) / 2
+    parts = [box(xr - w / 2, xr + w / 2, -(hr + w / 2), hr + w / 2, z0, z1),
+             box(xf - w / 2, xf + w / 2, -(hf + w / 2), hf + w / 2, z0, z1)]
+    for s in (-1, 1):
+        parts.append(bar((xr, s * hr, zc), (xf, s * hf, zc), w, FB_T))          # side rail
+        parts.append(bar((xr, s * hr, zc), (xf, -s * hf, zc), w, FB_T))         # diagonal
+    cuts = [csk_from_below(x, y, z0, FB_T + 1) for x, y in FB_SCREWS + FB_THROUGH]
+    return D(U(*parts), *cuts)
 
 
 def part_motor_strap(i):
@@ -1235,6 +1288,10 @@ def part_rear_housing(which):
     # side buttresses outboard of both apex ears (the sideways load of the axle goes through them)
     for ya, yb in ((-g - RL_EAR_T - 3.0, -g - RL_EAR_T), (g + RL_EAR_T, g + RL_EAR_T + 3.0)):
         solid = U(solid, box(RAF_APEX[0] - 6, RAF_APEX[0] + 6, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, CH_Z1 + 2.5))
+    # square pad under the pinion carrier's flange: the chamber's front edges are rounded, and the
+    # carrier's 4 inserts sat half in them
+    solid = U(solid, rrect_x(CH_X1 - CARRIER_PAD_L, CH_X1, PINION_Y - CARRIER_HALF, PINION_Y + CARRIER_HALF,
+                             AXLE_Z - CARRIER_HALF, AXLE_Z + CARRIER_HALF, 3.0))
 
     cuts = [cyl((0, -CASE_END_Y - 1, AXLE_Z), (0, CASE_END_Y + 1, AXLE_Z), AXLE_D / 2 + 0.6)]
     for y in AXLE_BRG_Y:
@@ -1267,13 +1324,16 @@ def part_rear_housing(which):
 
 def part_pinion_carrier():
     """Pinion carrier: both pinion bearings in one part, spigot in the housing bore, 4 M3 screws
-    into inserts in the chamber front wall (shim washers under the flange set the gear mesh)."""
+    into inserts in the chamber front wall (shim washers under the flange set the gear mesh).
+    The rear bearing goes in from behind, the front one from the front; both sit against the
+    ledge between them. The 5 mm flange has a pocket in front for the driveshaft cup."""
     y, z = PINION_Y, AXLE_Z
     body = U(cyl((CARRIER_X0, y, z), (CH_X1, y, z), CARRIER_R),
              rrect_x(CH_X1, CARRIER_X1, y - CARRIER_HALF, y + CARRIER_HALF, z - CARRIER_HALF, z + CARRIER_HALF, 3.0))
     cuts = [cyl((CARRIER_X0 - 1, y, z), (PIN_BRG_X[0] + PIN_BRG_T + 0.1, y, z), PIN_BRG_D / 2 + 0.05),
-            cyl((PIN_BRG_X[0], y, z), (PIN_BRG_X[1], y, z), 2.6),
+            cyl((PIN_BRG_X[0], y, z), (PIN_BRG_X[1], y, z), PIN_LEDGE_D / 2),
             cyl((PIN_BRG_X[1], y, z), (CARRIER_X1 + 1, y, z), PIN_BRG_D / 2 + 0.05),
+            cyl((CARRIER_POCKET[0], y, z), (CARRIER_X1 + 1, y, z), CARRIER_POCKET[1]),
             cyl((0, CROWN_Y - CROWN_T / 2 - 1.5, AXLE_Z), (0, CROWN_Y + CROWN_T / 2 + 1.0, AXLE_Z), CROWN_D / 2 + 1.5)]
     for yy, zz in CARRIER_SCREWS:
         cuts.append(hole_x(yy, zz, CH_X1 - 1, CARRIER_X1 + 1, M3_CLR))
@@ -1464,6 +1524,8 @@ def part_front_bulkhead():
     for s in (-1, 1):
         parts.append(box(HOOP_X[1] - 0.5, ux + g + 0.5, s * 8.5, s * 12.0, ul_top + 3.0, CAGE_TOP))
     parts.append(box(HOOP_X[1] - 0.5, ux + g + 0.5, -12.0, 12.0, CAGE_TOP - 4.0, CAGE_TOP))
+    # solid under the roof, from the hoop's top: the front brace's cap bolts into it
+    parts.append(box(HOOP_X[1] - 0.5, ux + g, -9.0, 9.0, HOOP_Z[1], CAGE_TOP))
     body = U(*parts)
     cuts = []
     # lower-arm pins (M3 x 60): head counterbored at the rear, nut pocket at the front
@@ -1491,6 +1553,8 @@ def part_front_bulkhead():
     # front brace: inserts along X in the back of the hoop
     for y, z in BRACE_BOLTS:
         cuts.append(hole_x(y, z, HOOP_PLATES[0][0] - 0.5, HOOP_PLATES[0][0] + BRACE_BOLT_L - BRACE_PLATE[0] + 0.5, M3_INS))
+    for x, y in BRACE_CAP_BOLTS:
+        cuts.append(insert_down(x, y, CAGE_TOP))
     # servo ear screws from below into inserts in the shelves
     for hx, hy in servo_holes():
         cuts.append(insert_up(hx, hy, shelf_z0, 5.0))
@@ -1750,20 +1814,46 @@ def part_front_brace():
     p = (x0 + 2.5, 0.0, zf + BRACE_FOOT_T + BRACE_H / 2 - 0.5)
     q = (xp - t, 0.0, HOOP_Z[0] + 1.0)
     parts.append(bar(p, q, BRACE_W, BRACE_H, ext=1.0))
+    # stiffening web under the bar, as wide as the bar: from the lip, its lower edge BRACE_WEB_GAP
+    # over the motor straps, then up to the bottom of the front plate. The bar becomes a deep beam
+    zw = MOTOR_Z + MOTOR_D / 2 + 4.0 + BRACE_WEB_GAP              # strap ring: motor radius + 4
+    xw0, xw1 = x1 + BRACE_LIP[0] - 0.5, STRAP_X[-1] + STRAP_W + 2.0
+    zc = lambda x: p[2] + (q[2] - p[2]) * (x - p[0]) / (q[0] - p[0])     # the bar's centre line
+    parts.append(prism_xz([(xw0, zw), (xw1, zw), (q[0], pz0), (q[0], q[2]), (xw0, zc(xw0))],
+                          -BRACE_W / 2, BRACE_W / 2))
+    # on forward over the suspension's mounts: the plate goes on up past the hoop's top, a block as
+    # wide as the bar runs over the hoop between the body posts, and a cap lies on the servo cage's
+    # roof over the upper-link tower to the cage's rear wall (2 M3 down into the tower). A gusset
+    # from the bar's top edge carries the bar's line up into the cap.
+    zt = CAGE_TOP + BRACE_CAP_T
+    xc0 = BODY_POST_F[0] + BODY_POST_F_SEC[0] / 2 + 1.0          # just ahead of the body posts
+    xc1 = SPLINE_X - SERVO_W / 2 - 0.5                           # the cage's rear wall, front face
+    parts += [box(xp - t, xp, -phw, phw, HOOP_Z[1] - 1.0, zt),
+              box(xp - 0.5, HOOP_X[1] - 0.5, -BRACE_W / 2, BRACE_W / 2, HOOP_Z[1], zt),
+              box(xc0, xc1, -BRACE_CAP_HW, BRACE_CAP_HW, CAGE_TOP, zt)]
+    xg = xp - t + 0.5
+    parts.append(prism_xz([(BRACE_GUSSET_X, zc(BRACE_GUSSET_X) + BRACE_H / 2 - 0.5), (xg, zt), (xg, zc(xg))],
+                          -BRACE_W / 2, BRACE_W / 2))
     body = U(*parts)
     cuts = [vhole(x, y, CRADLE_TOP, zf + BRACE_FOOT_T + 1, M3_CLR) for x, y in MAST_BOLTS]
     for y, z in BRACE_BOLTS:
         cuts.append(hole_x(y, z, xp - t - 1, xp + 1, M3_CLR))
+    for x, y in BRACE_CAP_BOLTS:
+        cuts.append(vhole(x, y, CAGE_TOP, zt, M3_CLR))
     return D(body, *cuts)
 
 
 def brace_bolts():
-    """The brace's bolts: 2 x M3 x 12 along X into the hoop, and the sonar mast's 2 bolts
-    (M3 x 14) down through the brace's foot and the mast base into the cradle wall."""
+    """The brace's bolts: 2 x M3 x 12 along X into the hoop, 2 x M3 x 10 down through the cap
+    into the upper-link tower, and the sonar mast's 2 bolts (M3 x 14) down through the brace's
+    foot and the mast base into the cradle wall."""
     out = []
     xh = HOOP_PLATES[0][0] - BRACE_PLATE[0]
     for y, z in BRACE_BOLTS:
         out.append(m3_bolt_x(y, z, xh, 1, BRACE_BOLT_L))
+    zt = CAGE_TOP + BRACE_CAP_T
+    for x, y in BRACE_CAP_BOLTS:
+        out.append(U(cyl((x, y, zt - BRACE_CAP_BOLT_L), (x, y, zt), 1.5), cyl((x, y, zt), (x, y, zt + 3.0), 2.75)))
     zh = CRADLE_TOP + 4.0 + BRACE_FOOT_T
     for x, y in MAST_BOLTS:
         out.append(U(cyl((x, y, zh - MAST_BOLT_L), (x, y, zh), 1.5), cyl((x, y, zh), (x, y, zh + 3.0), 2.75)))
@@ -2272,6 +2362,7 @@ def find_appearance(words):
 PRINTED = [
     ("floor_rear", part_floor_rear),
     ("floor_front", part_floor_front),
+    ("floor_brace", part_floor_brace),
     ("rear_tower", part_rear_tower),
     ("rear_spine", part_rear_spine),
     ("tail", part_tail),
@@ -2301,7 +2392,7 @@ PRINTED = [
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 10,
-            "motor_bolts": 11, "brace_bolts": 5, "electronics": 110}
+            "motor_bolts": 11, "brace_bolts": 7, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -2510,7 +2601,7 @@ def sweep_front(des, sides=(1, -1)):
     printed, refs = bodies_by_prefix(des.rootComponent)
     fixed = {n: b for n, b in printed + refs}
     log = ["front movement sweep (tyre centre travel, yoke angle):"]
-    fx = ["front_bulkhead", "floor_front", "REF_servo", "REF_motor", "motor_strap_front", "motor_strap_mid",
+    fx = ["front_bulkhead", "floor_front", "floor_brace", "REF_servo", "REF_motor", "motor_strap_front", "motor_strap_mid",
           "REF_motor_bolts", "REF_front_bolts", "front_brace", "REF_brace_bolts"]
     pairs_fixed = {k: fx for k in ("arm", "c_hub", "knuckle", "wheel", "upper_link", "tie_rod", "shock", "yoke")}
     pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "REF_front_bolts"]
