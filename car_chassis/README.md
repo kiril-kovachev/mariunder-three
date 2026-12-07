@@ -33,7 +33,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Front floor from the side: gusset web from the flange onto the rail, motor in its saddles, cradle X ribs through the windows](renders/24_floor_front_gussets.png) | ![Rear tower tied to the battery cradle: countersunk tie bolts flush in the cradle's rear wall, seen from inside the cradle](renders/25_tower_cradle_tie.png) |
 | ![Tower-to-cradle joint from the side: the pillar's pad against the cradle's rear wall](renders/26_tower_cradle_tie_side.png) | ![Motor in three 10 mm straps: bolt heads in pockets in the side blocks, nylocs in the slots in the saddles' sides](renders/27_motor_straps.png) |
 | ![Front brace: foot on the sonar mast's base, bar with a stiffening web under it over the motor straps, a gusset up to the plate bolted to the back of the shock hoop, then a block over the hoop between the body posts and a cap on the servo cage's roof over the upper-link tower, 2 bolts down into the tower](renders/28_front_brace.png) | ![Spine gussets from below: cross web between the tower's pillars, triangular gussets under the spine's ribs with the rib bosses, the tail's saddle round the ribs](renders/29_spine_gussets.png) |
-| ![Rear spine and tail: the tail's saddle under the deck's rear end, plate and side webs down to the bumper](renders/30_tail_saddle.png) | ![Floor brace from below: X-brace screwed under the front floor, from the rear motor saddle to the bulkhead's rear screws, 6 countersunk screws](renders/31_floor_brace.png) |
+| ![Rear spine and tail: the tail's saddle under the deck's rear end, plate and side webs down to the bumper](renders/30_tail_saddle.png) | ![Floor brace from below, from the rear tower's feet to the front bulkhead's front screws: a plate under the tower, an X in each of the battery cradle's two bays, the X under the front floor, a strip under the keel and a front cross member; 16 countersunk screws](renders/31_floor_brace.png) |
 | ![Battery clamp shut: hinged along the top of the cradle's left wall on an M3 x 70 pin, centre beam screwed down onto the rear tower's lug, latch arm down onto the boss on the cradle's right wall](renders/32_battery_clamp.png) | ![Battery clamp swung open to the left on its hinge, battery lifting straight out](renders/33_battery_clamp_open.png) |
 
 ## Key numbers
@@ -44,10 +44,10 @@ take the loads were sized by hand calculation. Both results are below.
 | Track front / rear | **163 / 156 mm**, 12 mm wider than on the plain rims (204 mm over the front tyres) |
 | Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
-| Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (under the front floor, from the motor's rear end to the front bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
+| Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
-| Mass without the body | About 2.04 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.5 mm above the ground, 138.5 mm ahead of the rear axle |
+| Mass without the body | About 2.06 kg with the battery and the hardware (PETG at about 50 % infill) |
+| Centre of gravity | 73.2 mm above the ground, 138.4 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -124,16 +124,31 @@ the axles under the body's wheel arches, and the battery out by lifting the body
   * **Battery cradle:** a 3 x 8 mm rib along each wall of the driveshaft tunnel, from the
     rear wall to the front wall, and an X of 3 x 8 mm ribs in each bay between the saddles.
     They stay under the side-wall windows and the battery.
-  * **Floor brace, under the front floor:** a separate 4 mm X-brace (`floor_brace.stl`,
-    7 g), from the rear motor saddle to the front bulkhead's rear screws. It has a cross
-    member at each end, a rail along each side and an X between them. Four countersunk
-    M3 x 10 go up into inserts in the rear and front saddles. The bulkhead's 2 rear floor
-    screws (now M3 x 12) go through it too.
-    * **Why a separate part:** the floor prints on its underside, so ribs fused under it
-      would leave the rest of the floor printing in mid-air.
-    * **Clearance:** it costs 4 mm under that stretch of floor (30.7 mm, the same as the
-      front C-hubs). The front tyres keep at least 7.0 mm from it at full lock and full
-      droop, the lower arms at least 4 mm.
+  * **Floor brace, under both floors:** a separate 4 mm brace (`floor_brace.stl`, 20 g,
+    238 mm long), from the rear tower's feet to the front bulkhead's front floor screws.
+    From the rear:
+    * A plate under the rear tower's feet.
+    * Under the battery cradle, a rail along each side and an X in each of its two bays,
+      with a cross member under the cradle's middle saddle. Two countersunk M3 x 10 go up
+      into inserts in that saddle.
+    * Under the front floor, the X from the rear motor saddle to the bulkhead's rear floor
+      screws, as before. Four countersunk M3 x 10 go up into inserts in the rear and front
+      motor saddles.
+    * A 12 mm strip under the keel between the lower arms (as wide as the keel), to a cross
+      member on the bulkhead's front floor screws.
+
+    The tower's 4 floor screws and all 6 of the bulkhead's go up through the brace and the
+    floor (M3 x 12 instead of M3 x 8). So the brace ties the tower, the cradle, the front
+    floor and the bulkhead together underneath. It also crosses the joint between the two
+    floors under the cradle's front wall, so the front floor no longer hangs off the cradle
+    on the flange's 4 bolts alone.
+    * **Why a separate part:** the floors print on their undersides, so ribs fused under
+      them would leave the rest of the floor printing in mid-air.
+    * **Clearance:** it costs 4 mm under the floor from the rear tower to the front of the
+      bulkhead (30.7 mm, the same as the front C-hubs). Now that it reaches the middle of
+      the wheelbase, the breakover angle drops from about 30.5 to 28.5 deg. The front tyres
+      keep at least 7.0 mm from it at full lock and full droop, and the rear links 12.6 mm
+      at full axle roll. The lower arms pass 2.4 mm from the keel strip's edge at full droop.
   * **No ribs on the floor under the motor:** the motor sits 1 mm above it.
 
 ### Rear: split axle housing and 4-link
@@ -199,7 +214,7 @@ clevis has the buttresses and the hinge has the bosses. Any play at the apex is 
 the whole axle, so shim the apex ball tight in its 8 mm gap.
 
 The **rear tower** is two pillars and a top bar. It stands on the rear floor on 4
-countersunk screws into inserts in its feet. It carries the A-frame hinge, the shock eyes
+countersunk screws, up through the floor brace and the floor into inserts in its feet. It carries the A-frame hinge, the shock eyes
 and the lower links' tower clevises. The spine bolts on top of it.
 
 The tower is also **bolted to the battery cradle**. A pad on each pillar's front face (9 x
@@ -275,7 +290,8 @@ them.
   in double shear between two 5.5 mm hoop plates, on an M3 x 25 put in from behind the hoop
   with a nyloc in front. The 1/14 shocks use 58.6-74.0 mm of their 58-74 mm stroke, at a
   motion ratio of about 0.55.
-* **Front bulkhead:** stands on the front floor on 6 countersunk screws into inserts. It
+* **Front bulkhead:** stands on the front floor on 6 countersunk screws, up through the
+  floor brace and the floor into inserts. It
   carries the hinge blocks, the shock hoop with the two body posts, the upper-link tower and
   the servo cage. A bridge over the front bushings ties the front hinge block to the
   upper-link tower. Before, the front block stood on its own, held only by its 2 floor
@@ -534,7 +550,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.29 kg).
+* A **5 g landing** on all four wheels with the body on (2.31 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -542,19 +558,19 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 238 MPa | 1.9 |
-| Housing tube at the chamber | 8.2 MPa | 2.4 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 239 MPa | 1.9 |
+| Housing tube at the chamber | 8.3 MPa | 2.4 |
 | Rear tower pillar root | 2.8 MPa | 7.1 |
-| A-frame apex M4 stud (1.5 g sideways) | 30.5 MPa | 9.9 |
-| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 11.2 |
+| A-frame apex M4 stud (1.5 g sideways) | 30.6 MPa | 9.8 |
+| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 11.1 |
 | Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.4 |
 | Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.5 MPa | 2.1 |
 | Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 5.9 MPa | 3.4 |
-| Battery cradle at the side-wall windows: floor, wall strips, tunnel ribs | 5.7 MPa | 3.5 |
-| Front lower arm at the shock stud, 7 x 10 mm | 3.5 MPa | 5.7 |
-| Front hinge pin M3, bending between the blocks | 76 MPa | 3.9 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel ribs | 5.8 MPa | 3.5 |
+| Front lower arm at the shock stud, 7 x 10 mm | 3.6 MPa | 5.6 |
+| Front hinge pin M3, bending between the blocks | 77 MPa | 3.9 |
 | Front shock hoop crossbar | 1.7 MPa | 11.7 |
-| C-hub block under the ears | 1.4 MPa | 14.3 |
+| C-hub block under the ears | 1.4 MPa | 14.2 |
 | Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 120 MPa | 1.9 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
@@ -565,7 +581,7 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
 The floor rows treat the front floor as a cantilever off the battery cradle, carrying both
 front wheels' landing load. They take no credit for the parts ahead of the section, for
 the front brace, which carries part of that load straight to the cradle, or for the floor
-brace, which is only screwed on. So the real stress is lower. Before the ribs, the bare 3 mm plate came out at about 50 MPa between
+brace, which is only screwed on (it now runs under the flange's joint too). So the real stress is lower. Before the ribs, the bare 3 mm plate came out at about 50 MPa between
 the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 
 **Changes from the first version:**
@@ -615,8 +631,8 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
   * Rails along the front floor's edges, solid gusset webs from the flange onto the floor
     instead of two thin bars, and X ribs beside the motor.
   * Ribs along the driveshaft tunnel and X ribs in the battery cradle's bays.
-  * A separate X-brace screwed under the front floor, from the rear motor saddle to the
-    front bulkhead.
+  * A separate brace screwed under both floors, from the rear tower's feet to the front of
+    the bulkhead, across the joint between the floors.
   * The rear tower's pillars are bolted to the cradle's rear wall (4 x M3, gap closed from
     2 mm to 0.2 mm).
 * **Motor mount:** three 10 mm straps instead of two 6 mm ones, bolted down with M3 x 16
@@ -641,7 +657,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 * **The most loaded bolts** are the front axle bolts (1.9, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (73.5 mm). That is the price of the clearance, the travel and the
+* **The CG is higher** (73.2 mm). That is the price of the clearance, the travel and the
   bigger tyres.
 * **Little margin at the front arches.** At full bump and full lock, the front tyre on the
   inside of the turn clears its arch by about 0.5 mm (see the values to confirm).
@@ -676,9 +692,9 @@ Volumes and masses come from the generator (at about 50 % infill).
 
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
-| floor_rear | 1 | 125 cm3 | Floor on the bed | Battery cradle with floor ribs, driveshaft tunnel, rear tower seat. 2 hinge knuckles on top of the left wall and a latch boss on the right wall for the battery clamp, each on a 60 deg gusset. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss |
+| floor_rear | 1 | 125 cm3 | Floor on the bed | Battery cradle with floor ribs, driveshaft tunnel, rear tower seat. 2 hinge knuckles on top of the left wall and a latch boss on the right wall for the battery clamp, each on a 60 deg gusset. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss, 2 from below in the middle saddle for the floor brace |
 | floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper. 4 inserts from below in the rear and front saddles, for the floor brace |
-| floor_brace | 1 | 10 cm3 | Flat, countersinks on the bed | X-brace under the front floor: cross members, side rails and an X, 4 mm thick. 6 countersunk holes |
+| floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 32 cm3 | **Flip**: top on the bed, supports under the hinge tube and the latch flange | Frame over the battery: hinge tube, 2 arms, 2 cross bars, 2 rails and a centre beam with a tongue onto the rear tower's lug. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
 | rear_housing_lower | 1 | 21 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
@@ -755,10 +771,9 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 66 | rear floor 7, front floor 4, rear housing 14, rear tower 15, tail 4, front bulkhead 16, lower arms 2, knuckles 4 |
-| M3 x 8 countersunk | 8 | From below through the floor: rear tower 4, front bulkhead 4 |
-| M3 x 12 countersunk | 6 | Rear tower to the battery cradle, from inside the cradle through its rear wall 4; the front bulkhead's 2 rear floor screws, through the floor brace and the floor |
-| M3 x 10 countersunk | 6 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 68 | rear floor 9, front floor 4, rear housing 14, rear tower 15, tail 4, front bulkhead 16, lower arms 2, knuckles 4 |
+| M3 x 12 countersunk | 14 | Rear tower to the battery cradle, from inside the cradle through its rear wall 4; up through the floor brace and the floor into the rear tower's feet 4 and the front bulkhead's base 6 |
+| M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
 | M3 x 10 | 23 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), rear housing tube ends 4 (from below), pinion carrier 4 (with shim washers under the flange), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the cradle's right wall) |
 | M3 x 12 | 2 | Front brace to the back of the shock hoop, from behind |
 | M3 x 14 | 2 | Sonar mast and the front brace's foot, down into the cradle's front wall |
@@ -804,13 +819,12 @@ every screw that passes through a rod-end ball.
    * Screw the two ball studs into the upper half.
 3. **Chassis:**
    * Bolt the front floor's flange to the cradle's front wall (4 x M3 x 10).
-   * Bolt on the rear tower (4 countersunk screws from below). Then tie it to the cradle:
-     4 x M3 x 12 countersunk from inside the cradle, through its rear wall into the pillars'
-     pads. Use a short 2 mm hex key; the battery must be out.
-   * Bolt on the front bulkhead: 4 countersunk M3 x 8 from below, through the floor.
-   * Floor brace: hold it under the front floor and fit 4 x M3 x 10 countersunk up into the
-     rear and front motor saddles. Then fit the bulkhead's 2 rear screws (M3 x 12
-     countersunk) through the brace and the floor.
+   * Stand the rear tower and the front bulkhead in their seats. Hold the floor brace under
+     both floors and fit its 6 countersunk M3 x 10 up into the cradle's middle saddle and
+     the rear and front motor saddles. Then fit the 10 countersunk M3 x 12 up through the
+     brace and the floor: 4 into the tower's feet, 6 into the bulkhead's base.
+   * Tie the tower to the cradle: 4 x M3 x 12 countersunk from inside the cradle, through
+     its rear wall into the pillars' pads. Use a short 2 mm hex key; the battery must be out.
    * Battery clamp: set its tube between the two knuckles on the cradle's left wall and push
      the M3 x 70 hinge pin through from the rear, with the nyloc at the front. Snug the nyloc,
      but stop while the clamp still swings freely.
@@ -987,8 +1001,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2044 g
-CG: x = 138.5 mm, z = 68.8 mm (73.5 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2057 g
+CG: x = 138.4 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):

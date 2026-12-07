@@ -217,11 +217,18 @@ FF_RAIL_W, FF_RAIL_H = 4.0, 14.0   # front floor side rails on the floor edges (
 FF_RAIL_B_X = (190.0, 229.0)       # the rails step in where the floor narrows, on past the bulkhead's rear screws
 FF_GUSSET_Z = (76.0, 53.0)         # flange gusset webs: top on the flange, top at the first saddle
 FF_HOLE = (206.0, 222.0, 10.0)     # lightening hole under the motor's front end: x range, half width
-# floor brace: a separate X-brace screwed under the front floor (the floor prints on its underside)
+# floor brace: a separate brace screwed under both floors (they print on their undersides), from the
+# rear tower's feet to the front bulkhead's front floor screws. It bridges the joint between the two
+# floors under the battery cradle's front wall
 FB_T, FB_W = 4.0, 8.0              # thickness, member width
-FB_X = (162.0, 227.0)              # cross members (centres): under the rear motor saddle, on the bulkhead's
-                                   # rear floor screws
-FB_HW = (22.0, 15.0)               # half width of the frame's corners at the rear / front cross member
+FB_X = (162.0, 227.0)              # the front floor's X (cross member centres): under the rear motor saddle,
+                                   # on the bulkhead's rear floor screws
+FB_HW = (22.0, 15.0)               # half width of the X's corners at the rear / front cross member
+FB_REAR_X = (56.0, 76.0, 116.0)    # plate under the rear tower's feet (its 4 floor screws: x range), cross
+                                   # member under the battery cradle's middle saddle (centre)
+FB_REAR_HW = 17.0                  # rails at the tower's feet screws (they widen to FB_HW[0] at FB_X[0])
+FB_KEEL_HW = 6.0                   # strip under the keel between the lower arms (as wide as the keel)
+FB_FRONT_X, FB_FRONT_HW = 286.0, 15.0   # front cross member, on the bulkhead's front floor screws
 CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-wall windows)
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
@@ -1079,16 +1086,23 @@ SPINE_BOLTS = [(x, s * 14.0) for x in (56.0, 76.0) for s in (-1, 1)]
 TAIL_BOLTS = [(x, s * 19.0) for x in (-20.0, -10.0) for s in (-1, 1)]     # through the deck into the tail's saddle
 SG_BOLTS = [(RT_X0 - 6.0, s * 12.0) for s in (-1, 1)]       # M3 x 20 through the deck and a rib boss into a gusset
 BULKHEAD_BOLTS = [(227.0, 15.0), (227.0, -15.0), (286.0, 15.0), (286.0, -15.0), (WB - 8.0, 0.0), (WB + 6.0, 0.0)]
-FB_THROUGH = [(x, y) for x, y in BULKHEAD_BOLTS if x == FB_X[1]]   # bulkhead screws through the floor brace
+FB_THROUGH = TOWER_BOLTS + BULKHEAD_BOLTS   # floor screws (M3 x 12) up through the floor brace and the floor
 
 
 def _fb_rail_y(x):
     return FB_HW[0] + (FB_HW[1] - FB_HW[0]) * (x - FB_X[0]) / (FB_X[1] - FB_X[0])
 
 
-# floor brace screws (countersunk M3 x 10 from below into inserts in the rear and front motor saddles)
+def _fb_rear_rail_y(x):
+    """The brace's rails under the battery cradle: from the tower's feet screws out to the X."""
+    return FB_REAR_HW + (FB_HW[0] - FB_REAR_HW) * (x - FB_REAR_X[1]) / (FB_X[0] - FB_REAR_X[1])
+
+
+# floor brace screws (countersunk M3 x 10 from below into inserts in the rear and front motor saddles,
+# and in the battery cradle's middle saddle)
 FB_SCREWS = [(FB_X[0], s * 20.0) for s in (-1, 1)] + \
             [(STRAP_X[2] + STRAP_W / 2, s * _fb_rail_y(STRAP_X[2] + STRAP_W / 2)) for s in (-1, 1)]
+FB_CRADLE_SCREWS = [(FB_REAR_X[2], s * _fb_rear_rail_y(FB_REAR_X[2])) for s in (-1, 1)]
 MAST_BOLTS = [(CRADLE_X1 - 2.0, s * 10.0) for s in (-1, 1)]
 
 
@@ -1109,10 +1123,11 @@ def battery_envelope(grow=0.0):
 
 
 def part_floor_rear():
-    """Rear floor: seat of the rear tower (4 countersunk screws into inserts in the tower feet),
-    battery cradle with the driveshaft tunnel underneath, front wall = flange to the front floor.
-    The cradle floor has a rib along each tunnel wall and an X of ribs in each bay. The battery
-    clamp's hinge knuckles sit on the left wall's ends, its latch boss on the right wall."""
+    """Rear floor: seat of the rear tower (4 screws up through the floor brace into inserts in the
+    tower feet), battery cradle with the driveshaft tunnel underneath, front wall = flange to the
+    front floor. The cradle floor has a rib along each tunnel wall and an X of ribs in each bay,
+    and 2 inserts from below in the middle saddle for the floor brace. The battery clamp's hinge
+    knuckles sit on the left wall's ends, its latch boss on the right wall."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
     hw = CRADLE_HALF_W
     parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
@@ -1167,10 +1182,12 @@ def part_floor_rear():
                         FZ, RLL_CHAS[2] + 13.5))
         cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 1.5, s * (RT_Y0 - M3_NYLOC_T - 0.5), s * RT_Y0,
                         RLL_CHAS[2] - 4.0, RLL_CHAS[2] + 4.0))
-    # rear tower: countersunk screws from below into the tower feet, and tie bolts from inside
+    # rear tower: screws from below (through the floor brace) into the tower feet, and tie bolts from inside
     # the cradle through its rear wall into the pillars' pads (flush, clear of the battery)
-    for x, y in TOWER_BOLTS:
-        cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
+    for x, y in TOWER_BOLTS:            # up through the floor brace: its countersinks take the heads
+        cuts.append(vhole(x, y, FLOOR_Z - 1, FZ + 1, M3_CLR))
+    for x, y in FB_CRADLE_SCREWS:       # floor brace: inserts up into the cradle's middle saddle
+        cuts.append(insert_up(x, y, FLOOR_Z))
     xi = CRADLE_X0 + 3
     for y, z in TIE_BOLTS:
         cuts.append(cone((xi + 0.01, y, z), (xi - (M3_CSK_D - M3_CLR) / 2, y, z), M3_CSK_D / 2, M3_CLR / 2))
@@ -1189,7 +1206,7 @@ def part_floor_rear():
 
 def part_floor_front():
     """Front floor: flange to the battery cradle, 3 motor saddles (a slot in each side for the
-    strap bolts' nylocs), seat of the front bulkhead (6 countersunk screws), keel between the
+    strap bolts' nylocs), seat of the front bulkhead (6 screws up through the floor brace), keel between the
     lower arms, front bumper. Stiffened by a rail on each floor edge (stepping in where the
     floor narrows, on past the bulkhead's rear screws), a solid gusset web from the flange down
     onto each rail and the floor, and an X of ribs on each side of the motor between the
@@ -1262,20 +1279,36 @@ def part_floor_front():
 
 
 def part_floor_brace():
-    """X-brace under the front floor, from the rear motor saddle to the front bulkhead's rear
-    floor screws: a cross member at each end, a rail along each side and an X between them,
-    FB_T thick. 4 countersunk M3 x 10 go up into inserts in the rear and front saddles, and the
-    bulkhead's 2 rear floor screws (M3 x 12) go through it. A separate part: the floor prints on
-    its underside, so ribs under it could not print."""
+    """Brace under both floors, FB_T thick, from the rear tower's feet to the front bulkhead's
+    front floor screws. A separate part: the floors print on their undersides, so ribs under them
+    could not print. From the rear:
+    * a plate under the rear tower's feet, which takes the tower's 4 floor screws;
+    * under the battery cradle, a rail along each side and an X in each of its two bays, with a
+      cross member under the cradle's middle saddle (2 countersunk M3 x 10 up into inserts). It
+      crosses the joint between the two floors under the cradle's front wall;
+    * under the front floor, the X from the rear motor saddle to the bulkhead's rear floor screws
+      (4 countersunk M3 x 10 up into inserts in the rear and front motor saddles);
+    * a strip under the keel between the lower arms, on the bulkhead's 2 centre floor screws, to
+      a cross member on its 2 front floor screws.
+    The tower's and the bulkhead's 10 floor screws (M3 x 12) go up through it."""
+    xp0, xp1, xm = FB_REAR_X
     (xr, xf), (hr, hf) = FB_X, FB_HW
     w, z0, z1 = FB_W, FLOOR_Z - FB_T, FLOOR_Z
     zc = (z0 + z1) / 2
-    parts = [box(xr - w / 2, xr + w / 2, -(hr + w / 2), hr + w / 2, z0, z1),
-             box(xf - w / 2, xf + w / 2, -(hf + w / 2), hf + w / 2, z0, z1)]
+    hp = FB_REAR_HW + w / 2 + 1.0
+    hm = _fb_rear_rail_y(xm)
+    parts = [box(xp0 - w / 2, xp1 + w / 2, -hp, hp, z0, z1),                                  # plate
+             box(xm - w / 2, xm + w / 2, -(hm + w / 2), hm + w / 2, z0, z1),                  # cradle saddle
+             box(xr - w / 2, xr + w / 2, -(hr + w / 2), hr + w / 2, z0, z1),
+             box(xf - w / 2, xf + w / 2, -(hf + w / 2), hf + w / 2, z0, z1),
+             box(xf, FB_FRONT_X, -FB_KEEL_HW, FB_KEEL_HW, z0, z1),                            # keel strip
+             box(FB_FRONT_X - w / 2, FB_FRONT_X + w / 2, -(FB_FRONT_HW + w / 2), FB_FRONT_HW + w / 2, z0, z1)]
+    nodes = [(xp1, FB_REAR_HW), (xm, hm), (xr, hr), (xf, hf)]
     for s in (-1, 1):
-        parts.append(bar((xr, s * hr, zc), (xf, s * hf, zc), w, FB_T))          # side rail
-        parts.append(bar((xr, s * hr, zc), (xf, -s * hf, zc), w, FB_T))         # diagonal
-    cuts = [csk_from_below(x, y, z0, FB_T + 1) for x, y in FB_SCREWS + FB_THROUGH]
+        for (xa, ya), (xb, yb) in zip(nodes[:-1], nodes[1:]):
+            parts.append(bar((xa, s * ya, zc), (xb, s * yb, zc), w, FB_T))          # side rail
+            parts.append(bar((xa, s * ya, zc), (xb, -s * yb, zc), w, FB_T))         # diagonal
+    cuts = [csk_from_below(x, y, z0, FB_T + 1) for x, y in FB_SCREWS + FB_CRADLE_SCREWS + FB_THROUGH]
     return D(U(*parts), *cuts)
 
 
@@ -2744,7 +2777,7 @@ def sweep_rear(des):
     wheels = U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y))
     aframe = part_a_frame()
     fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics", "REF_tower_bolts",
-          "battery_clamp", "REF_clamp_bolts"]
+          "battery_clamp", "REF_clamp_bolts", "floor_brace"]
     pairs_fixed = {k: fx for k in ("housing", "wheels", "a_frame", "links", "shocks", "driveshaft", "apex")}
     pairs_moving = [("wheels", "shocks"), ("wheels", "links"), ("wheels", "a_frame"), ("a_frame", "housing"),
                     ("a_frame", "driveshaft"), ("a_frame", "shocks"), ("driveshaft", "housing"),
