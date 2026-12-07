@@ -138,8 +138,9 @@ the axles under the body's wheel arches, and the battery out by lifting the body
       member on the bulkhead's front floor screws.
 
     The tower's 4 floor screws and all 6 of the bulkhead's go up through the brace and the
-    floor (M3 x 12 instead of M3 x 8). So the brace ties the tower, the cradle, the front
-    floor and the bulkhead together underneath. It also crosses the joint between the two
+    floor: M3 x 14 into nuts in the tower's feet, M3 x 12 into inserts in the bulkhead's
+    base (both were M3 x 8). So the brace ties the tower, the cradle, the front floor and
+    the bulkhead together underneath. It also crosses the joint between the two
     floors under the cradle's front wall, so the front floor no longer hangs off the cradle
     on the flange's 4 bolts alone.
     * **Why a separate part:** the floors print on their undersides, so ribs fused under
@@ -214,8 +215,10 @@ clevis has the buttresses and the hinge has the bosses. Any play at the apex is 
 the whole axle, so shim the apex ball tight in its 8 mm gap.
 
 The **rear tower** is two pillars and a top bar. It stands on the rear floor on 4
-countersunk screws, up through the floor brace and the floor into inserts in its feet. It carries the A-frame hinge, the shock eyes
-and the lower links' tower clevises. The spine bolts on top of it.
+countersunk M3 x 14 screws, up through the floor brace and the floor into M3 nuts in hex
+pockets in the tops of its feet. (They used to go into inserts, but a 6 mm insert would
+break through a 5 mm foot.) It carries the A-frame hinge, the shock eyes and the lower
+links' tower clevises. The spine bolts on top of it.
 
 The tower is also **bolted to the battery cradle**. A pad on each pillar's front face (9 x
 22 mm, z 58-80) closes the old 2 mm gap to the cradle's rear wall down to 0.2 mm, so the
@@ -635,6 +638,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     the bulkhead, across the joint between the floors.
   * The rear tower's pillars are bolted to the cradle's rear wall (4 x M3, gap closed from
     2 mm to 0.2 mm).
+  * The rear tower's 4 floor screws go into nuts in its feet instead of inserts.
 * **Motor mount:** three 10 mm straps instead of two 6 mm ones, bolted down with M3 x 16
   into nylocs in slots in the saddles instead of into inserts.
 * **Battery:** a hinged clamp over it instead of two hook-and-loop straps. It screws to the
@@ -700,7 +704,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | rear_housing_lower | 1 | 21 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
 | rear_housing_upper | 1 | 20 cm3 | Split face on the bed | 8 inserts for the housing screws, 2 for the shock ball studs |
 | pinion_carrier | 1 | 2.7 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
-| rear_tower | 1 | 58 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes and under the cross web at the back (45 mm between the pillars). The undersides of the spine gussets and of the battery clamp's lug (on the front of the top bar) are at 45 deg. A slot for an M3 nut under the top bar at each shock bolt. Inserts: 4 in the feet, 4 on top for the spine, 4 in the front pads for the cradle tie bolts, 2 in the spine gussets, 1 in the clamp's lug |
+| rear_tower | 1 | 58 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes and under the cross web at the back (45 mm between the pillars). The undersides of the spine gussets and of the battery clamp's lug (on the front of the top bar) are at 45 deg. A slot for an M3 nut under the top bar at each shock bolt, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 4 in the front pads for the cradle tie bolts, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
 | tail | 1 | 40 cm3 | Bumper's back face on the bed: the plate and the side webs then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and magnet post, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
@@ -771,8 +775,9 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 68 | rear floor 9, front floor 4, rear housing 14, rear tower 15, tail 4, front bulkhead 16, lower arms 2, knuckles 4 |
-| M3 x 12 countersunk | 14 | Rear tower to the battery cradle, from inside the cradle through its rear wall 4; up through the floor brace and the floor into the rear tower's feet 4 and the front bulkhead's base 6 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 64 | rear floor 9, front floor 4, rear housing 14, rear tower 11, tail 4, front bulkhead 16, lower arms 2, knuckles 4 |
+| M3 x 12 countersunk | 10 | Rear tower to the battery cradle, from inside the cradle through its rear wall 4; up through the floor brace and the floor into the front bulkhead's base 6 |
+| M3 x 14 countersunk + M3 nut | 4 | Rear tower's feet: up through the floor brace and the floor, nut in the pocket in the top of each foot. Use thread locker |
 | M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
 | M3 x 10 | 23 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), rear housing tube ends 4 (from below), pinion carrier 4 (with shim washers under the flange), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the cradle's right wall) |
 | M3 x 12 | 2 | Front brace to the back of the shock hoop, from behind |
@@ -819,10 +824,12 @@ every screw that passes through a rod-end ball.
    * Screw the two ball studs into the upper half.
 3. **Chassis:**
    * Bolt the front floor's flange to the cradle's front wall (4 x M3 x 10).
-   * Stand the rear tower and the front bulkhead in their seats. Hold the floor brace under
-     both floors and fit its 6 countersunk M3 x 10 up into the cradle's middle saddle and
-     the rear and front motor saddles. Then fit the 10 countersunk M3 x 12 up through the
-     brace and the floor: 4 into the tower's feet, 6 into the bulkhead's base.
+   * Drop an M3 nut into the pocket in the top of each of the rear tower's 4 feet. Stand the
+     tower and the front bulkhead in their seats. Hold the floor brace under both floors and
+     fit its 6 countersunk M3 x 10 up into the cradle's middle saddle and the rear and front
+     motor saddles. Then fit the countersunk screws up through the brace and the floor:
+     4 x M3 x 14 into the nuts in the tower's feet (with thread locker), 6 x M3 x 12 into
+     the bulkhead's base.
    * Tie the tower to the cradle: 4 x M3 x 12 countersunk from inside the cradle, through
      its rear wall into the pillars' pads. Use a short 2 mm hex key; the battery must be out.
    * Battery clamp: set its tube between the two knuckles on the cradle's left wall and push

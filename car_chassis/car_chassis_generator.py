@@ -157,6 +157,9 @@ TIE_PAD_Z0 = 58.0                           # pads start above the wall's notch 
 TIE_BOLTS = [(s * 25.5, z) for s in (-1, 1) for z in (68.0, 76.0)]   # (y, z): M3 x 12 csk along X, from
                                             # inside the cradle through its rear wall into inserts in the pads
 TIE_BOLT_L = 12.0
+RT_FOOT_T = 5.0                             # tower feet (flanges inside the pillars) on the rear floor
+TOWER_BOLT_L = 14.0                         # floor screws: M3 x 14 csk up through the floor brace, the floor
+                                            # and a foot into an M3 nut in a hex pocket in the foot's top
 RL_EAR_T = 5.5                              # rear suspension mount ears (housing and tower clevises, shock ear)
 RH_IN_EAR_T = 7.0                           # housing lower-link inner ear: the M3 nut sits in a slot in it
 RAF_BOSS = 1.5                              # bosses round the A-frame hinge pin on the pillars' outer faces
@@ -1086,7 +1089,8 @@ SPINE_BOLTS = [(x, s * 14.0) for x in (56.0, 76.0) for s in (-1, 1)]
 TAIL_BOLTS = [(x, s * 19.0) for x in (-20.0, -10.0) for s in (-1, 1)]     # through the deck into the tail's saddle
 SG_BOLTS = [(RT_X0 - 6.0, s * 12.0) for s in (-1, 1)]       # M3 x 20 through the deck and a rib boss into a gusset
 BULKHEAD_BOLTS = [(227.0, 15.0), (227.0, -15.0), (286.0, 15.0), (286.0, -15.0), (WB - 8.0, 0.0), (WB + 6.0, 0.0)]
-FB_THROUGH = TOWER_BOLTS + BULKHEAD_BOLTS   # floor screws (M3 x 12) up through the floor brace and the floor
+FB_THROUGH = TOWER_BOLTS + BULKHEAD_BOLTS   # floor screws up through the floor brace and the floor (tower:
+                                            # M3 x 14 into nuts, bulkhead: M3 x 12 into inserts)
 
 
 def _fb_rail_y(x):
@@ -1290,7 +1294,8 @@ def part_floor_brace():
       (4 countersunk M3 x 10 up into inserts in the rear and front motor saddles);
     * a strip under the keel between the lower arms, on the bulkhead's 2 centre floor screws, to
       a cross member on its 2 front floor screws.
-    The tower's and the bulkhead's 10 floor screws (M3 x 12) go up through it."""
+    The tower's 4 floor screws (M3 x 14, into nuts in its feet) and the bulkhead's 6 (M3 x 12,
+    into inserts) go up through it."""
     xp0, xp1, xm = FB_REAR_X
     (xr, xf), (hr, hf) = FB_X, FB_HW
     w, z0, z1 = FB_W, FLOOR_Z - FB_T, FLOOR_Z
@@ -1477,7 +1482,8 @@ def part_pinion_carrier():
 
 
 def part_rear_tower():
-    """Two pillars + top bar on the rear floor (4 inserts in the feet). Carries the A-frame hinge
+    """Two pillars + top bar on the rear floor (4 floor screws into nuts in hex pockets in the
+    tops of the feet: a 6 mm insert would break through a 5 mm foot). Carries the A-frame hinge
     pin (bosses on the outer faces), the shock eyes (double shear: pillar + outer ear, nut in a
     slot in the top bar) and the lower links' rod ends (box clevis: pad on the pillar, outer ear,
     bridges above and below the eye; nyloc on the pillar's inner face). The spine bolts on top.
@@ -1487,7 +1493,7 @@ def part_rear_tower():
     parts = []
     for s in (-1, 1):
         parts.append(box(RT_X0, RT_X1, s * RT_Y0, s * RT_Y1, FZ, RT_TOP))
-        parts.append(box(RT_X0, RT_X1, s * 12.0, s * RT_Y0, FZ, FZ + 5))                   # foot
+        parts.append(box(RT_X0, RT_X1, s * 12.0, s * RT_Y0, FZ, FZ + RT_FOOT_T))           # foot
         # shock eye: outer ear + bridges in front and above the eye
         sy = RSH_TOP[1]
         ya, yb = sy + 3.3, sy + 3.3 + RL_EAR_T       # eye 6 wide; spacer tube between it and the pillar
@@ -1532,8 +1538,12 @@ def part_rear_tower():
         cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_FIT))
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 50.0, 64.0))   # windows
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 80.0, 96.0))
+    # floor screws: up through the floor brace, the floor and the foot into an M3 nut in a hex
+    # pocket in the foot's top (dropped in from above, so it can't turn)
+    zf = FZ + RT_FOOT_T
     for x, y in TOWER_BOLTS:
-        cuts.append(insert_up(x, y, FZ))
+        cuts.append(vhole(x, y, FZ, zf, M3_CLR))
+        cuts.append(hexprism((x, y, zf - M3_NUT_T), (x, y, zf + 1.0), M3_NUT_AF))
     for x, y in SPINE_BOLTS:
         cuts.append(insert_down(x, y, RT_TOP))
     cuts.append(insert_down(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP))
@@ -2295,8 +2305,9 @@ def rear_axle_bolts():
 
 def rear_tower_bolts():
     """Bolts on the rear tower: lower-link rod ends (nyloc on the pillar's inner face), shock
-    eyes (6.5 mm spacer, nut in a slot in the top bar), the A-frame hinge pin (nyloc) and the
-    4 countersunk tie bolts from the battery cradle into the pillars' pads."""
+    eyes (6.5 mm spacer, nut in a slot in the top bar), the A-frame hinge pin (nyloc), the 4
+    countersunk tie bolts from the battery cradle into the pillars' pads and the 4 countersunk
+    floor screws (up through the floor brace into a nut in a pocket in each foot)."""
     out = []
     for s in (-1, 1):
         yo = RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T
@@ -2312,6 +2323,12 @@ def rear_tower_bolts():
     for y, z in TIE_BOLTS:
         out.append(U(cone((xi, y, z), (xi - 1.4, y, z), 2.95, 1.5),
                      cyl((xi, y, z), (CRADLE_X0 + 3 - TIE_BOLT_L, y, z), 1.5)))
+    # floor screws: countersunk heads flush under the floor brace, nuts in the feet's pockets
+    zh, zn = FLOOR_Z - FB_T + 0.1, FZ + RT_FOOT_T - M3_NUT_T
+    for x, y in TOWER_BOLTS:
+        out.append(U(cone((x, y, zh), (x, y, zh + 1.4), 2.95, 1.5),
+                     cyl((x, y, zh), (x, y, zh - 0.1 + TOWER_BOLT_L), 1.5),
+                     hexprism((x, y, zn), (x, y, zn + M3_NUT_REAL_T), M3_NUT_REAL_AF)))
     return U(*out)
 
 
