@@ -27,7 +27,8 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Articulation, rear view](renders/15_articulation_rear.png) | ![TPU tyre on the rim](renders/10_tyre.png) |
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
-| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | |
+| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
+| ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear](renders/20_rear_tower_mounts.png) | |
 
 ## Key numbers
 
@@ -39,8 +40,8 @@ take the loads were sized by hand calculation. Both results are below.
 | Tyres | Printed TPU, 94 x 37 mm, on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **30 mm** under the floor. The lowest points are unsprung (they rise with the wheel): front C-hubs 26 mm, lower arms 27 mm, rear housing 30.5 mm |
 | Body | Lowest point 81.5 mm above the ground: the hood sits 0.7 mm above the servo cage |
-| Mass without the body | About 1.76 kg with the battery (PETG at about 50 % infill) |
-| Centre of gravity | 69.3 mm above the ground, 137.7 mm ahead of the rear axle |
+| Mass without the body | About 1.79 kg with the battery and the hardware (PETG at about 50 % infill) |
+| Centre of gravity | 69.3 mm above the ground, 136.5 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -103,26 +104,51 @@ of **three parts**:
 
 The housing is located by a **4-link**:
 
-* **Two lower links**, one per side, run between double-shear clevises on the lower half and
-  on the rear tower. They are parallel to each other (y = +-36 mm, 69.9 mm ball to ball) and
-  have a rod end at both ends on M3 bolts. Parallel links never reach the tower pillars when
-  the axle shifts sideways in roll. With a rod end at each end, the links swivel (5.9 deg
-  at full roll) instead of twisting the bolts.
-* **A printed A-frame** is the upper link. It hinges on an M3 pin between the tower
-  pillars. Its apex carries an M4 rod end, which is bolted into a clevis on top of the
-  housing. The apex locates the axle sideways. Unlike a Panhard rod, it barely steers the
-  axle in roll: 0.26 deg at 12 deg roll.
+* **Two lower links**, one per side, run between box clevises on the lower half and on the
+  rear tower. They are parallel to each other (y = +-36 mm, 69.9 mm ball to ball) and have
+  a rod end at both ends on M3 bolts. Parallel links never reach the tower pillars when the
+  axle shifts sideways in roll. With a rod end at each end, the links swivel (5.9 deg at
+  full roll) instead of twisting the bolts.
+  * **Housing end:** the outer ear is 5.5 mm thick and the inner ear 7 mm. A web behind the
+    eye closes the clevis into a box. The M3 x 20 goes in from outside. Its nut sits in a
+    slot in the inner ear, open to the front, because the gear chamber leaves no room for
+    a spanner.
+  * **Tower end:** a pad on the pillar and a 5.5 mm outer ear, joined by bridges above and
+    below the eye. The M3 x 30 goes in from outside, through the pillar, into a nyloc on
+    the pillar's inner face.
+* **A printed A-frame** is the upper link. It hinges on an M3 x 65 pin through both tower
+  pillars, with a boss round the pin on each pillar's outer face. Its apex carries an M4
+  rod end, bolted into a clevis on top of the housing (M3 x 25, 12.9, with a nyloc). The
+  clevis ears are 5.5 mm thick, on an 18 mm wide foot, with a 3 mm buttress outboard of
+  each ear. Unlike a Panhard rod, the A-frame barely steers the axle in roll: 0.26 deg at
+  12 deg roll.
   * **No extra diagonal rods are needed.** A classic 4-link has two upper links set
     diagonally, so that together they hold the axle sideways. The A-frame is those two
     diagonal links, joined at one rod end on top of the housing.
   * The 4 mm sideways shift at full roll is the axle swinging about the apex, not play.
-* **Laid-down shocks** run from ball studs on the upper half to eyes on the tower. Each eye
-  is in double shear between the pillar and an outer ear, with a 6.5 mm spacer. The shocks
-  use 70.2-86.7 mm of their 70-87 mm stroke.
+* **Laid-down shocks** run from ball studs on the upper half (on 12 mm bosses) to eyes on
+  the tower. Each eye is in double shear between the pillar and a 5.5 mm outer ear, with a
+  6.5 mm spacer. The M3 x 30 goes in from outside. Its nut sits in a slot under the top
+  bar, against the inside of the pillar. The shocks use 70.2-86.7 mm of their 70-87 mm
+  stroke.
+
+**What holds the axle sideways: the A-frame.** Seen from above, it is a triangle. Its
+base is the hinge pin, held in both pillars 51 mm apart, and its tip is the rod end on the
+housing. The tip can swing up and down about the pin, but it can't move sideways without
+bending the triangle. So the housing can't move sideways either. In roll it only swings
+about the apex. The lower links don't help: with a rod end at each end, they would let
+the axle slide sideways. A sideways push on a rear tyre goes tyre -> housing -> apex
+clevis -> rod end -> A-frame -> hinge pin -> both pillars -> floor. That is why the apex
+clevis has the buttresses and the hinge has the bosses. Any play at the apex is play of
+the whole axle, so shim the apex ball tight in its 8 mm gap.
 
 The **rear tower** is two pillars and a top bar. It stands on the rear floor on 4
 countersunk screws into inserts in its feet. It carries the A-frame hinge, the shock eyes
 and the lower links' tower clevises. The spine bolts on top of it.
+
+Every rear bolt and nut is drawn in the model (`REF_axle_bolts` moves with the axle,
+`REF_tower_bolts` stays with the tower), and the static check and `sweep_rear` include
+them.
 
 ### Front: TT-02 style lower arm and C-hub
 
@@ -274,7 +300,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.01 kg).
+* A **5 g landing** on all four wheels with the body on (2.03 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -282,15 +308,16 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 209 MPa | 2.1 |
-| Housing tube at the chamber | 7.2 MPa | 2.8 |
-| Rear tower pillar root | 2.5 MPa | 8.1 |
-| A-frame apex M4 stud (1.5 g sideways) | 27 MPa | 11 |
-| Front lower arm at the shock stud | 4.8 MPa | 4.2 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 214 MPa | 2.1 |
+| Housing tube at the chamber | 7.4 MPa | 2.7 |
+| Rear tower pillar root | 2.5 MPa | 7.9 |
+| A-frame apex M4 stud (1.5 g sideways) | 27.5 MPa | 10.9 |
+| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.6 MPa | 12.4 |
+| Front lower arm at the shock stud | 4.8 MPa | 4.1 |
 | Front hinge pin M3, bending between the blocks | 67 MPa | 4.5 |
-| Front shock hoop crossbar | 2.3 MPa | 8.6 |
-| C-hub block under the ears | 1.4 MPa | 14.0 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 104 MPa | 2.2 |
+| Front shock hoop crossbar | 2.3 MPa | 8.5 |
+| C-hub block under the ears | 1.4 MPa | 13.9 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 105 MPa | 2.2 |
 | Steering arm root, 8 x 9 mm, at servo stall | 11.2 MPa | **1.8** |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -308,6 +335,9 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
   * Every link is in a double-shear clevis.
   * The parallel lower links have rod ends at both ends.
   * The housing halves are bolted around the gear chamber and at both tube ends.
+  * The mounts are thicker: 5.5 mm ears (7 mm for the lower links' inner ears at the
+    housing), box clevises for the lower links, a buttressed apex clevis and bosses round
+    the A-frame hinge. Where there is no room for a spanner, the nut sits in a slot.
 * **Front:**
   * The knuckle used to swivel on two rod-end balls on single-shear studs. It now turns on
     steel shoulder screws in ball bearings, in a C-hub pinned in double shear.
@@ -364,13 +394,13 @@ Volumes and masses come from the generator (at about 50 % infill).
 
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
-| floor_rear | 1 | 113 cm3 | Floor on the bed | Battery cradle, driveshaft tunnel, rear tower seat. Inserts: 4 for the flange, 2 for the mast |
+| floor_rear | 1 | 112 cm3 | Floor on the bed | Battery cradle, driveshaft tunnel, rear tower seat. Inserts: 4 for the flange, 2 for the mast |
 | floor_front | 1 | 45 cm3 | Floor on the bed | Flange, motor saddles (4 inserts), front bulkhead seat, keel between the arms, bumper |
 | motor_strap_rear / _front | 1 + 1 | 2 cm3 | On the flat ring face | |
-| rear_housing_lower | 1 | 19 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes |
-| rear_housing_upper | 1 | 19 cm3 | Split face on the bed | 8 inserts for the housing screws, 2 for the shock ball studs |
+| rear_housing_lower | 1 | 21 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
+| rear_housing_upper | 1 | 20 cm3 | Split face on the bed | 8 inserts for the housing screws, 2 for the shock ball studs |
 | pinion_carrier | 1 | 1.4 cm3 | Flange on the bed | Both pinion bearings. Its 4 inserts go in the chamber's front wall |
-| rear_tower | 1 | 44 cm3 | Feet on the bed, 5 walls | Bridges above every eye. Inserts: 4 in the feet, 4 on top for the spine |
+| rear_tower | 1 | 50 cm3 | Feet on the bed, 5 walls | Bridges above every eye, and below the lower-link eyes. A slot for an M3 nut under the top bar at each shock bolt. Inserts: 4 in the feet, 4 on top for the spine |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid |
 | tail | 1 | 28 cm3 | On the hanging plate ("lay on face"), supports where the slicer asks | Rear bumper and magnet post. 2 inserts |
@@ -447,11 +477,11 @@ every screw that passes through a rod-end ball.
 | M3 x 8 | 10 | Pinion carrier 4 (with shim washers under the flange), servo ears 4, yoke to the aluminium horn 2 |
 | M3 x 16 | 4 | Rear housing, around the gear chamber (from below) |
 | M3 x 20 | 2 | Tail, down through the spine ribs |
-| M3 x 20 + nyloc | 2 | Lower links at the housing clevises |
-| M3 x 25 + nyloc | 2 | Lower links at the tower clevises |
-| M3 x 25 + 6.5 mm spacer + nyloc | 2 | Rear shock tops |
+| M3 x 20 + M3 nut | 2 | Lower links at the housing clevises: in from outside, nut in the slot in the inner ear. Use thread locker |
+| M3 x 30 + nyloc | 2 | Lower links at the tower clevises: in from outside, nyloc on the pillar's inner face |
+| M3 x 30 + 6.5 mm spacer + M3 nut | 2 | Rear shock tops: in from outside, nut in the slot under the top bar. Use thread locker |
 | M3 x 65 + nyloc (or M3 threaded rod and 2 nuts) | 1 | A-frame hinge, through both tower pillars |
-| M3 x 20 (12.9) + nyloc | 1 | A-frame rod end in the housing clevis |
+| M3 x 25 (12.9) + nyloc | 1 | A-frame rod end in the housing clevis |
 | M4 x 20 hex head + M4 nut | 1 | A-frame apex stud (head in the hex pocket) and jam nut |
 | M3 x 60 + nut | 2 | Front lower-arm hinge pins (head in the rear counterbore, nut in the front pocket) |
 | M3 x 20 + nyloc | 2 | C-hub pins on the arm tongues |
@@ -484,12 +514,18 @@ every screw that passes through a rod-end ball.
    * Bolt on the rear tower (4 countersunk screws from below).
    * Bolt on the front bulkhead (6 countersunk screws from below).
 4. **Rear suspension:**
-   * Lower links: set both to 69.9 mm ball to ball. Bolt them into the housing clevises and
-     the tower clevises, shimmed to the middle of each gap.
-   * A-frame: fit its hinge pin through the tower pillars. Screw the rod end onto its stud
-     and bolt it into the clevis on top of the housing.
-   * Shocks: snap them onto the ball studs and bolt the tops through the tower ears with
-     the 6.5 mm spacers.
+   * Lower links: set both to 69.9 mm ball to ball, and shim each ball to the middle of its
+     gap.
+     * At the housing, push an M3 nut into the slot in each inner ear from the front. Then
+       bolt the link in from outside (M3 x 20, thread locker).
+     * At the tower, bolt it in from outside through the pillar (M3 x 30). Hold the nyloc
+       on the pillar's inner face with a 5.5 mm spanner from above, between the pillars.
+   * A-frame: fit its hinge pin through the tower pillars (M3 x 65 + nyloc). Screw the rod
+     end onto its stud and bolt it into the clevis on top of the housing (M3 x 25 + nyloc).
+     Shim the ball tight in the gap: any play here lets the axle move sideways.
+   * Shocks: snap them onto the ball studs. Push an M3 nut up into the slot under the top
+     bar, then bolt each top in from outside: outer ear, eye, 6.5 mm spacer, pillar
+     (M3 x 30, thread locker).
    * Spine: bolt it onto the tower (4 x M3 x 10), then hang the tail from it (2 x M3 x 20).
 5. **Driveline:**
    * Strap the motor into its saddles.
@@ -615,8 +651,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1759 g
-CG: x = 137.7 mm, z = 69.3 mm  ->  front/rear = 54/46 %
+mass without body: 1785 g
+CG: x = 136.5 mm, z = 69.3 mm  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 160 mm above the ground):

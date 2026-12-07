@@ -94,7 +94,7 @@ RE_EYE_R, RE_HOUSING_T = 5.5, 5.5   # rod-end housing radius, housing thickness
 RE_BALL_R, RE_BALL_W = 3.6, 7.5     # ball radius, ball width (sits between the clevis ears)
 RE_BODY_R = 3.5
 CLEVIS_GAP = RE_BALL_W + 0.5        # 8.0 - double-shear clevis for every rod end
-EAR_T = 4.0
+M3_NUT_REAL_AF, M3_NUT_REAL_T, M3_NYLOC_T = 5.5, 2.4, 4.0   # the nuts themselves (drawn)
 BALLSTUD_OFF = 4.5              # ball centre to the face the stud screws into
 KP_SHOULDER_D = 4.0             # ISO 7379 shoulder screw d4 (M3 thread) = kingpin
 KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
@@ -123,7 +123,8 @@ CARRIER_X0, CARRIER_X1 = 7.5, 15.5          # pinion carrier: spigot rear end, f
 CARRIER_R, CARRIER_HALF = 6.0, 11.0         # spigot radius, flange half size
 CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-8.0, 8.0) for dz in (-8.0, 8.0)]   # (y, z)
 CASE_BOLTS = [(-9.5, -7.5), (5.0, -7.5), (-9.5, 23.0), (5.0, 23.0)]   # chamber bolts (x, y), from below
-TUBE_BOLTS = [(x, s * 48.0) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y)
+TUBE_BOLTS = [(x, s * 49.5) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y), clear of the
+                                                                      # lower-link bolt heads
 
 # ---- rear suspension (points: x, |y|, z) --------------------------------------------
 RLL_AXLE = (11.5, 36.0, 36.5)               # lower link (blue rod) rod end on the housing, bolt along Y
@@ -138,6 +139,9 @@ REAR_SHOCK = (87.0, 70.0, 16.0)             # extended, compressed eye-to-ball, 
 RT_X0, RT_X1 = 50.0, 82.0                   # rear tower pillars
 RT_Y0, RT_Y1 = 22.5, 28.5
 RT_TOP_Z0, RT_TOP = 102.0, 110.0            # top bar (the spine sits on it)
+RL_EAR_T = 5.5                              # rear suspension mount ears (housing and tower clevises, shock ear)
+RH_IN_EAR_T = 7.0                           # housing lower-link inner ear: the M3 nut sits in a slot in it
+RAF_BOSS = 1.5                              # bosses round the A-frame hinge pin on the pillars' outer faces
 REAR_HEAVE = (-13.0, 20.0)                  # droop / bump at the wheel used for the checks
 REAR_ROLL = 12.0                            # axle articulation (deg) at +5 mm heave
 
@@ -842,6 +846,8 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
     # A-frame rod end: side force (1 g cornering on the rear axle)
     Fy = mass * (1 - front_share) * g * 1.5
     row("A-frame apex M4 stud (side %.0f N, 6 mm lever)" % Fy, Fy * 6.0 / W_round(3.14), BOLT_ALLOW)
+    row("A-frame apex clevis ear 12 x %.1f + buttress (side %.0f N)" % (RL_EAR_T, Fy),
+        Fy * (RAF_APEX[2] - CH_Z1) / W_rect(12.0, RL_EAR_T), PETG_ALLOW)
     # front
     Fsf = Ff / 0.59
     row("front lower arm leg at the shock stud", Ff * (F_LO[1] - F_SB[1]) / W_rect(7.0, 8.0), PETG_ALLOW)
@@ -965,10 +971,13 @@ def part_floor_rear():
     # battery contact slots in the side wall at the stem end
     for x in (BAT_X - 13, BAT_X + 13):
         cuts.append(box(x - 3.6, x + 3.6, -hw - 1, -hw + 4, stem_bot + 1, stem_bot + 9))
-    # the rear tower's lower-link clevises reach into the cradle's rear wall
+    # the rear tower's lower-link clevises (and the nylocs inside the pillars) reach into the
+    # cradle's rear wall
     for s in (-1, 1):
-        cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 3.5, s * (RT_Y0 - 0.5), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + EAR_T + 0.5),
-                        RLL_CHAS[2] - 6.5, RLL_CHAS[2] + 10.5))
+        cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 3.5, s * (RT_Y0 - 0.5), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 0.5),
+                        FZ, RLL_CHAS[2] + 13.5))
+        cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 1.5, s * (RT_Y0 - M3_NYLOC_T - 0.5), s * RT_Y0,
+                        RLL_CHAS[2] - 4.0, RLL_CHAS[2] + 4.0))
     # rear tower: countersunk screws from below into the tower feet
     for x, y in TOWER_BOLTS:
         cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
@@ -1034,26 +1043,33 @@ def part_motor_strap(i):
 def part_rear_housing(which):
     """Rear axle housing half ("upper" / "lower"), split on the axle plane. Bearing seats for the
     4 axle bearings, cavities for the crown gear and the pinion head, bore for the pinion carrier.
-    Lower half: clevises for the lower-link rod ends (M3 bolts along Y). Upper half: ball-stud
-    bosses for the shocks (M3 inserts) and the clevis for the A-frame rod end (M3 bolt).
+    Lower half: box clevises for the lower-link rod ends (M3 bolts along Y from the outside, nut
+    in a slot in the inner ear). Upper half: ball-stud bosses for the shocks (M3 inserts) and the
+    clevis for the A-frame rod end (M3 bolt + nyloc), with a wide foot and side buttresses.
     The halves are held by 8 M3 screws from below into inserts in the upper half."""
     zc = CASE_SPLIT_Z
     solid = U(cyl((0, -CASE_END_Y, AXLE_Z), (0, CASE_END_Y, AXLE_Z), TUBE_R),
               rrect_y(0, (CH_Z0 + CH_Z1) / 2, CH_X1 - CH_X0, CH_Z1 - CH_Z0, 5, CH_Y0, CH_Y1))
     for s in (-1, 1):
-        g = RLL_GAP[0] / 2
-        for ya, yb in ((RLL_AXLE[1] - g - EAR_T, RLL_AXLE[1] - g), (RLL_AXLE[1] + g, RLL_AXLE[1] + g + EAR_T)):
+        g, ly = RLL_GAP[0] / 2, RLL_AXLE[1]
+        for ya, yb in ((ly - g - RH_IN_EAR_T, ly - g), (ly + g, ly + g + RL_EAR_T)):
             solid = U(solid, ear_y(RLL_AXLE[0], RLL_AXLE[2], s * ya, s * yb, 6.0, zc, x0=-1.0))
+        # web behind the rod-end eye: with the tube above, the clevis is a closed box
+        solid = U(solid, box(-1.0, RLL_AXLE[0] - RE_EYE_R - 1.0, s * (ly - g), s * (ly + g), RLL_AXLE[2] - 6.0, zc))
         solid = U(solid,
-                  cyl((RSH_BOT[0], s * 26.0, RSH_BOT[2]), (RSH_BOT[0], s * (RSH_BOT[1] - BALLSTUD_OFF), RSH_BOT[2]), 5.0),
-                  box(RSH_BOT[0] - 5, RSH_BOT[0] + 5, s * 26.0, s * (RSH_BOT[1] - BALLSTUD_OFF), zc, RSH_BOT[2]))
+                  cyl((RSH_BOT[0], s * 26.0, RSH_BOT[2]), (RSH_BOT[0], s * (RSH_BOT[1] - BALLSTUD_OFF), RSH_BOT[2]), 6.0),
+                  box(RSH_BOT[0] - 6, RSH_BOT[0] + 6, s * 26.0, s * (RSH_BOT[1] - BALLSTUD_OFF), zc, RSH_BOT[2]))
         for x, y in TUBE_BOLTS:
             if y * s > 0:
                 solid = U(solid, box(x - 3.5, x + 3.5, y - 3.0, y + 3.0, zc - 6, zc + 6))
     g = CLEVIS_GAP / 2
-    for ya, yb in ((-g - EAR_T, -g), (g, g + EAR_T)):
+    for ya, yb in ((-g - RL_EAR_T, -g), (g, g + RL_EAR_T)):
         solid = U(solid, ear_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] + ya, RAF_APEX[1] + yb, 6.0))
         solid = U(solid, box(RAF_APEX[0] - 6, RAF_APEX[0] + 6, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, RAF_APEX[2]))
+        solid = U(solid, box(RAF_APEX[0] - 9, RAF_APEX[0] + 9, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, CH_Z1 + 2.5))
+    # side buttresses outboard of both apex ears (the sideways load of the axle goes through them)
+    for ya, yb in ((-g - RL_EAR_T - 3.0, -g - RL_EAR_T), (g + RL_EAR_T, g + RL_EAR_T + 3.0)):
+        solid = U(solid, box(RAF_APEX[0] - 6, RAF_APEX[0] + 6, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, CH_Z1 + 2.5))
 
     cuts = [cyl((0, -CASE_END_Y - 1, AXLE_Z), (0, CASE_END_Y + 1, AXLE_Z), AXLE_D / 2 + 0.6)]
     for y in AXLE_BRG_Y:
@@ -1065,9 +1081,14 @@ def part_rear_housing(which):
     for y, z in CARRIER_SCREWS:
         cuts.append(cyl((CH_X1 - 6, y, z), (CH_X1 + 0.5, y, z), M3_INS / 2))
     for s in (-1, 1):
-        cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (RLL_AXLE[1] - 9), s * (RLL_AXLE[1] + 9), M3_CLR))
+        g, ly = RLL_GAP[0] / 2, RLL_AXLE[1]
+        cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly - g - RH_IN_EAR_T - 1.0), s * (ly + g + RL_EAR_T + 1.0), M3_CLR))
+        # M3 nut slot in the inner ear, open to the front (the nut slides in, the bolt comes from outside)
+        ns1 = ly - g - 2.0
+        cuts.append(box(RLL_AXLE[0] - 3.5, RLL_AXLE[0] + 12.0, s * (ns1 - M3_NUT_REAL_T - 0.4), s * ns1,
+                        RLL_AXLE[2] - (M3_NUT_REAL_AF + 0.4) / 2, RLL_AXLE[2] + (M3_NUT_REAL_AF + 0.4) / 2))
         cuts.append(hole_y(RSH_BOT[0], RSH_BOT[2], s * (RSH_BOT[1] - BALLSTUD_OFF - 6), s * (RSH_BOT[1] - BALLSTUD_OFF + 0.5), M3_INS))
-    cuts.append(hole_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - 10, RAF_APEX[1] + 10, RE_BOLT_CLR))
+    cuts.append(hole_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - 11, RAF_APEX[1] + 11, RE_BOLT_CLR))
     for x, y in CASE_BOLTS:
         cuts += [vhole(x, y, CH_Z0 - 1, zc, M3_CLR), insert_up(x, y, zc),
                  cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), M3_HEAD_D / 2 + 0.3)]
@@ -1096,32 +1117,42 @@ def part_pinion_carrier():
 
 def part_rear_tower():
     """Two pillars + top bar on the rear floor (4 inserts in the feet). Carries the A-frame hinge
-    pin, the shock eyes (double shear: pillar + outer ear) and the lower links' rod ends
-    (double shear: pad on the pillar + outer ear). The spine bolts on top."""
+    pin (bosses on the outer faces), the shock eyes (double shear: pillar + outer ear, nut in a
+    slot in the top bar) and the lower links' rod ends (box clevis: pad on the pillar, outer ear,
+    bridges above and below the eye; nyloc on the pillar's inner face). The spine bolts on top."""
     parts = []
     for s in (-1, 1):
         parts.append(box(RT_X0, RT_X1, s * RT_Y0, s * RT_Y1, FZ, RT_TOP))
         parts.append(box(RT_X0, RT_X1, s * 12.0, s * RT_Y0, FZ, FZ + 5))                   # foot
         # shock eye: outer ear + bridges in front and above the eye
         sy = RSH_TOP[1]
-        ya, yb = sy + 3.3, sy + 3.3 + EAR_T          # eye 6 wide; spacer tube between it and the pillar
+        ya, yb = sy + 3.3, sy + 3.3 + RL_EAR_T       # eye 6 wide; spacer tube between it and the pillar
         parts.append(ear_y(RSH_TOP[0], RSH_TOP[2], s * ya, s * yb, 6.0, RT_TOP + 3))
-        parts.append(box(RSH_TOP[0] + 6, RSH_TOP[0] + 12, s * RT_Y1, s * yb, RSH_TOP[2] - 8, RT_TOP + 3))
-        parts.append(box(RSH_TOP[0] - 6, RSH_TOP[0] + 12, s * RT_Y1, s * yb, RT_TOP, RT_TOP + 3))
+        parts.append(box(RSH_TOP[0] + 6, RSH_TOP[0] + 14, s * RT_Y1, s * yb, RSH_TOP[2] - 8, RT_TOP + 3))
+        parts.append(box(RSH_TOP[0] - 6, RSH_TOP[0] + 14, s * RT_Y1, s * yb, RT_TOP, RT_TOP + 3))
+        # A-frame hinge: boss round the pin on the pillar's outer face
+        parts.append(cyl((RAF_HX, s * (RT_Y1 - 0.5), RAF_HZ), (RAF_HX, s * (RT_Y1 + RAF_BOSS), RAF_HZ), 5.5))
         # lower-link rod end: pad on the pillar (inner ear), outer ear, bridge above the eye
         lx, lz = RLL_CHAS[0], RLL_CHAS[2]
         y_in, y_out = RLL_CHAS[1] - RLL_GAP[1] / 2, RLL_CHAS[1] + RLL_GAP[1] / 2
+        zb = FZ                                       # bottom of the clevis box
         parts.append(cyl((lx, s * RT_Y0, lz), (lx, s * RT_Y1, lz), 6.0))
-        parts.append(ear_y(lx, lz, s * (RT_Y1 - 0.5), s * y_in, 6.0, lz + 10))
-        parts.append(ear_y(lx, lz, s * y_out, s * (y_out + EAR_T), 6.0, lz + 10))
-        parts.append(box(lx - 6, lx + 6, s * RT_Y1, s * (y_out + EAR_T), lz + 6, lz + 10))
+        for ya, yb in ((RT_Y1 - 0.5, y_in), (y_out, y_out + RL_EAR_T)):
+            parts.append(ear_y(lx, lz, s * ya, s * yb, 6.0, lz + 13))
+            parts.append(box(lx - 6, lx + 6, s * ya, s * yb, zb, lz))
+        parts.append(box(lx - 6, lx + 6, s * RT_Y1, s * (y_out + RL_EAR_T), lz + 6.5, lz + 13))   # bridge above the eye
+        parts.append(box(lx - 4, lx + 6, s * RT_Y1, s * (y_out + RL_EAR_T), zb, lz - 6.5))        # bridge below it
     parts.append(box(RT_X0 + 2, RT_X1 - 2, -RT_Y1, RT_Y1, RT_TOP_Z0, RT_TOP))                # top bar
     body = U(*parts)
     cuts = []
     for s in (-1, 1):
-        cuts.append(hole_y(RAF_HX, RAF_HZ, s * (RT_Y0 - 1), s * (RT_Y1 + 1), M3_CLR))
-        cuts.append(hole_y(RSH_TOP[0], RSH_TOP[2], s * (RT_Y0 - 1), s * (RSH_TOP[1] + 9), M3_CLR))
-        cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + EAR_T + 1), M3_CLR))
+        cuts.append(hole_y(RAF_HX, RAF_HZ, s * (RT_Y0 - 1), s * (RT_Y1 + RAF_BOSS + 1), M3_CLR))
+        cuts.append(hole_y(RSH_TOP[0], RSH_TOP[2], s * (RT_Y0 - 7), s * (RSH_TOP[1] + 3.3 + RL_EAR_T + 1), M3_CLR))
+        # shock-top nut: slot in the top bar, open downwards, against the inside of the pillar
+        ns1 = RT_Y0 - 1.0
+        cuts.append(box(RSH_TOP[0] - (M3_NUT_REAL_AF + 0.4) / 2, RSH_TOP[0] + (M3_NUT_REAL_AF + 0.4) / 2,
+                        s * (ns1 - M3_NUT_REAL_T - 0.4), s * ns1, RT_TOP_Z0 - 1, RSH_TOP[2] + 3.45))
+        cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_CLR))
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 50.0, 64.0))   # windows
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 80.0, 96.0))
     for x, y in TOWER_BOLTS:
@@ -1636,9 +1667,10 @@ def ref_rod_end(ball, bolt, toward, length=RE_BALL_TO_END):
     d = vnorm(vsub(toward, ball))
     b = vnorm(bolt)
     h = vnorm(vsub(b, vmul(d, vdot(b, d))))           # housing axis: bolt made square to the link
-    return U(cyl(vsub(ball, vmul(b, RE_BALL_W / 2)), vadd(ball, vmul(b, RE_BALL_W / 2)), RE_BALL_R),
-             cyl(vsub(ball, vmul(h, RE_HOUSING_T / 2)), vadd(ball, vmul(h, RE_HOUSING_T / 2)), RE_EYE_R),
-             cyl(vadd(ball, vmul(d, RE_EYE_R - 0.5)), vadd(ball, vmul(d, length)), RE_BODY_R))
+    eye = U(cyl(vsub(ball, vmul(b, RE_BALL_W / 2)), vadd(ball, vmul(b, RE_BALL_W / 2)), RE_BALL_R),
+            cyl(vsub(ball, vmul(h, RE_HOUSING_T / 2)), vadd(ball, vmul(h, RE_HOUSING_T / 2)), RE_EYE_R))
+    eye = D(eye, cyl(vsub(ball, vmul(b, RE_BALL_W)), vadd(ball, vmul(b, RE_BALL_W)), 1.6))     # bore for its bolt
+    return U(eye, cyl(vadd(ball, vmul(d, RE_EYE_R - 0.5)), vadd(ball, vmul(d, length)), RE_BODY_R))
 
 
 def ref_link(a, bolt_a, b, bolt_b):
@@ -1666,7 +1698,8 @@ def ref_shock(ball, eye, bolt, d_body, eye_w=6.0):
     return U(sph(ball, 4.2),
              cyl(vadd(ball, vmul(d, 3.0)), vsub(eye, vmul(d, body_len)), 1.6),
              cyl(vsub(eye, vmul(d, body_len)), vsub(eye, vmul(d, 6.5)), d_body / 2),
-             cyl(vsub(eye, vmul(b, eye_w / 2)), vadd(eye, vmul(b, eye_w / 2)), 4.8))
+             D(cyl(vsub(eye, vmul(b, eye_w / 2)), vadd(eye, vmul(b, eye_w / 2)), 4.8),
+               cyl(vsub(eye, vmul(b, eye_w)), vadd(eye, vmul(b, eye_w)), 1.6)))
 
 
 def ref_driveshaft(p0, p1):
@@ -1703,6 +1736,55 @@ def front_axle_hw(s):
              c(b0, b1, FW_BRG[1] / 2), c(b0 - wt, b0, wr), c(b1, b1 + wt, wr),
              hexprism((WB, s * KNUCKLE_Y0, AXLE_Z), (WB, s * (KNUCKLE_Y0 + M5_NYLOC_T), AXLE_Z),
                       M5_NYLOC_AF, math.pi / 6))
+
+
+def m3_bolt_y(x, z, y_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0):
+    """M3 socket-head bolt along Y: head underside at y_head, shank L towards sgn; nut (bearing
+    face at y = nut) of thickness nut_t on the shank."""
+    parts = [cyl((x, y_head, z), (x, y_head + sgn * L, z), 1.5),
+             cyl((x, y_head - sgn * 3.0, z), (x, y_head, z), 2.75)]
+    if nut is not None:
+        parts.append(hexprism((x, nut, z), (x, nut + sgn * nut_t, z), M3_NUT_REAL_AF, turn))
+    return U(*parts)
+
+
+REAR_BOLTS = {   # name: (length, nut) - drawn by rear_axle_bolts / rear_tower_bolts
+    "lower link at the housing": (20.0, "M3 nut in the inner ear's slot"),
+    "A-frame apex": (25.0, "M3 nyloc"),
+    "lower link at the tower": (30.0, "M3 nyloc inside the pillar"),
+    "shock top": (30.0, "M3 nut in the top bar's slot"),
+    "A-frame hinge": (65.0, "M3 nyloc"),
+}
+
+
+def rear_axle_bolts():
+    """Bolts on the axle housing (they move with the axle): lower-link rod ends (from outside,
+    nut in the inner ear's slot) and the A-frame apex rod end (nyloc)."""
+    g = CLEVIS_GAP / 2
+    out = []
+    for s in (-1, 1):
+        ly = RLL_AXLE[1]
+        out.append(m3_bolt_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly + g + RL_EAR_T), -s, REAR_BOLTS["lower link at the housing"][0],
+                             s * (ly - g - 2.0), turn=math.pi / 6))
+    out.append(m3_bolt_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - g - RL_EAR_T, 1, REAR_BOLTS["A-frame apex"][0],
+                         RAF_APEX[1] + g + RL_EAR_T, M3_NYLOC_T))
+    return U(*out)
+
+
+def rear_tower_bolts():
+    """Bolts on the rear tower: lower-link rod ends (nyloc on the pillar's inner face), shock
+    eyes (6.5 mm spacer, nut in a slot in the top bar) and the A-frame hinge pin (nyloc)."""
+    out = []
+    for s in (-1, 1):
+        yo = RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T
+        out.append(m3_bolt_y(RLL_CHAS[0], RLL_CHAS[2], s * yo, -s, REAR_BOLTS["lower link at the tower"][0],
+                             s * RT_Y0, M3_NYLOC_T))
+        ye = RSH_TOP[1] + 3.3 + RL_EAR_T
+        out.append(m3_bolt_y(RSH_TOP[0], RSH_TOP[2], s * ye, -s, REAR_BOLTS["shock top"][0], s * (RT_Y0 - 1.0)))
+        out.append(cyl((RSH_TOP[0], s * RT_Y1, RSH_TOP[2]), (RSH_TOP[0], s * (RSH_TOP[1] - 3.1), RSH_TOP[2]), 3.0))
+    yb = RT_Y1 + RAF_BOSS
+    out.append(m3_bolt_y(RAF_HX, RAF_HZ, -yb, 1, REAR_BOLTS["A-frame hinge"][0], yb, M3_NYLOC_T))
+    return U(*out)
 
 
 def ref_parts():
@@ -1744,6 +1826,8 @@ def ref_parts():
     r["rod_ends"] = re
     r["blue_rods"] = U(*[ref_blue_rod(side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s)) for s in (-1, 1)])
     r["front_axles"] = U(front_axle_hw(1), front_axle_hw(-1))
+    r["axle_bolts"] = rear_axle_bolts()
+    r["tower_bolts"] = rear_tower_bolts()
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
            box(-20, 23, -24, -4, SPINE_Z1, SPINE_Z1 + 16))            # Nano + nRF24 + MPU-6050
@@ -1911,7 +1995,7 @@ PRINTED = [
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "front_axles": 2 * 18, "electronics": 110}
+            "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -2148,10 +2232,10 @@ def sweep_rear(des):
     parts and report every collision."""
     printed, refs = bodies_by_prefix(des.rootComponent)
     fixed = {n: b for n, b in printed + refs}
-    housing = U(part_rear_housing("lower"), part_rear_housing("upper"), part_pinion_carrier())
+    housing = U(part_rear_housing("lower"), part_rear_housing("upper"), part_pinion_carrier(), rear_axle_bolts())
     wheels = U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y))
     aframe = part_a_frame()
-    fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics"]
+    fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics", "REF_tower_bolts"]
     pairs_fixed = {k: fx for k in ("housing", "wheels", "a_frame", "links", "shocks", "driveshaft", "apex")}
     pairs_moving = [("wheels", "shocks"), ("wheels", "links"), ("wheels", "a_frame"), ("a_frame", "housing"),
                     ("a_frame", "driveshaft"), ("a_frame", "shocks"), ("driveshaft", "housing"),
