@@ -171,6 +171,28 @@ BAT_COLLAR_D, BAT_CAP_D = 50.0, 56.0
 CRADLE_X0, CRADLE_X1 = 84.0, 148.5
 CRADLE_HALF_W, CRADLE_TOP = 48.5, 80.0
 TUNNEL_Y = (-6.5, 9.5)          # driveshaft tunnel under the battery
+# battery clamp: a frame over the battery, hinged along the cradle's left wall (the battery's thick
+# cap end) on an M3 x 70 pin, swung up and over to the left to lift the battery out. Two screws
+# hold it shut: into a lug on the rear tower's top bar, and into a boss on the cradle's right wall.
+# The sonar mast's posts and head cage the front brace's foot, so nothing that swings on this hinge
+# can be screwed to the brace there: the hinge's front knuckle sits on the cradle's front wall,
+# where the brace's foot is bolted down.
+BC_HINGE = (52.5, 77.0)         # hinge axis (y, z), along X
+BC_KNUCKLE_R = 5.0
+BC_FLOOR_KNUCKLES = ((84.0, 91.5), (140.5, 148.5))   # floor_rear's knuckles (x); the clamp's tube between
+BC_TOP = 122.0                  # top of the clamp
+BC_PAD_GAP = 1.5                # pressing faces this far over the battery: 2 mm foam tape on them
+BC_BEAM_HW = 6.0                # centre beam over the stem's top, from the tower's lug
+BC_BARS = ((92.0, 98.0), (136.0, 142.0))   # cross bars (x ranges): the battery's ends
+BC_RAIL_L = (37.0, 51.5)        # left rail over the cap's top, out to the arms (y)
+BC_RAIL_R = (-44.0, -38.0)      # right rail over the stem's end (y)
+BC_ARM_Y = (46.5, 51.5)         # arms down to the hinge tube, beside the cap's end
+BC_LUG = (80.0, 89.0, 7.0, 94.0)   # rear tower lug: x0, x1, half width, gusset foot z (top = RT_TOP)
+BC_REAR_SCREW = (85.0, 0.0)     # M3 x 16 down through the beam's rear tongue into an insert in the lug
+BC_LATCH_X = (110.0, 122.0)     # right latch: arm, flange and the boss on the cradle's right wall
+BC_LATCH_SCREW = (116.0, -54.5) # M3 x 10 down through the flange into an insert in the boss
+BC_LATCH_Z, BC_LATCH_Y1 = 80.0, -59.5   # boss top (= flange bottom), outer face
+BC_PIN_L, BC_REAR_SCREW_L, BC_LATCH_SCREW_L = 70.0, 16.0, 10.0
 FLOOR_R_X0, FLOOR_R_HW = 46.0, 28.5     # rear floor: starts here, half width under the tower
 
 # ---- drive motor + driveline -----------------------------------------------------------
@@ -442,6 +464,26 @@ def prism_xz(pts, y0, y1):
             n = vmul(n, -1.0)
         c = (mx + n[0] * big / 2, (y0 + y1) / 2, mz + n[2] * big / 2)
         D(body, obox(c, d, (0, 1, 0), big, abs(y1 - y0) + 2, big))
+    return body
+
+
+def prism_yz(pts, x0, x1):
+    """Convex polygon in the YZ plane ((y, z) corners in order), extruded from x0 to x1."""
+    ys, zs = [p[0] for p in pts], [p[1] for p in pts]
+    body = box(x0, x1, min(ys), max(ys), min(zs), max(zs))
+    cy, cz = sum(ys) / len(ys), sum(zs) / len(zs)
+    big = 1000.0
+    for i, p in enumerate(pts):
+        q = pts[(i + 1) % len(pts)]
+        if abs(q[0] - p[0]) < 1e-9 or abs(q[1] - p[1]) < 1e-9:
+            continue                                   # axis-aligned edges lie on the box already
+        d = vnorm((0.0, q[0] - p[0], q[1] - p[1]))
+        n = (0.0, -d[2], d[1])
+        my, mz = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+        if n[1] * (cy - my) + n[2] * (cz - mz) > 0:
+            n = vmul(n, -1.0)
+        c = ((x0 + x1) / 2, my + n[1] * big / 2, mz + n[2] * big / 2)
+        D(body, obox(c, d, (1, 0, 0), big, abs(x1 - x0) + 2, big))
     return body
 
 
@@ -1069,7 +1111,8 @@ def battery_envelope(grow=0.0):
 def part_floor_rear():
     """Rear floor: seat of the rear tower (4 countersunk screws into inserts in the tower feet),
     battery cradle with the driveshaft tunnel underneath, front wall = flange to the front floor.
-    The cradle floor has a rib along each tunnel wall and an X of ribs in each bay."""
+    The cradle floor has a rib along each tunnel wall and an X of ribs in each bay. The battery
+    clamp's hinge knuckles sit on the left wall's ends, its latch boss on the right wall."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
     hw = CRADLE_HALF_W
     parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
@@ -1090,16 +1133,30 @@ def part_floor_rear():
         for xa, xb in ((98.0, BAT_X - 4), (BAT_X + 4, 134.0)):
             parts.append(bar((xa, y_in, zc), (xb, y_out, zc), CR_RIB_W, CR_RIB_H))
             parts.append(bar((xa, y_out, zc), (xb, y_in, zc), CR_RIB_W, CR_RIB_H))
+    # battery clamp: hinge knuckles on the left wall's ends (on the rear wall and on the front wall,
+    # where the front brace's foot is bolted down), each on a gusset down the wall's outer face
+    hy, hz = BC_HINGE
+    kr = BC_KNUCKLE_R
+    for xa, xb in BC_FLOOR_KNUCKLES:
+        parts.append(cyl((xa, hy, hz), (xb, hy, hz), kr))
+        zg = hz - (hy + kr - hw) * math.tan(math.radians(60.0))
+        parts.append(prism_yz([(hw - 2.9, zg), (hw - 2.9, hz), (hy + kr, hz), (hw, zg)], xa, xb))
+    # latch boss on the right wall's outer face, between the side-wall windows
+    lx0, lx1 = BC_LATCH_X
+    ly1, lz = BC_LATCH_Y1, BC_LATCH_Z
+    zw = CRADLE_TOP - 16                       # top of the side-wall windows
+    parts.append(box(lx0, lx1, ly1, -hw + 2.9, zw, lz))
+    parts.append(prism_yz([(-hw + 2.9, zw - 19.0), (-hw + 2.9, zw), (ly1, zw), (-hw, zw - 19.0)],
+                          lx0 + 2.5, lx1 - 2.5))
     body = U(*parts)
     stem_bot = BAT_Z - BAT_STEM[1] / 2
     cuts = [battery_envelope(grow=0.6),
             box(CRADLE_X0 - 1, x1 - 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),       # tunnel
             box(CRADLE_X0 - 1, CRADLE_X0 + 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),
             hole_x(MOTOR_Y, MOTOR_Z, x1 - 5, x1 + 1, 2 * 7.5)]                              # coupler
-    # strap slots (two 20 mm hook-and-loop straps over the battery, under the floor)
-    for xs in (CRADLE_X0 + 3.5, x1 - 7.5):
-        for s in (-1, 1):
-            cuts.append(box(xs, xs + 3, s * 14, s * 36, FLOOR_Z - 1, FZ + 1))
+    # battery clamp: hinge pin through the knuckles, latch screw's insert in the boss
+    cuts.append(hole_x(hy, hz, BC_FLOOR_KNUCKLES[0][0] - 1, BC_FLOOR_KNUCKLES[1][1] + 1, M3_FIT))
+    cuts.append(insert_down(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], lz))
     # battery contact slots in the side wall at the stem end
     for x in (BAT_X - 13, BAT_X + 13):
         cuts.append(box(x - 3.6, x + 3.6, -hw - 1, -hw + 4, stem_bot + 1, stem_bot + 9))
@@ -1111,7 +1168,7 @@ def part_floor_rear():
         cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 1.5, s * (RT_Y0 - M3_NYLOC_T - 0.5), s * RT_Y0,
                         RLL_CHAS[2] - 4.0, RLL_CHAS[2] + 4.0))
     # rear tower: countersunk screws from below into the tower feet, and tie bolts from inside
-    # the cradle through its rear wall into the pillars' pads (flush: the straps run past them)
+    # the cradle through its rear wall into the pillars' pads (flush, clear of the battery)
     for x, y in TOWER_BOLTS:
         cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
     xi = CRADLE_X0 + 3
@@ -1220,6 +1277,52 @@ def part_floor_brace():
         parts.append(bar((xr, s * hr, zc), (xf, -s * hf, zc), w, FB_T))         # diagonal
     cuts = [csk_from_below(x, y, z0, FB_T + 1) for x, y in FB_SCREWS + FB_THROUGH]
     return D(U(*parts), *cuts)
+
+
+def part_battery_clamp():
+    """Frame over the battery, hinged along the cradle's left wall: a tube on the M3 x 70 pin
+    between floor_rear's two knuckles, an arm up from it at each end of the battery, a cross bar
+    from each arm over to a right rail, a left rail on the cap's top and a centre beam on the
+    stem's top. The beam runs back onto the rear tower's lug (M3 x 16 down into an insert) and
+    an arm on the right comes down onto the cradle's boss (M3 x 10). Undo those 2 screws and
+    swing it up and over to the left; the battery then lifts out. The pressing faces stand
+    BC_PAD_GAP over the battery: 2 mm foam tape on them takes up the battery's tolerance."""
+    hy, hz = BC_HINGE
+    stem_top, cap_top = BAT_Z + BAT_STEM[1] / 2, BAT_Z + BAT_CAP_D / 2
+    zb, zr = stem_top + BC_PAD_GAP, cap_top + BC_PAD_GAP   # on the stem / on the cap
+    zx = zb + 1.0                                           # cross bars: clear of the collar
+    (xa, xr1), (xf0, xb) = BC_BARS
+    xt0 = BC_LUG[0] + 2.5                                   # just ahead of the spine's front edge
+    k0, k1 = BC_FLOOR_KNUCKLES[0][1] + 0.5, BC_FLOOR_KNUCKLES[1][0] - 0.5
+    lx0, lx1 = BC_LATCH_X
+    parts = [box(xt0, xb, -BC_BEAM_HW, BC_BEAM_HW, zb, BC_TOP),          # centre beam
+             box(xt0, xa, -BC_BEAM_HW, BC_BEAM_HW, RT_TOP, BC_TOP),      # its tongue on the lug
+             box(xa, xb, BC_RAIL_L[0], BC_RAIL_L[1], zr, BC_TOP),        # left rail
+             box(xa, xb, BC_RAIL_R[0], BC_RAIL_R[1], zb, BC_TOP),        # right rail
+             cyl((k0, hy, hz), (k1, hy, hz), BC_KNUCKLE_R)]             # hinge tube
+    for x0, x1 in BC_BARS:
+        parts.append(box(x0, x1, BC_RAIL_R[0], BC_RAIL_L[1], zx, BC_TOP))           # cross bar
+        parts.append(box(x0, min(x1, k1), BC_ARM_Y[0], BC_ARM_Y[1], hz, BC_TOP))    # arm
+    # right latch: over the stem's end, down beside it onto the boss
+    ya = -(BC_ARM_Y[1] - BC_ARM_Y[0]) - 46.5
+    parts += [box(lx0, lx1, ya, BC_RAIL_R[1], zb, BC_TOP),
+              box(lx0, lx1, ya, -46.5, BC_LATCH_Z, BC_TOP),
+              box(lx0, lx1, BC_LATCH_Y1, -46.5, BC_LATCH_Z, BC_LATCH_Z + 5.0)]
+    cuts = [hole_x(hy, hz, k0 - 1, k1 + 1, M3_CLR),
+            vhole(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP, BC_TOP, M3_CLR),
+            vhole(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], BC_LATCH_Z, BC_LATCH_Z + 5.0, M3_CLR)]
+    return D(U(*parts), *cuts)
+
+
+def battery_clamp_bolts():
+    """The clamp's hinge pin (M3 x 70 along X, head at the rear, nyloc at the front) and its 2
+    screws: M3 x 16 into the rear tower's lug, M3 x 10 into the cradle's boss."""
+    hy, hz = BC_HINGE
+    out = [m3_bolt_x(hy, hz, BC_FLOOR_KNUCKLES[0][0], 1, BC_PIN_L, nut=BC_FLOOR_KNUCKLES[1][1], nut_t=M3_NYLOC_T)]
+    for (x, y), L, zh in ((BC_REAR_SCREW, BC_REAR_SCREW_L, BC_TOP),
+                          (BC_LATCH_SCREW, BC_LATCH_SCREW_L, BC_LATCH_Z + 5.0)):
+        out.append(U(cyl((x, y, zh - L), (x, y, zh), 1.5), cyl((x, y, zh), (x, y, zh + 3.0), 2.75)))
+    return U(*out)
 
 
 def part_motor_strap(i):
@@ -1371,6 +1474,9 @@ def part_rear_tower():
         parts.append(box(lx - 6, lx + 6, s * RT_Y1, s * (y_out + RL_EAR_T), lz + 6.5, lz + 13))   # bridge above the eye
         parts.append(box(lx - 4, lx + 6, s * RT_Y1, s * (y_out + RL_EAR_T), zb, lz - 6.5))        # bridge below it
     parts.append(box(RT_X0 + 2, RT_X1 - 2, -RT_Y1, RT_Y1, RT_TOP_Z0, RT_TOP))                # top bar
+    # lug on the top bar's front, over the cradle's rear wall: the battery clamp screws into it
+    lx0, lx1, lhw, lz0 = BC_LUG
+    parts.append(prism_xz([(lx0, lz0), (lx0, RT_TOP), (lx1, RT_TOP), (lx1, lz0 + (lx1 - lx0))], -lhw, lhw))
     # cross web between the pillars' back edges (under the spine's ribs, which end on the top bar)
     parts.append(box(RT_X0, RT_X0 + SG_WEB_T, -RT_Y0 - 0.5, RT_Y0 + 0.5, SG_Z0, SPINE_RIB_Z0))
     parts.append(box(RT_X0 + 2, RT_X0 + SG_WEB_T, -RT_Y0 - 0.5, RT_Y0 + 0.5, SPINE_RIB_Z0 - 0.5, RT_TOP_Z0 + 0.5))
@@ -1397,6 +1503,7 @@ def part_rear_tower():
         cuts.append(insert_up(x, y, FZ))
     for x, y in SPINE_BOLTS:
         cuts.append(insert_down(x, y, RT_TOP))
+    cuts.append(insert_down(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP))
     for x, y in SG_BOLTS:
         cuts.append(insert_down(x, y, SPINE_RIB_Z0))
     x_tip = CRADLE_X0 + 3 - TIE_BOLT_L
@@ -2219,6 +2326,7 @@ def ref_parts():
     r["front_bolts"] = front_chassis_bolts()
     r["motor_bolts"] = motor_strap_bolts()
     r["brace_bolts"] = brace_bolts()
+    r["clamp_bolts"] = battery_clamp_bolts()
     r["hub_bolts"] = U(front_hub_bolts(1), front_hub_bolts(-1))
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
@@ -2363,6 +2471,7 @@ PRINTED = [
     ("floor_rear", part_floor_rear),
     ("floor_front", part_floor_front),
     ("floor_brace", part_floor_brace),
+    ("battery_clamp", part_battery_clamp),
     ("rear_tower", part_rear_tower),
     ("rear_spine", part_rear_spine),
     ("tail", part_tail),
@@ -2392,7 +2501,7 @@ PRINTED = [
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 10,
-            "motor_bolts": 11, "brace_bolts": 7, "electronics": 110}
+            "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -2634,7 +2743,8 @@ def sweep_rear(des):
     housing = U(part_rear_housing("lower"), part_rear_housing("upper"), part_pinion_carrier(), rear_axle_bolts())
     wheels = U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y))
     aframe = part_a_frame()
-    fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics", "REF_tower_bolts"]
+    fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics", "REF_tower_bolts",
+          "battery_clamp", "REF_clamp_bolts"]
     pairs_fixed = {k: fx for k in ("housing", "wheels", "a_frame", "links", "shocks", "driveshaft", "apex")}
     pairs_moving = [("wheels", "shocks"), ("wheels", "links"), ("wheels", "a_frame"), ("a_frame", "housing"),
                     ("a_frame", "driveshaft"), ("a_frame", "shocks"), ("driveshaft", "housing"),
