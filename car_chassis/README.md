@@ -29,7 +29,8 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
 | ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
 | ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear](renders/20_rear_tower_mounts.png) | ![Front bulkhead mounts: upper-link tower with its bolts and the nyloc slot, bridge to the front hinge block, hinge pins](renders/21_front_bulkhead_mounts.png) |
-| ![Front corner mounts: C-hub ears and upper clevis with their bolts and nylocs](renders/22_front_corner_mounts.png) | |
+| ![Front corner mounts: C-hub ears and upper clevis with their bolts and nylocs](renders/22_front_corner_mounts.png) | ![Floor ribs: X ribs and tunnel ribs in the battery cradle, rails, gussets and X ribs on the front floor](renders/23_floor_ribs.png) |
+| ![Front floor from the side: gusset web from the flange onto the rail, motor in its saddles, cradle X ribs through the windows](renders/24_floor_front_gussets.png) | |
 
 ## Key numbers
 
@@ -41,7 +42,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Tyres | Printed TPU, 94 x 37 mm, on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **30 mm** under the floor. The lowest points are unsprung (they rise with the wheel): front C-hubs 26 mm, lower arms 27 mm, rear housing 30.5 mm |
 | Body | Lowest point 81.5 mm above the ground: the hood sits 0.7 mm above the servo cage |
-| Mass without the body | About 1.82 kg with the battery and the hardware (PETG at about 50 % infill) |
+| Mass without the body | About 1.84 kg with the battery and the hardware (PETG at about 50 % infill) |
 | Centre of gravity | 69.2 mm above the ground, 138.7 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
@@ -86,7 +87,24 @@ the axles under the body's wheel arches, and the battery out by lifting the body
 * **HC-SR04 behind the windscreen**, on a mast that stands on the battery cradle's front wall
   (see below).
 * **Floor in two parts.** A 3 mm flange on the front floor bolts to the cradle's front wall
-  (4 x M3 along X). The floor is 30 mm above the ground, up from 16 mm.
+  (4 x M3 along X). The floor is 30 mm above the ground, up from 16 mm. The floor plate is
+  only 3 mm thick, so ribs stiffen it:
+  * **Front floor, lengthwise:** a 4 x 14 mm rail along each edge, from the flange to past
+    the front bulkhead's rear screws. Where the floor narrows in front of the motor, the
+    rail steps in to |y| 21-25 mm, clear of the bulkhead's tabs. The tops stay at z 47, under
+    the motor straps' ears.
+  * **Flange gussets:** the two thin diagonal bars beside the motor are now solid 4 mm webs
+    on the rails. Each is fused along its full height to the flange and along its full
+    length to the floor and the rail, and runs into the first motor saddle. The top edge
+    slopes from 76 mm on the flange to 53 mm at the saddle, under the strap's ear.
+  * **Front floor, diagonal:** an X of 3 mm ribs on each side of the motor, between the two
+    saddles, from the rail in under the motor's flank. They are trimmed 1 mm clear of the
+    motor, so it still drops straight into its saddles.
+  * **Battery cradle:** a 3 x 8 mm rib along each wall of the driveshaft tunnel, from the
+    rear wall to the front wall, and an X of 3 x 8 mm ribs in each bay between the saddles.
+    They stay under the side-wall windows, the strap slots and the battery.
+  * **No ribs under the motor:** it sits 1 mm above the floor. A rib below the floor would
+    cost ground clearance.
 
 ### Rear: split axle housing and 4-link
 
@@ -327,7 +345,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.07 kg).
+* A **5 g landing** on all four wheels with the body on (2.09 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -335,21 +353,30 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 214 MPa | 2.1 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 215 MPa | 2.1 |
 | Housing tube at the chamber | 7.4 MPa | 2.7 |
 | Rear tower pillar root | 2.5 MPa | 7.9 |
-| A-frame apex M4 stud (1.5 g sideways) | 27.4 MPa | 10.9 |
+| A-frame apex M4 stud (1.5 g sideways) | 27.6 MPa | 10.9 |
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.6 MPa | 12.4 |
-| Front lower arm at the shock stud, 7 x 10 mm | 3.2 MPa | 6.3 |
-| Front hinge pin M3, bending between the blocks | 69 MPa | 4.3 |
-| Front shock hoop crossbar | 1.5 MPa | 13.0 |
-| C-hub block under the ears | 1.3 MPa | 15.8 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 108 MPa | 2.1 |
+| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.5 MPa | 13.6 |
+| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 8.1 MPa | 2.5 |
+| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 5.4 MPa | 3.7 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel ribs | 5.2 MPa | 3.8 |
+| Front lower arm at the shock stud, 7 x 10 mm | 3.2 MPa | 6.2 |
+| Front hinge pin M3, bending between the blocks | 70 MPa | 4.3 |
+| Front shock hoop crossbar | 1.6 MPa | 12.9 |
+| C-hub block under the ears | 1.3 MPa | 15.7 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 109 MPa | 2.1 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
 
 The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
+
+The floor rows treat the front floor as a cantilever off the battery cradle, carrying both
+front wheels' landing load. They take no credit for the parts ahead of the section, so the
+real stress is lower. Before the ribs, the bare 3 mm plate came out at about 50 MPa between
+the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 
 **Changes from the first version:**
 
@@ -384,6 +411,10 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
   * The servo's output shaft still takes a 60 N side load at stall (765 N mm), so use the
     **metal-gear MG996R and an aluminium horn**.
   * The servo cage is symmetric and braced back to the shock hoop.
+* **Floor:**
+  * Rails along the front floor's edges, solid gusset webs from the flange onto the floor
+    instead of two thin bars, and X ribs beside the motor.
+  * Ribs along the driveshaft tunnel and X ribs in the battery cradle's bays.
 * **Track and body:**
   * The track is 12 mm wider: deeper hex sockets in the rear rims, a 3 mm longer housing tube
     each side, and the front bearings 6 mm further out on the axle bolt.
@@ -399,7 +430,7 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
 * **The most loaded bolts** are the front axle bolts (2.1, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (69.2 mm). That is the price of the clearance and the travel.
+* **The CG is higher** (68.9 mm). That is the price of the clearance and the travel.
 * **No margin at the rear arches.** At full rear bump or full axle roll, the rear tyres
   just clear the inside of the arches (see the values to confirm).
 
@@ -430,8 +461,8 @@ Volumes and masses come from the generator (at about 50 % infill).
 
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
-| floor_rear | 1 | 112 cm3 | Floor on the bed | Battery cradle, driveshaft tunnel, rear tower seat. Inserts: 4 for the flange, 2 for the mast |
-| floor_front | 1 | 45 cm3 | Floor on the bed | Flange, motor saddles (4 inserts), front bulkhead seat, keel between the arms, bumper |
+| floor_rear | 1 | 120 cm3 | Floor on the bed | Battery cradle with floor ribs, driveshaft tunnel, rear tower seat. Inserts: 4 for the flange, 2 for the mast |
+| floor_front | 1 | 59 cm3 | Floor on the bed | Flange with gusset webs, edge rails, motor saddles (4 inserts) with X ribs between them, front bulkhead seat, keel between the arms, bumper |
 | motor_strap_rear / _front | 1 + 1 | 2 cm3 | On the flat ring face | |
 | rear_housing_lower | 1 | 21 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
 | rear_housing_upper | 1 | 20 cm3 | Split face on the bed | 8 inserts for the housing screws, 2 for the shock ball studs |
@@ -697,8 +728,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1820 g
-CG: x = 138.7 mm, z = 69.2 mm  ->  front/rear = 54/46 %
+mass without body: 1836 g
+CG: x = 138.9 mm, z = 68.9 mm  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 160 mm above the ground):

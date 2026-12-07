@@ -165,8 +165,13 @@ COUPLER_D, COUPLER_L = 10.0, 21.0
 DS_REAR_X = CARRIER_X1 + 1.0    # driveshaft rear cup end (on the pinion shaft)
 STRAP_X = (166.0, 196.0)        # motor saddles / straps (6 mm wide)
 FLANGE_T = 3.0                  # front floor flange, bolted to the cradle front wall
-FLOOR_F_HW = ((199.0, 30.0), (WB - 22.6, 22.0), (WB - 13.4, 6.0), (WB + 11.4, 9.0), (WB + 20.6, 6.0),
-              (400.0, 22.0))      # front floor half width up to x: a keel between the lower arms
+FLOOR_F_HW = ((202.0, 30.0), (229.5, 25.0), (WB - 22.6, 22.0), (WB - 13.4, 6.0), (WB + 11.4, 9.0),
+              (WB + 20.6, 6.0), (400.0, 22.0))   # front floor half width up to x: a keel between the lower arms
+FF_RAIL_W, FF_RAIL_H = 4.0, 14.0   # front floor side rails on the floor edges (top z 47: under the strap ears)
+FF_RAIL_B_X = (190.0, 229.0)       # the rails step in where the floor narrows, on past the bulkhead's rear screws
+FF_GUSSET_Z = (76.0, 53.0)         # flange gusset webs: top on the flange, top at the first saddle
+FF_HOLE = (206.0, 222.0, 10.0)     # lightening hole under the motor's front end: x range, half width
+CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-wall windows)
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
@@ -856,6 +861,29 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
     row("A-frame apex M4 stud (side %.0f N, 6 mm lever)" % Fy, Fy * 6.0 / W_round(3.14), BOLT_ALLOW)
     row("A-frame apex clevis ear 12 x %.1f + buttress (side %.0f N)" % (RL_EAR_T, Fy),
         Fy * (RAF_APEX[2] - CH_Z1) / W_rect(12.0, RL_EAR_T), PETG_ALLOW)
+    # chassis floor: both front wheels' landing load, the front floor a cantilever off the
+    # battery cradle (no credit taken for the parts ahead of the section)
+    def W_sec(rects):
+        """Section modulus of rectangles (width, z0, z1) about their common horizontal axis."""
+        A = sum(b * (z1 - z0) for b, z0, z1 in rects)
+        zc = sum(b * (z1 - z0) * (z0 + z1) / 2 for b, z0, z1 in rects) / A
+        I = sum(b * (z1 - z0) ** 3 / 12 + b * (z1 - z0) * ((z0 + z1) / 2 - zc) ** 2 for b, z0, z1 in rects)
+        return I / max(zc - min(r[1] for r in rects), max(r[2] for r in rects) - zc)
+    hw0, hw1 = FLOOR_F_HW[0][1], FLOOR_F_HW[1][1]
+    rails = (2 * FF_RAIL_W, FZ, FZ + FF_RAIL_H)
+    xf = CRADLE_X1 + FLANGE_T
+    for name, x, rects in (
+            ("front floor at the flange (%.0f x %.0f + 2 gusset webs)" % (2 * hw0, FLOOR_T), xf,
+             [(2 * hw0, FLOOR_Z, FZ), (2 * FF_RAIL_W, FZ, FF_GUSSET_Z[0])]),
+            ("front floor between the saddles (%.0f x %.0f + 2 rails %.0f x %.0f)" %
+             (2 * hw0, FLOOR_T, FF_RAIL_W, FF_RAIL_H), STRAP_X[0] + 6, [(2 * hw0, FLOOR_Z, FZ), rails]),
+            ("front floor at the lightening hole (%.0f x %.0f + 2 rails)" % (2 * (hw1 - FF_HOLE[2]), FLOOR_T),
+             FF_HOLE[0], [(2 * (hw1 - FF_HOLE[2]), FLOOR_Z, FZ), rails])):
+        row(name, 2 * Ff * (WB - x) / W_sec(rects), PETG_ALLOW)
+    hw = CRADLE_HALF_W
+    row("battery cradle at the side-wall windows (floor, walls, ribs)", 2 * Ff * (WB - 106.0) /
+        W_sec([(2 * hw, FLOOR_Z, FZ), (6.0, FZ, FZ + 8), (6.0, CRADLE_TOP - 16, CRADLE_TOP - 8),
+               (2 * CR_RIB_W, FZ, FZ + CR_RIB_H)]), PETG_ALLOW)
     # front
     Fsf = Ff / 0.59
     row("front lower arm leg at the shock stud (%.0f x %.0f)" % (F_LEG_W, F_LEG_H),
@@ -957,7 +985,8 @@ def battery_envelope(grow=0.0):
 
 def part_floor_rear():
     """Rear floor: seat of the rear tower (4 countersunk screws into inserts in the tower feet),
-    battery cradle with the driveshaft tunnel underneath, front wall = flange to the front floor."""
+    battery cradle with the driveshaft tunnel underneath, front wall = flange to the front floor.
+    The cradle floor has a rib along each tunnel wall and an X of ribs in each bay."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
     hw = CRADLE_HALF_W
     parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
@@ -969,6 +998,15 @@ def part_floor_rear():
         for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
             ya, yb = (TUNNEL_Y[1], hw - 3) if s > 0 else (-hw + 3, TUNNEL_Y[0])
             parts.append(box(xa, xb, ya, yb, FZ, BAT_Z))
+        # floor ribs: one along each tunnel wall from the rear wall to the front wall, and an X
+        # in each bay between the saddles (low: the side-wall windows start above them)
+        y_t = TUNNEL_Y[1] if s > 0 else TUNNEL_Y[0]
+        parts.append(box(CRADLE_X0 + 3, x1 - 4, y_t, y_t + s * CR_RIB_W, FZ, FZ + CR_RIB_H))
+        y_in, y_out = y_t + s * CR_RIB_W, s * (hw - 3)
+        zc = FZ + CR_RIB_H / 2
+        for xa, xb in ((98.0, BAT_X - 4), (BAT_X + 4, 134.0)):
+            parts.append(bar((xa, y_in, zc), (xb, y_out, zc), CR_RIB_W, CR_RIB_H))
+            parts.append(bar((xa, y_out, zc), (xb, y_in, zc), CR_RIB_W, CR_RIB_H))
     body = U(*parts)
     stem_bot = BAT_Z - BAT_STEM[1] / 2
     cuts = [battery_envelope(grow=0.6),
@@ -1006,19 +1044,45 @@ def part_floor_rear():
 
 def part_floor_front():
     """Front floor: flange to the battery cradle, motor saddles, seat of the front bulkhead
-    (6 countersunk screws), keel between the lower arms, front bumper."""
+    (6 countersunk screws), keel between the lower arms, front bumper. Stiffened by a rail on
+    each floor edge (stepping in where the floor narrows, on past the bulkhead's rear screws),
+    a solid gusset web from the flange down onto each rail and the floor, and an X of ribs on
+    each side of the motor between the saddles (trimmed clear of the motor)."""
     x0 = CRADLE_X1
-    parts = [box(x0, x0 + FLANGE_T, -FLOOR_F_HW[0][1], FLOOR_F_HW[0][1], FZ, CRADLE_TOP)]
+    xf = x0 + FLANGE_T
+    hw0, hw1 = FLOOR_F_HW[0][1], FLOOR_F_HW[1][1]
+    parts = [box(x0, xf, -hw0, hw0, FZ, CRADLE_TOP)]
     xa = x0
     for xe, hw in FLOOR_F_HW:
         xb = min(xe, FRONT_X1)
         if xb > xa:
             parts.append(box(xa, xb, -hw, hw, FLOOR_Z, FZ))
         xa = xb
-    for s in (-1, 1):   # flange gussets
-        parts.append(bar((x0 + FLANGE_T, s * 27.0, FZ + 30), (x0 + 30, s * 27.0, FZ), 3.0, 4.0))
+    zr = FZ + FF_RAIL_H
+    ribs = []           # trimmed clear of the motor
+    for s in (-1, 1):
+        ya, yb = s * (hw0 - FF_RAIL_W), s * hw0
+        parts.append(box(xf, FLOOR_F_HW[0][0], ya, yb, FZ, zr))                             # outer rail
+        parts.append(box(FF_RAIL_B_X[0], FF_RAIL_B_X[1], s * (hw1 - FF_RAIL_W), s * hw1, FZ, zr))
+        parts.append(box(FF_RAIL_B_X[0], FLOOR_F_HW[0][0], s * (hw1 - FF_RAIL_W), yb, FZ, zr))  # step
+        # gusset: a solid web on the rail, fused to the flange and the floor, up to the first
+        # saddle (its top edge stays under the strap ears)
+        yc = s * (hw0 - FF_RAIL_W / 2)
+        p, q = (xf, yc, FF_GUSSET_Z[0]), (STRAP_X[0], yc, FF_GUSSET_Z[1])
+        d = vnorm(vsub(q, p))
+        n = (-d[2], 0.0, d[0])                                                               # up, off the edge
+        slab = bar(vadd(p, vmul(n, 15.0)), vadd(q, vmul(n, 15.0)), FF_RAIL_W + 6, 30.0, up=n, ext=20.0)
+        parts.append(D(box(xf, STRAP_X[0], ya, yb, FZ, FF_GUSSET_Z[0]), slab))
+        # X of ribs between the saddles, from the rail in under the motor's flank
+        zc = FZ + FF_RAIL_H / 2
+        y_out, y_in = s * (hw0 - FF_RAIL_W), MOTOR_Y + s * 16.0
+        xa, xb = STRAP_X[0] + 6, STRAP_X[1]
+        ribs.append(bar((xa, y_out, zc), (xb, y_in, zc), 3.0, FF_RAIL_H))
+        ribs.append(bar((xa, y_in, zc), (xb, y_out, zc), 3.0, FF_RAIL_H))
+    parts.append(D(U(*ribs), cyl((STRAP_X[0], MOTOR_Y, MOTOR_Z), (STRAP_X[1] + 6, MOTOR_Y, MOTOR_Z),
+                                 MOTOR_D / 2 + 1.0)))
     for xs in STRAP_X:
-        parts.append(box(xs, xs + 6, MOTOR_Y - 28, MOTOR_Y + 28, FZ, MOTOR_Z))
+        parts.append(box(xs, xs + 6, -hw0, hw0, FZ, MOTOR_Z))
     parts.append(rrect_z(FRONT_X1 - 7, FRONT_X1, -22, 22, FLOOR_Z, 66.0, 3))                  # bumper
     for s in (-1, 1):
         parts.append(bar((FRONT_X1 - 7, s * 19.0, 62.0), (FRONT_X1 - 11, s * 19.0, FZ), 4.0, 5.0))
@@ -1032,7 +1096,7 @@ def part_floor_front():
             cuts.append(insert_down(xs + 3, MOTOR_Y + s * 24.0, MOTOR_Z))
     for x, y in BULKHEAD_BOLTS:
         cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
-    cuts.append(box(STRAP_X[1] + 10, 222.0, -10, 10, FLOOR_Z - 1, FZ + 1))        # lightening
+    cuts.append(box(FF_HOLE[0], FF_HOLE[1], -FF_HOLE[2], FF_HOLE[2], FLOOR_Z - 1, FZ + 1))   # lightening
     for xa, xb in F_LA_BUSH:      # 0.6 mm reliefs: the arm legs' corners pass here at full droop
         cuts.append(box(xa - 0.5, xb + 0.5, -11.0, 11.0, FZ - 0.6, FZ + 1))
     return D(body, *cuts)
