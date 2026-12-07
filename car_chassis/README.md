@@ -28,7 +28,8 @@ take the loads were sized by hand calculation. Both results are below.
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
 | ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
-| ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear](renders/20_rear_tower_mounts.png) | |
+| ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear](renders/20_rear_tower_mounts.png) | ![Front bulkhead mounts: upper-link tower with its bolts and the nyloc slot, bridge to the front hinge block, hinge pins](renders/21_front_bulkhead_mounts.png) |
+| ![Front corner mounts: C-hub ears and upper clevis with their bolts and nylocs](renders/22_front_corner_mounts.png) | |
 
 ## Key numbers
 
@@ -40,8 +41,8 @@ take the loads were sized by hand calculation. Both results are below.
 | Tyres | Printed TPU, 94 x 37 mm, on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **30 mm** under the floor. The lowest points are unsprung (they rise with the wheel): front C-hubs 26 mm, lower arms 27 mm, rear housing 30.5 mm |
 | Body | Lowest point 81.5 mm above the ground: the hood sits 0.7 mm above the servo cage |
-| Mass without the body | About 1.79 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 69.3 mm above the ground, 136.5 mm ahead of the rear axle |
+| Mass without the body | About 1.82 kg with the battery and the hardware (PETG at about 50 % infill) |
+| Centre of gravity | 69.2 mm above the ground, 138.7 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -154,25 +155,51 @@ them.
 
 * **Lower A-arm:** two bushings on one long M3 hinge pin, which runs through three hinge
   blocks of the front bulkhead (x 224-285 mm, axis 5.5 mm off the centre line, 38 mm up). The
-  arm's tongue carries the C-hub.
-* **C-hub:** a clevis on the arm tongue, on an M3 pin along X in double shear. Its lower and
-  upper plates hold two MR74ZZ bearings (4 x 7 x 2.5) for the kingpin.
+  arm's tongue carries the C-hub. The legs are 10 mm tall from halfway out to the tongue,
+  over the shock stud where they bend most. Near the bushings they stay 8 mm, because they
+  swing past the bulkhead there at full bump.
+* **C-hub:** a clevis on the arm tongue, on an M3 pin along X in double shear (M3 x 25 from
+  behind, nyloc in front). Its ears are 5.5 mm thick. Its lower and upper plates hold two
+  MR74ZZ bearings (4 x 7 x 2.5) for the kingpin.
   * Caster is 4 deg and KPI 6 deg.
   * The lower plate is rounded about the kingpin, so the steered rim never touches it.
   * The deep block under the ears takes the landing load.
 * **Knuckle:** it turns on two ISO 7379 d4 shoulder screws, one from below and one from
   above, that thread into inserts in its bosses. It carries the wheel bolt (below) and an
-  18 mm steering arm.
-* **Upper link:** two M4 rod ends on a short M4 stud, 39.2 mm ball to ball. One end bolts to
-  the upper-link tower on the bulkhead (double shear, M3 into an insert). The other bolts to
-  the C-hub's upper clevis (double shear, M3 along X). Screw the ends in or out to set
+  18 mm steering arm, 10 mm wide at the root and 8 mm at the tip.
+* **Upper link:** two M4 rod ends on a short M4 stud, 39.2 mm ball to ball. Both ends sit in
+  double shear on M3 x 25 (12.9) bolts along X, with nylocs. Screw the ends in or out to set
   camber, about 1.5 deg per mm.
+  * **Bulkhead end:** between the tower's 5 mm rear plate and 5.5 mm front plate. The bolt
+    goes in from the front. Its nyloc sits in a slot in the hoop column, pushed in from the
+    side. (It used to screw into an insert.)
+  * **C-hub end:** between the C-hub's two 5 mm clevis plates, bolt from behind.
 * **Shock:** from a ball stud on the lower arm, up to the hoop on the bulkhead. The eye sits
-  in double shear on an M3 bolt along X, put in from behind the hoop. The 1/14 shocks use
-  58.6-74.0 mm of their 58-74 mm stroke, at a motion ratio of about 0.55.
+  in double shear between two 5.5 mm hoop plates, on an M3 x 25 put in from behind the hoop
+  with a nyloc in front. The 1/14 shocks use 58.6-74.0 mm of their 58-74 mm stroke, at a
+  motion ratio of about 0.55.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws into inserts. It
   carries the hinge blocks, the shock hoop with the two body posts, the upper-link tower and
-  the servo cage.
+  the servo cage. A bridge over the front bushings ties the front hinge block to the
+  upper-link tower. Before, the front block stood on its own, held only by its 2 floor
+  screws, and a short piece of that bridge floated loose in the STL.
+
+Every front suspension bolt and nut is drawn in the model (`REF_front_bolts` on the
+bulkhead, `REF_hub_bolts` on the C-hubs, moving with them in `sweep_front`). The
+suspension's bolt holes, front and rear, are 3.2 mm instead of 3.4 mm, so the bolts and
+the hinge pins don't rattle in them.
+
+**How stiff the upper link is.** The upper link only pushes and pulls along its length:
+it has a ball at each end, so it can't be bent. Along its length it is steel, and the two
+rod-end bodies are only 2 mm apart on the stud, so the link itself doesn't flex. What gives
+is its ends: the play of the plastic rod ends on their balls, the bolts in their holes and
+the plates that hold the balls. The plates are now thicker, the holes snug and both ends
+on nylocs. To take out the rest:
+
+* Lock the two rod ends against a thin M4 nut (DIN 439, 2.2 mm) between them if it fits,
+  otherwise with thread locker, so neither can turn on the stud.
+* Shim each ball tight in its 8 mm gap.
+* If the plastic rod ends wear, aluminium M4 rod ends with a steel ball are the next step.
 * **Front wheel:** the axle is an **M5 x 40 socket-head bolt** (45 mm overall, 18 mm plain
   shank), put in from the outside of the wheel. From the outside in:
   * The head and an M5 washer sit in an 11 mm hole in the centre of `rim_front.stl`.
@@ -300,7 +327,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.03 kg).
+* A **5 g landing** on all four wheels with the body on (2.07 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -311,14 +338,14 @@ strength.
 | Rear axle, 3 mm, at the outer bearing (purchased) | 214 MPa | 2.1 |
 | Housing tube at the chamber | 7.4 MPa | 2.7 |
 | Rear tower pillar root | 2.5 MPa | 7.9 |
-| A-frame apex M4 stud (1.5 g sideways) | 27.5 MPa | 10.9 |
+| A-frame apex M4 stud (1.5 g sideways) | 27.4 MPa | 10.9 |
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.6 MPa | 12.4 |
-| Front lower arm at the shock stud | 4.8 MPa | 4.1 |
-| Front hinge pin M3, bending between the blocks | 67 MPa | 4.5 |
-| Front shock hoop crossbar | 2.3 MPa | 8.5 |
-| C-hub block under the ears | 1.4 MPa | 13.9 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 105 MPa | 2.2 |
-| Steering arm root, 8 x 9 mm, at servo stall | 11.2 MPa | **1.8** |
+| Front lower arm at the shock stud, 7 x 10 mm | 3.2 MPa | 6.3 |
+| Front hinge pin M3, bending between the blocks | 69 MPa | 4.3 |
+| Front shock hoop crossbar | 1.5 MPa | 13.0 |
+| C-hub block under the ears | 1.3 MPa | 15.8 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 108 MPa | 2.1 |
+| Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
 
@@ -345,6 +372,11 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
   * The upper link and the shock eyes are held in double shear at the chassis end.
   * Each front wheel runs on two 5 x 14 x 5 bearings in a printed rim (`rim_front.stl`), on
     an M5 socket-head bolt clamped through a boss on the knuckle.
+  * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, thicker upper-link clevis
+    plates (5 and 5.5 mm), taller lower-arm legs and a wider steering-arm root. The upper
+    link's chassis end is bolted through to a nyloc instead of an insert, and the front
+    hinge block is joined to the tower.
+  * The suspension's bolt holes are 3.2 mm, front and rear, so nothing rattles.
 * **Steering:**
   * The printed tie rods on M2 screws are gone. Both tie rods are now rod ends on one
     double-shear screw through a printed yoke, which sits on an aluminium horn.
@@ -361,9 +393,13 @@ The shock, lower-link, kingpin and yoke bolts all have safety factors over 40.
 
 * **The 3 mm rear axle** is the most loaded part (safety factor 2.1, down from 2.4 with the
   wider track). It is purchased and cannot be thicker.
-* **The steering arm root** is the most loaded printed part (safety factor 1.8). Print the
-  knuckles at 100 % infill.
-* **The CG is higher** (69.3 mm). That is the price of the clearance and the travel.
+* **The most loaded printed parts** are the housing tube and the yoke web (safety factor
+  2.7) and the steering arm root (2.8, up from 1.8). Print the knuckles, the yoke and the
+  housing halves at 100 % infill.
+* **The most loaded bolts** are the front axle bolts (2.1, taken as stainless A2-70) and
+  the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
+  axle bolts' margin.
+* **The CG is higher** (69.2 mm). That is the price of the clearance and the travel.
 * **No margin at the rear arches.** At full rear bump or full axle roll, the rear tyres
   just clear the inside of the arches (see the values to confirm).
 
@@ -404,10 +440,10 @@ Volumes and masses come from the generator (at about 50 % infill).
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid |
 | tail | 1 | 28 cm3 | On the hanging plate ("lay on face"), supports where the slicer asks | Rear bumper and magnet post. 2 inserts |
-| front_bulkhead | 1 | 88 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof and the hoop | 14 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 2 on the upper-link tower |
-| lower_arm_L / _R | 1 + 1 | 5 cm3 | Flat side down, small supports under the bushings | 1 insert for the shock ball stud |
-| c_hub_L / _R | 1 + 1 | 4.9 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | |
-| knuckle_L / _R | 1 + 1 | 5.5 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
+| front_bulkhead | 1 | 93 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 12 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts. A slot in each side of the hoop column for an upper-link nyloc |
+| lower_arm_L / _R | 1 + 1 | 5.4 cm3 | Flat side down, small supports under the bushings | 1 insert for the shock ball stud |
+| c_hub_L / _R | 1 + 1 | 5.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | |
+| knuckle_L / _R | 1 + 1 | 5.6 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 10 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | tyre | **4** | 136 cm3 (about 49 g at the settings below) | **TPU 95A**, lying flat, no supports | 94 x 37 mm. One STL: print it four times |
@@ -470,7 +506,7 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 54 | rear floor 6, front floor 4, rear housing 14, rear tower 8, tail 2, front bulkhead 14, lower arms 2, knuckles 4 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 52 | rear floor 6, front floor 4, rear housing 14, rear tower 8, tail 2, front bulkhead 12, lower arms 2, knuckles 4 |
 | M3 x 8 countersunk | 10 | From below through the floor: rear tower 4, front bulkhead 6 |
 | M3 x 10 countersunk | 2 | Body, through the hood into the front posts |
 | M3 x 10 | 18 | Floor flange 4, spine to tower 4, motor straps 4, sonar mast 2, rear housing tube ends 4 (from below) |
@@ -484,14 +520,15 @@ every screw that passes through a rod-end ball.
 | M3 x 25 (12.9) + nyloc | 1 | A-frame rod end in the housing clevis |
 | M4 x 20 hex head + M4 nut | 1 | A-frame apex stud (head in the hex pocket) and jam nut |
 | M3 x 60 + nut | 2 | Front lower-arm hinge pins (head in the rear counterbore, nut in the front pocket) |
-| M3 x 20 + nyloc | 2 | C-hub pins on the arm tongues |
-| M3 x 16 (12.9) | 2 | Upper links at the bulkhead (into inserts) |
-| M3 x 20 (12.9) + nyloc | 2 | Upper links at the C-hubs |
-| M3 x 20 + nyloc | 2 | Front shock tops, in the hoop |
+| M3 x 25 + nyloc | 2 | C-hub pins on the arm tongues: from behind, nyloc in front |
+| M3 x 25 (12.9) + nyloc | 2 | Upper links at the bulkhead: from the front, nyloc in the slot in the hoop column |
+| M3 x 25 (12.9) + nyloc | 2 | Upper links at the C-hubs: from behind |
+| M3 x 25 + nyloc | 2 | Front shock tops: through the hoop from behind |
 | M3 x 18 (12.9) + nut | 2 | Tie-rod balls on the steering arms: screw down through the ball, nut in the pocket under the arm |
 | M3 x 30 (12.9) + nut | 1 | Both tie-rod balls on the yoke: down through the top plate, nut in the bottom plate |
 | M4 threaded rod | 2 x 18 mm, 2 x 33 mm | Upper-link studs, tie-rod studs |
-| M4 nuts | 5-7 | Tie rods 2 each, A-frame 1, upper links 1 each if there is room |
+| M4 nuts | 5 | Tie rods 2 each, A-frame 1 |
+| Thin M4 nut (DIN 439, 2.2 mm) | 2 | Upper links: one between the two rod ends, if it fits |
 | M3 washers | about 30 | Shim each rod-end ball to the middle of its 8 mm clevis gap; under the tie-rod balls on the steering arms |
 | M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
 | M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 4 | Front axles: one under each head, one between each inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
@@ -532,15 +569,20 @@ every screw that passes through a rod-end ball.
    * Fit the coupler and the driveshaft. Slide the motor in the saddles until the
      driveshaft can telescope both ways, then tighten the straps.
 6. **Front suspension:**
-   * Lower arms: pin them to the bulkhead (M3 x 60 through the three blocks).
-   * C-hubs: pin them to the arm tongues (M3 x 20).
+   * Lower arms: pin them to the bulkhead (M3 x 60 through the three blocks). They should
+     swing freely without play.
+   * C-hubs: pin them to the arm tongues (M3 x 25 from behind, nyloc in front).
    * Knuckles: put the MR74ZZ bearings in the C-hub plates. Fit each knuckle between the
      plates with the two shoulder screws, one from below and one from above, into its
      inserts. It should turn freely without play: shim with thin M4 washers if needed.
    * Upper links: two rod ends on an 18 mm M4 stud, 39.2 mm ball to ball. Lock them against
-     one M4 nut between them if it fits, otherwise with medium thread locker. Bolt one end
-     into the bulkhead tower and the other into the C-hub's upper clevis.
-   * Shocks: ball studs into the lower arms. Bolt the tops through the hoop, from behind.
+     a thin M4 nut between them if it fits, otherwise with medium thread locker.
+     * At the bulkhead, push an M3 nyloc into the slot in the side of the hoop column, flats
+       top and bottom. Then bolt the rod end in from the front (M3 x 25, 12.9).
+     * At the C-hub, bolt it in from behind (M3 x 25, 12.9) with a nyloc in front.
+     * Shim both balls tight in their gaps.
+   * Shocks: ball studs into the lower arms. Bolt the tops through the hoop from behind
+     (M3 x 25 + nyloc).
    * Tyres: fit them on all four rims. Start one side over the rim's inner lip and roll the
      rest on, until the groove inside the tyre clicks over the centre ridge and both sides
      sit over the lips. Warming the tyre in hot water makes it easier. If a rear tyre slips
@@ -595,6 +637,10 @@ every screw that passes through a rod-end ball.
 
 ## Before printing: values to confirm
 
+* **Snug bolt holes.** The suspension's bolt and pin holes are 3.2 mm (3.4 elsewhere), so
+  nothing rattles. Horizontal holes print slightly small and oval: run a 3.2 mm drill
+  through each one by hand. The lower arms must swing and the C-hubs pivot freely on their
+  pins.
 * **Rod ends.** Your rod ends' balls look bored 3 mm (about 5.2 mm ball in the photo), so
   every screw through a ball is M3.
   * The model uses a larger ball (7.2 mm), so all clearances include margin. Every clevis
@@ -651,8 +697,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1785 g
-CG: x = 136.5 mm, z = 69.3 mm  ->  front/rear = 54/46 %
+mass without body: 1820 g
+CG: x = 138.7 mm, z = 69.2 mm  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 160 mm above the ground):

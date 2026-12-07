@@ -76,6 +76,7 @@ CLR = 0.3                       # general print clearance
 
 # ---- hardware ----------------------------------------------------------------------
 M3_CLR, M3_TAP, M3_INS = 3.4, 2.7, 4.0      # clearance / self-tap / heat-set insert holes
+M3_FIT = 3.2                                # snug hole for the suspension's bolts and pins: no rattle
 M3_NUT_AF, M3_NUT_T = 5.7, 2.6
 M3_HEAD_D, M3_HEAD_T = 5.7, 3.0
 M3_CSK_D = 6.2                              # countersunk head
@@ -86,7 +87,7 @@ M5_CLR = 5.3
 M5_NYLOC_AF, M5_NYLOC_T = 8.0, 5.0
 # rod ends (M4 thread, ball bored 3 mm): every bolt through a ball is an M3 class 12.9
 # socket-head screw, nut or insert on the far side
-RE_BOLT_CLR, RE_BOLT_CORE = M3_CLR, 2.39
+RE_BOLT_CLR, RE_BOLT_CORE = M3_FIT, 2.39
 RE_BALL_TO_END = 18.6           # M4 rod end: ball centre to end of the threaded body
                                 # (modelled ball 7.2 x 7.5 is a clearance envelope; the real
                                 # ball is ~5.2 mm, shim the clevis gaps with M3 washers)
@@ -210,6 +211,13 @@ FRONT_HEAVE = (-10.0, 18.0)
 STEER_MAX = 35.0                     # yoke angle at full lock (deg)
 HOOP_X = (229.0, 243.0)              # front shock hoop
 HOOP_Z = (102.5, 116.0)
+HOOP_PLATE_T = 5.5                   # hoop plates either side of the shock eyes (grown outwards from 3.5)
+HOOP_PLATES = ((HOOP_X[0] + 3.5 - HOOP_PLATE_T, HOOP_X[0] + 3.5), (HOOP_X[1] - 3.5, HOOP_X[1] - 3.5 + HOOP_PLATE_T))
+F_EAR_T = 5.5                        # C-hub ears on the arm tongue, upper-link tower front plate
+F_UL_EAR_T = 5.0                     # C-hub upper clevis plates (the left tie-rod end passes in front at lock)
+F_UL_NUT_X = HOOP_X[1] - 1.5         # upper-link bolt's nyloc: in a slot in the hoop column, open to the side
+F_ARM_W, F_ARM_H = 10.0, 9.0         # steering arm section: width (in the tie-rod pull), height
+F_LEG_W, F_LEG_H = 7.0, 10.0         # lower-arm legs (grown upwards from 8 mm: ground clearance)
 
 # ---- steering (MG996R upside down across the car, spline down) --------------------------
 SERVO_L, SERVO_W, SERVO_H = 40.5, 20.0, 43.0
@@ -850,20 +858,23 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
         Fy * (RAF_APEX[2] - CH_Z1) / W_rect(12.0, RL_EAR_T), PETG_ALLOW)
     # front
     Fsf = Ff / 0.59
-    row("front lower arm leg at the shock stud", Ff * (F_LO[1] - F_SB[1]) / W_rect(7.0, 8.0), PETG_ALLOW)
+    row("front lower arm leg at the shock stud (%.0f x %.0f)" % (F_LEG_W, F_LEG_H),
+        Ff * (F_LO[1] - F_SB[1]) / W_rect(F_LEG_W, F_LEG_H), PETG_ALLOW)
     row("front hinge pin M3 (bending between blocks)", Fsf / 2 * 4.0 / W_round(2.4), BOLT_ALLOW)
-    row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(3.5, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
+    row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(HOOP_PLATE_T, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
     kp_span = sum(F_KP_PLATES[1]) / 2 - sum(F_KP_PLATES[0]) / 2
     Fkp = Ff * (AXLE_Z + (F_W[1] - kp_at(0.0)[1])) / kp_span
     row("kingpin shoulder screw d4 (shear, %.0f N)" % Fkp, Fkp / (math.pi * 4.0 ** 2 / 4), BOLT_ALLOW)
     depth = F_KP_PLATES[0][1] - (F_LO[2] - 5.5)
-    row("C-hub lower block at the ears (17 x %.1f)" % depth,
-        Ff * (kp_at(sum(F_KP_PLATES[0]) / 2)[1] - F_LO[1]) / W_rect(17.0, depth), PETG_ALLOW)
+    blk = 2 * (4.5 + F_EAR_T)
+    row("C-hub lower block at the ears (%.0f x %.1f)" % (blk, depth),
+        Ff * (kp_at(sum(F_KP_PLATES[0]) / 2)[1] - F_LO[1]) / W_rect(blk, depth), PETG_ALLOW)
     row("front axle M5 bolt at the knuckle face (thread, bending)", Ff * (F_W[1] - KNUCKLE_Y1) / W_round(4.1),
         FW_BOLT_ALLOW)
     # steering: servo stall into one arm
     Fst = 1.08e3 / HORN_X
-    row("steering arm root 8 x 9 (stall %.0f N)" % Fst, Fst * F_ARM_L / W_rect(9.0, 8.0), PETG_ALLOW)
+    row("steering arm root %.0f x %.0f (stall %.0f N)" % (F_ARM_W, F_ARM_H, Fst), Fst * F_ARM_L / W_rect(F_ARM_H, F_ARM_W),
+        PETG_ALLOW)
     row("tie-rod M3 12.9 screw on the steering arm (single)",
         Fst * (RE_BALL_W / 2 + ARM_RISER + 0.3) / W_round(RE_BOLT_CORE), BOLT129_ALLOW)
     row("tie-rod M3 screw on the yoke (double shear)", Fst / (2 * math.pi * RE_BOLT_CORE ** 2 / 4), BOLT_ALLOW)
@@ -1082,7 +1093,7 @@ def part_rear_housing(which):
         cuts.append(cyl((CH_X1 - 6, y, z), (CH_X1 + 0.5, y, z), M3_INS / 2))
     for s in (-1, 1):
         g, ly = RLL_GAP[0] / 2, RLL_AXLE[1]
-        cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly - g - RH_IN_EAR_T - 1.0), s * (ly + g + RL_EAR_T + 1.0), M3_CLR))
+        cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly - g - RH_IN_EAR_T - 1.0), s * (ly + g + RL_EAR_T + 1.0), M3_FIT))
         # M3 nut slot in the inner ear, open to the front (the nut slides in, the bolt comes from outside)
         ns1 = ly - g - 2.0
         cuts.append(box(RLL_AXLE[0] - 3.5, RLL_AXLE[0] + 12.0, s * (ns1 - M3_NUT_REAL_T - 0.4), s * ns1,
@@ -1146,13 +1157,13 @@ def part_rear_tower():
     body = U(*parts)
     cuts = []
     for s in (-1, 1):
-        cuts.append(hole_y(RAF_HX, RAF_HZ, s * (RT_Y0 - 1), s * (RT_Y1 + RAF_BOSS + 1), M3_CLR))
-        cuts.append(hole_y(RSH_TOP[0], RSH_TOP[2], s * (RT_Y0 - 7), s * (RSH_TOP[1] + 3.3 + RL_EAR_T + 1), M3_CLR))
+        cuts.append(hole_y(RAF_HX, RAF_HZ, s * (RT_Y0 - 1), s * (RT_Y1 + RAF_BOSS + 1), M3_FIT))
+        cuts.append(hole_y(RSH_TOP[0], RSH_TOP[2], s * (RT_Y0 - 7), s * (RSH_TOP[1] + 3.3 + RL_EAR_T + 1), M3_FIT))
         # shock-top nut: slot in the top bar, open downwards, against the inside of the pillar
         ns1 = RT_Y0 - 1.0
         cuts.append(box(RSH_TOP[0] - (M3_NUT_REAL_AF + 0.4) / 2, RSH_TOP[0] + (M3_NUT_REAL_AF + 0.4) / 2,
                         s * (ns1 - M3_NUT_REAL_T - 0.4), s * ns1, RT_TOP_Z0 - 1, RSH_TOP[2] + 3.45))
-        cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_CLR))
+        cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_FIT))
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 50.0, 64.0))   # windows
         cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 80.0, 96.0))
     for x, y in TOWER_BOLTS:
@@ -1176,7 +1187,7 @@ def part_a_frame():
     for s in (-1, 1):
         arms.append(bar(vadd(c, (0, s * 3.0, 0)), (hx, s * (hy - 4.0), hz), 7.0, 7.0))
     body = U(blk, tube, *arms)
-    cuts = [cyl((hx, -hy - 1, hz), (hx, hy + 1, hz), M3_CLR / 2),
+    cuts = [cyl((hx, -hy - 1, hz), (hx, hy + 1, hz), M3_FIT / 2),
             cyl(vadd(ap, vmul(d, a0 - 1)), vadd(ap, vmul(d, a0 + 13)), M4_CLR / 2),
             hexprism(vadd(ap, vmul(d, a0 + 12 - M4_HEAD_T - 0.4)), vadd(ap, vmul(d, a0 + 13)), M4_HEAD_AF)]
     return D(body, *cuts)
@@ -1225,27 +1236,31 @@ def part_tail():
 
 def part_front_bulkhead():
     """Front bulkhead on the front floor (6 inserts): three hinge blocks for the lower arms'
-    M3 pins, the shock hoop (eyes in double shear) with the body posts, the upper-link tower
-    (rod ends in double shear, M3 into inserts), and the servo cage."""
+    M3 pins (the front block tied to the tower by a bridge over the front bushings), the shock
+    hoop (eyes in double shear) with the body posts, the upper-link tower (rod ends in double
+    shear, M3 bolt into a nyloc in a slot in the hoop column), and the servo cage."""
     zb = F_LA[1] + 5.5
     parts = []
     for i, (xa, xb) in enumerate(F_HINGE_BLOCKS):
         hw = 9.0 if i == 1 else 11.0      # the arm legs sweep beside the middle block
         parts.append(box(xa, xb, -hw, hw, FZ, zb))
-    parts.append(box(F_LA_BUSH[1][0] - 0.3, F_LA_BUSH[1][1] + 0.3, -9, 9, F_LA[1] + 8.5, F_LA[1] + 12.5))
+    # bridge over the front bushings, from the upper-link tower to the front block, and a rib down
+    # onto the front block (narrow: the yoke's bottom plate passes in front of it at lock)
+    parts.append(box(F_UL_IN[0] + CLEVIS_GAP / 2, F_HINGE_BLOCKS[2][0] + 3.0, -9, 9, F_LA[1] + 8.5, F_LA[1] + 12.5))
+    parts.append(box(F_HINGE_BLOCKS[2][0], F_HINGE_BLOCKS[2][0] + 5.2, -4, 4, zb - 0.5, F_LA[1] + 12.5))
     for s in (-1, 1):
         parts.append(box(222.0, F_HINGE_BLOCKS[0][1], s * 10, s * 20, FZ, FZ + 5))      # rear tabs
         parts.append(box(F_HINGE_BLOCKS[2][0] + 4, 292.0, s * 10, s * 20, FZ, FZ + 5))   # front tabs
     # hoop: column + crossbar (two plates with the shock eyes between) + centre block
     parts.append(box(HOOP_X[0], HOOP_X[1], -9, 9, FZ, HOOP_Z[1]))
-    for xa, xb in ((HOOP_X[0], HOOP_X[0] + 3.5), (HOOP_X[1] - 3.5, HOOP_X[1])):
+    for xa, xb in HOOP_PLATES:
         parts.append(rrect_x(xa, xb, -29, 29, HOOP_Z[0], HOOP_Z[1], 4))
-    parts.append(box(HOOP_X[0], HOOP_X[1], -12.5, 12.5, HOOP_Z[0], HOOP_Z[1]))
+    parts.append(box(HOOP_PLATES[0][0], HOOP_PLATES[1][1], -12.5, 12.5, HOOP_Z[0], HOOP_Z[1]))
     # upper-link tower: two plates around the rod-end balls, bridged to the hoop
     ux = F_UL_IN[0]
     g = CLEVIS_GAP / 2
     ul_top = F_UL_IN[2] + 7.0
-    for xa, xb in ((HOOP_X[1], ux - g), (ux + g, ux + g + 3.5)):
+    for xa, xb in ((HOOP_X[1], ux - g), (ux + g, ux + g + F_EAR_T)):
         parts.append(box(xa, xb, -9, 9, FZ, ul_top))
         parts.append(box(xa, xb, -12, 12, 50.0, ul_top))
     parts.append(box(ux - g, ux + g, -9, 9, FZ, F_UL_IN[2] - RE_EYE_R - 1.5))
@@ -1273,7 +1288,7 @@ def part_front_bulkhead():
     # lower-arm pins (M3 x 60): head counterbored at the rear, nut pocket at the front
     for s in (-1, 1):
         y, z = s * F_LA[0], F_LA[1]
-        cuts.append(hole_x(y, z, F_HINGE_BLOCKS[0][0] - 1, F_HINGE_BLOCKS[2][1] + 1, M3_CLR))
+        cuts.append(hole_x(y, z, F_HINGE_BLOCKS[0][0] - 1, F_HINGE_BLOCKS[2][1] + 1, M3_FIT))
         cuts.append(hole_x(y, z, F_HINGE_BLOCKS[0][0] - 1, F_HINGE_BLOCKS[0][0] + 3, M3_HEAD_D + 0.6))
         cuts.append(hexprism((F_HINGE_BLOCKS[2][1] - M3_NUT_T - 0.4, y, z), (F_HINGE_BLOCKS[2][1] + 1, y, z), M3_NUT_AF))
     # room for the arm bushings (+ swing) between the blocks
@@ -1284,13 +1299,14 @@ def part_front_bulkhead():
     # shock eyes (M3 along X) and the body posts
     for s in (-1, 1):
         cuts.append(box(HOOP_X[0] + 3.5, HOOP_X[1] - 3.5, s * 13.0, s * 30.0, HOOP_Z[0] - 1, HOOP_Z[1] + 1))
-        cuts.append(hole_x(s * F_ST[1], F_ST[2], HOOP_X[0] - 1, HOOP_X[1] + 1, M3_CLR))
-    # upper-link rod ends: gap + M3 bolt from the front into an insert behind
+        cuts.append(hole_x(s * F_ST[1], F_ST[2], HOOP_PLATES[0][0] - 1, HOOP_PLATES[1][1] + 1, M3_FIT))
+    # upper-link rod ends: gap + M3 bolt from the front into a nyloc in the hoop column
     cuts.append(box(ux - g, ux + g, -12.5, 12.5, F_UL_IN[2] - RE_EYE_R - 1.5, ul_top + 1))
     for s in (-1, 1):
         y, z = s * F_UL_IN[1], F_UL_IN[2]
-        cuts.append(hole_x(y, z, ux - g - 0.5, ux + g + 4.5, RE_BOLT_CLR))
-        cuts.append(hole_x(y, z, ux - g - 7, ux - g + 0.5, M3_INS))
+        cuts.append(hole_x(y, z, F_UL_NUT_X - M3_NYLOC_T - 2.5, ux + g + F_EAR_T + 1, RE_BOLT_CLR))
+        nz = (M3_NUT_REAL_AF + 0.4) / 2           # slot: the nyloc slides in from the side, flats top and bottom
+        cuts.append(box(F_UL_NUT_X - M3_NYLOC_T - 0.4, F_UL_NUT_X, s * (F_UL_IN[1] - 3.4), s * 10.0, z - nz, z + nz))
     # servo ear screws from below into inserts in the shelves
     for hx, hy in servo_holes():
         cuts.append(insert_up(hx, hy, shelf_z0, 5.0))
@@ -1323,17 +1339,21 @@ def part_lower_arm(s):
     parts.append(box(tx0, tx1, y(F_LO[1] - 8.0), y(F_LO[1]), lo[2] - 4.5, lo[2] + 4.0))
     rear_c = ((F_LA_BUSH[0][0] + F_LA_BUSH[0][1]) / 2, y(la_y), la_z)
     front_c = ((F_LA_BUSH[1][0] + F_LA_BUSH[1][1]) / 2, y(la_y), la_z)
-    parts.append(bar(rear_c, (tx0 + 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5), 7.0, 8.0))
-    parts.append(bar(front_c, (tx1 - 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5), 7.0, 8.0))
+    # legs: 8 mm tall at the bushings (they swing past the bulkhead there at bump), F_LEG_H from
+    # halfway out to the tongue, over the shock stud (the extra height is on top: ground clearance)
+    up = (0.0, 0.0, (F_LEG_H - 8.0) / 2)
+    for c0, c1 in ((rear_c, (tx0 + 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5)), (front_c, (tx1 - 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5))):
+        parts.append(bar(c0, c1, F_LEG_W, 8.0))
+        parts.append(bar(vadd(vadd(c0, vmul(vsub(c1, c0), 0.5)), up), vadd(c1, up), F_LEG_W, F_LEG_H))
     parts.append(bar((F_LA_BUSH[0][1] + 5.0, y(20.0), 35.0), (F_LA_BUSH[1][0] - 3.5, y(20.0), 35.0), 6.0, 6.0))
     # shock ball-stud boss on the rear leg (stud points back, ball at F_SB)
     sb = side_pt(F_SB, s)
     bf = sb[0] + BALLSTUD_OFF
-    parts.append(cyl((bf, sb[1], sb[2]), (bf + 7.0, sb[1], sb[2]), 4.5))
-    parts.append(box(bf, bf + 7.0, sb[1] - 4.5, sb[1] + 4.5, 32.0, sb[2]))
+    parts.append(cyl((bf, sb[1], sb[2]), (bf + 7.0, sb[1], sb[2]), 5.0))
+    parts.append(box(bf, bf + 7.0, sb[1] - 5.0, sb[1] + 5.0, 32.0, sb[2]))
     body = U(*parts)
-    cuts = [hole_x(y(la_y), la_z, F_LA_BUSH[0][0] - 1, F_LA_BUSH[1][1] + 1, M3_CLR),
-            hole_x(lo[1], lo[2], tx0 - 1, tx1 + 1, M3_CLR),
+    cuts = [hole_x(y(la_y), la_z, F_LA_BUSH[0][0] - 1, F_LA_BUSH[1][1] + 1, M3_FIT),
+            hole_x(lo[1], lo[2], tx0 - 1, tx1 + 1, M3_FIT),
             hole_x(sb[1], sb[2], bf - 0.5, bf + 6.0, M3_INS)]
     body = D(body, *cuts)
     # nothing of the arm may reach the centre line between the bushings, nor the C-hub's ears
@@ -1347,16 +1367,17 @@ def part_c_hub(s):
     the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X)."""
     y = lambda v: s * v
     lo = side_pt(F_LO, s)
-    ex = ((F_LO[0] - 8.5, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 8.5))
+    ex = ((F_LO[0] - 4.5 - F_EAR_T, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 4.5 + F_EAR_T))
     (pz0, pz1), (qz0, qz1) = F_KP_PLATES
     kl, ku = kp_at((pz0 + pz1) / 2, s), kp_at((qz0 + qz1) / 2, s)
     parts = []
     ear_top = lo[2] + 4.5               # flat-topped pin bosses: the steering arm passes over at full lock
+    xw = (F_LO[0] - 8.5, F_LO[0] + 8.5)  # above the pin bosses the C-hub stays 17 mm long (servo at bump)
     for xa, xb in ex:
         parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(30), y(45), 0, ear_top)))
         parts.append(box(xa, xb, y(31.0), y(43.0), lo[2], ear_top))
-        parts.append(box(xa, xb, y(31.0), y(35.5), ear_top, qz1))
-    parts.append(box(ex[0][0], ex[1][1], y(31.0), y(34.5), 42.0, qz1))                         # back wall
+        parts.append(box(max(xa, xw[0]), min(xb, xw[1]), y(31.0), y(35.5), ear_top, qz1))
+    parts.append(box(xw[0], xw[1], y(31.0), y(34.5), 42.0, qz1))                               # back wall
     k = kp_dir() if s > 0 else mirror_pt(kp_dir())
     # lower plate: its outboard end is round about the kingpin, so the steered rim never meets it
     parts.append(I(U(box(kl[0] - 8.0, kl[0] + 8.0, y(42.5), kl[1], pz0, pz1),
@@ -1366,11 +1387,11 @@ def part_c_hub(s):
     parts.append(rrect_z(ku[0] - 7.5, ku[0] + 6.5, y(31.0), y(51.5), qz0, qz1, 3.0))          # upper plate
     uo = side_pt(F_UL_OUT, s)
     g = CLEVIS_GAP / 2
-    for xa, xb in ((uo[0] - g - 3.5, uo[0] - g), (uo[0] + g, uo[0] + g + 3.5)):
+    for xa, xb in ((uo[0] - g - F_UL_EAR_T, uo[0] - g), (uo[0] + g, uo[0] + g + F_UL_EAR_T)):
         parts.append(rrect_x(xa, xb, uo[1] - 5.5, uo[1] + 5.5, qz1 - 0.5, uo[2] + 5.5, 4.0))
     body = U(*parts)
-    cuts = [hole_x(lo[1], lo[2], ex[0][0] - 1, ex[1][1] + 1, M3_CLR),
-            hole_x(uo[1], uo[2], uo[0] - 9, uo[0] + 9, RE_BOLT_CLR)]
+    cuts = [hole_x(lo[1], lo[2], ex[0][0] - 1, ex[1][1] + 1, M3_FIT),
+            hole_x(uo[1], uo[2], uo[0] - g - F_UL_EAR_T - 1, uo[0] + g + F_UL_EAR_T + 1, RE_BOLT_CLR)]
     # relief for the arm's rear leg: the C-hub tips inward relative to the arm at droop
     arm = part_lower_arm(s)
     for dz in (FRONT_HEAVE[0] - 2.0, FRONT_HEAVE[0] - 0.5, FRONT_HEAVE[0] + 1.0, FRONT_HEAVE[0] + 2.5):
@@ -1399,7 +1420,10 @@ def part_knuckle(s):
     top = arm_z(s) - RE_BALL_W / 2 - ARM_RISER - 0.3
     zc = top - 4.5
     root = (WB + 5.0, y(48.0), zc)
-    arm = U(bar(root, (tip[0], tip[1], zc), 8.0, 9.0), cyl((tip[0], tip[1], top - 9.0), (tip[0], tip[1], top), 5.0))
+    # the arm is F_ARM_W wide at the root, where it bends most, and 8 mm at the tip (tie-rod room)
+    tz = (tip[0], tip[1], zc)
+    arm = U(bar(root, tz, 8.0, F_ARM_H), bar(root, vadd(root, vmul(vsub(tz, root), 0.45)), F_ARM_W, F_ARM_H),
+            cyl((tip[0], tip[1], top - 9.0), (tip[0], tip[1], top), 5.0))
     body = U(body, arm)
     cuts = [hole_y(WB, AXLE_Z, y(KNUCKLE_Y0 - 1), y(KNUCKLE_Y1 + 1), M5_CLR),
             hexprism((WB, y(KNUCKLE_Y0 - 1), AXLE_Z), (WB, y(KNUCKLE_Y0 + M5_NYLOC_T + 0.4), AXLE_Z),
@@ -1748,6 +1772,51 @@ def m3_bolt_y(x, z, y_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0):
     return U(*parts)
 
 
+def m3_bolt_x(y, z, x_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0):
+    """M3 socket-head bolt along X: head underside at x_head, shank L towards sgn; nut (bearing
+    face at x = nut) of thickness nut_t on the shank."""
+    parts = [cyl((x_head, y, z), (x_head + sgn * L, y, z), 1.5),
+             cyl((x_head - sgn * 3.0, y, z), (x_head, y, z), 2.75)]
+    if nut is not None:
+        parts.append(hexprism((nut, y, z), (nut + sgn * nut_t, y, z), M3_NUT_REAL_AF, turn))
+    return U(*parts)
+
+
+FRONT_BOLTS = {   # name: (length, nut) - drawn by front_chassis_bolts / front_hub_bolts
+    "lower-arm hinge pin": (60.0, "M3 nut in the front block's pocket"),
+    "front shock top": (25.0, "M3 nyloc"),
+    "upper link at the bulkhead": (25.0, "M3 nyloc in the slot in the hoop column"),
+    "C-hub pin": (25.0, "M3 nyloc"),
+    "upper link at the C-hub": (25.0, "M3 nyloc"),
+}
+
+
+def front_chassis_bolts():
+    """Bolts on the front bulkhead: lower-arm hinge pins (head in the rear counterbore, nut in the
+    front pocket), shock tops (from behind, nyloc in front) and the upper links' inner ends (from
+    the front, nyloc in the slot in the hoop column)."""
+    ux, g = F_UL_IN[0], CLEVIS_GAP / 2
+    out = []
+    for s in (-1, 1):
+        out.append(m3_bolt_x(s * F_LA[0], F_LA[1], F_HINGE_BLOCKS[0][0] + 3.0, 1, FRONT_BOLTS["lower-arm hinge pin"][0],
+                             F_HINGE_BLOCKS[2][1] - M3_NUT_T - 0.4))
+        out.append(m3_bolt_x(s * F_ST[1], F_ST[2], HOOP_PLATES[0][0], 1, FRONT_BOLTS["front shock top"][0],
+                             HOOP_PLATES[1][1], M3_NYLOC_T))
+        out.append(m3_bolt_x(s * F_UL_IN[1], F_UL_IN[2], ux + g + F_EAR_T, -1, FRONT_BOLTS["upper link at the bulkhead"][0],
+                             F_UL_NUT_X, M3_NYLOC_T, math.pi / 6))
+    return U(*out)
+
+
+def front_hub_bolts(s):
+    """Bolts on the C-hub of side s (they move with it): the pin on the arm tongue and the
+    upper link's outer end, both from behind with a nyloc in front."""
+    lo, uo, g = side_pt(F_LO, s), side_pt(F_UL_OUT, s), CLEVIS_GAP / 2
+    return U(m3_bolt_x(lo[1], lo[2], F_LO[0] - 4.5 - F_EAR_T, 1, FRONT_BOLTS["C-hub pin"][0],
+                       F_LO[0] + 4.5 + F_EAR_T, M3_NYLOC_T, math.pi / 6),
+             m3_bolt_x(uo[1], uo[2], uo[0] - g - F_UL_EAR_T, 1, FRONT_BOLTS["upper link at the C-hub"][0],
+                       uo[0] + g + F_UL_EAR_T, M3_NYLOC_T, math.pi / 6))
+
+
 REAR_BOLTS = {   # name: (length, nut) - drawn by rear_axle_bolts / rear_tower_bolts
     "lower link at the housing": (20.0, "M3 nut in the inner ear's slot"),
     "A-frame apex": (25.0, "M3 nyloc"),
@@ -1828,6 +1897,8 @@ def ref_parts():
     r["front_axles"] = U(front_axle_hw(1), front_axle_hw(-1))
     r["axle_bolts"] = rear_axle_bolts()
     r["tower_bolts"] = rear_tower_bolts()
+    r["front_bolts"] = front_chassis_bolts()
+    r["hub_bolts"] = U(front_hub_bolts(1), front_hub_bolts(-1))
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
            box(-20, 23, -24, -4, SPINE_Z1, SPINE_Z1 + 16))            # Nano + nRF24 + MPU-6050
@@ -1995,7 +2066,8 @@ PRINTED = [
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "electronics": 110}
+            "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 10,
+            "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -2204,9 +2276,9 @@ def sweep_front(des, sides=(1, -1)):
     printed, refs = bodies_by_prefix(des.rootComponent)
     fixed = {n: b for n, b in printed + refs}
     log = ["front movement sweep (tyre centre travel, yoke angle):"]
-    fx = ["front_bulkhead", "floor_front", "REF_servo", "REF_motor", "motor_strap_front"]
+    fx = ["front_bulkhead", "floor_front", "REF_servo", "REF_motor", "motor_strap_front", "REF_front_bolts"]
     pairs_fixed = {k: fx for k in ("arm", "c_hub", "knuckle", "wheel", "upper_link", "tie_rod", "shock", "yoke")}
-    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front"]
+    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "REF_front_bolts"]
     pairs_moving = [("wheel", "arm"), ("wheel", "c_hub"), ("wheel", "upper_link"), ("wheel", "tie_rod"),
                     ("wheel", "shock"), ("knuckle", "c_hub"), ("knuckle", "arm"), ("knuckle", "upper_link"),
                     ("knuckle", "shock"), ("c_hub", "arm"), ("c_hub", "tie_rod"), ("c_hub", "shock"),
@@ -2214,7 +2286,8 @@ def sweep_front(des, sides=(1, -1)):
                     ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"), ("tie_rod", "knuckle")]
     worst = {}
     for s in sides:
-        base = {"arm": part_lower_arm(s), "c_hub": part_c_hub(s), "knuckle": U(part_knuckle(s), front_axle_hw(s)),
+        base = {"arm": part_lower_arm(s), "c_hub": U(part_c_hub(s), front_hub_bolts(s)),
+                "knuckle": U(part_knuckle(s), front_axle_hw(s)),
                 "wheel": wheel_temp(WB, s * FRONT_WHEEL_Y), "yoke": part_steering_yoke()}
         cases = []
         for dz in (FRONT_HEAVE[0], 0.0, FRONT_HEAVE[1]):
