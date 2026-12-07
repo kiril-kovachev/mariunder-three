@@ -2,32 +2,44 @@
 RC car chassis - parametric generator for Autodesk Fusion (Mariunder 3 car).
 
 Run it in Fusion (Utilities > Scripts and Add-Ins) or through the Fusion MCP:
-    build(step)  with step = "geometry" | "check" | "export" | "all"
+    build(step)   step = "geometry" | "check" | "sweep_front" | "sweep_rear" | "export" | "all"
 It creates (or reuses) its own design document named "RC car chassis" and rebuilds
 everything in it. The user's other documents are never modified.
+kinematics_report() and strength_report() are pure Python (no Fusion needed).
 
-Coordinate system (mm, the car standing on its wheels)
+Coordinate system (mm, the car standing on its wheels at ride height)
     X  forward, X = 0 is the rear axle centre line
     Y  to the left, Y = 0 is the car centre line
     Z  up, Z = 0 is the ground
 Every dimension below is a parameter: change it and run again.
 
-Layout (why it looks like this)
-    * Battery (Parkside X12V, 90 x 56) lies across the car BEHIND the rear axle, like the
-      Beetle's engine: rear-biased weight for a rear-driven car (~41/59 F/R) and the lowest
-      possible battery height (its round cap needs the axis 44 mm above the ground).
-    * Drive motor (40 x 64) lies lengthwise on the floor, ahead of the rear axle. The
-      telescopic driveshaft (96-143 mm) runs almost straight from it to the pinion.
-    * Rear: rigid axle in a printed split casing; 4-link: the two blue rods are the lower
-      links, a printed upper wishbone (A-frame) with an M4 rod end locates the axle sideways.
-    * Front: double wishbone. Printed lower arms, upper links made of two M4 rod ends each,
-      ball-joint uprights (knuckles) with caster, Ackermann steering arms; the MG996R lies
-      across the car, upside down, just ahead of the axle, and drives printed tie rods directly.
-    * HC-SR04 inside the cabin, looking out through the open windscreen, tilted 10 deg up so
-      its beam passes over the hood. The chassis ends in a small buffer just behind the front tyres.
-    * Body: car_upper_body.stl at 165 %, held by two flush countersunk M3 screws through the
-      hood into posts on the front tower and a magnet post under the engine lid. Two screws
-      out, body up, battery out.
+Layout
+    * Wheelbase 255 mm: both axles sit under the wheel arches of car_upper_body.stl (165 %),
+      the body 7 mm lower than before.
+    * Rear: rigid axle in a 3-part housing - upper half, lower half (split on the axle plane,
+      8 bolts) and a pinion carrier with both pinion bearings (4 screws, shims set the mesh).
+      4-link: the two blue rods are the lower links (rod ends at both ends, parallel, clevises
+      on the housing and the rear tower), a printed A-frame with an M4 rod end at the apex is
+      the upper link and locates the axle sideways. Laid-down shocks from ball studs on the
+      housing to the tower.
+    * Front (TT-02 style): printed lower A-arm on a long M3 hinge pin through three blocks of
+      the front bulkhead; a C-hub on the arm's tongue (M3 pin, double shear); the knuckle turns
+      on two shoulder screws in MR74 bearings in the C-hub; the upper link is two M4 rod ends;
+      near-vertical shocks from a ball stud on the arm to the hoop of the bulkhead.
+    * Steering: MG996R upside down across the car ahead of the axle, hanging in a cage on the
+      bulkhead. A printed yoke on its aluminium disc horn holds both tie rods (M4 rod ends) on
+      one M3 screw in double shear, on 2 mm bosses so the plates stand clear of the rods.
+      ~85 % Ackermann (the right tie-rod end has to stay clear of the rim hub), bump steer
+      under 1 deg except the last few mm of droop.
+    * Battery (Parkside X12V) across the car between the rear tower and the motor, above the
+      driveshaft: lifts straight out when the body is off.
+    * Motor lengthwise ahead of the battery; telescopic driveshaft to the pinion.
+    * Electronics on the rear spine above the rear axle; HC-SR04 behind the windscreen on a
+      mast on the battery cradle.
+    * Ground clearance 30 mm under the floor (unsprung: rear housing 30.5, front C-hub 26,
+      lower arms 27); 94 mm TPU tyres.
+    * Body: two flush countersunk M3 screws into posts on the front shock hoop + a magnet post
+      on the tail. Two screws out, body up, battery out.
 """
 import adsk.core
 import adsk.fusion
@@ -52,11 +64,11 @@ DOC_NAME = "RC car chassis"
 # PARAMETERS (mm)
 # =====================================================================================
 # ---- general layout ----------------------------------------------------------------
-WB = 230.0                      # wheelbase (shortest that keeps the motor clear of the front arms)
-TYRE_OD = 86.0                  # TPU tyre outer diameter (tyres are not designed yet: set yours)
-TYRE_W = 38.0
+WB = 255.0                      # wheelbase: both axles under the body's wheel arches
+TYRE_OD = 94.0                  # printed TPU tyre (part_tyre) outer diameter
+TYRE_W = 37.0                   # over the rim lips
 AXLE_Z = TYRE_OD / 2            # wheel centre height at ride height
-FLOOR_Z = 12.0                  # ground clearance under the floor
+FLOOR_Z = 30.0                  # floor underside = ground clearance
 FLOOR_T = 3.0
 FZ = FLOOR_Z + FLOOR_T          # floor top
 CLR = 0.3                       # general print clearance
@@ -64,112 +76,166 @@ CLR = 0.3                       # general print clearance
 # ---- hardware ----------------------------------------------------------------------
 M3_CLR, M3_TAP, M3_INS = 3.4, 2.7, 4.0      # clearance / self-tap / heat-set insert holes
 M3_NUT_AF, M3_NUT_T = 5.7, 2.6
-M4_CLR, M4_HEAD_AF, M4_HEAD_T = 4.4, 7.2, 3.0   # M4 hex-head bolt used as the stud for rod ends
+M3_HEAD_D, M3_HEAD_T = 5.7, 3.0
+M3_CSK_D = 6.2                              # countersunk head
+M4_CLR, M4_INS = 4.4, 5.6
+M4_HEAD_AF, M4_HEAD_T = 7.2, 3.0            # M4 hex-head bolt
 M4_NUT_AF, M4_NUT_T = 7.2, 3.2
-M5_CLR = 5.3
-RODEND_BALL_TO_END = 18.6       # M4 rod end: ball centre to end of the threaded body
-RODEND_EYE_OD, RODEND_EYE_T = 11.0, 7.5
+M5_CLR, M5_HEAD_AF, M5_HEAD_T = 5.3, 8.2, 3.6
+# rod ends (M4 thread, ball bored 3 mm): every bolt through a ball is an M3 class 12.9
+# socket-head screw, nut or insert on the far side
+RE_BOLT_CLR, RE_BOLT_CORE = M3_CLR, 2.39
+RE_BALL_TO_END = 18.6           # M4 rod end: ball centre to end of the threaded body
+                                # (modelled ball 7.2 x 7.5 is a clearance envelope; the real
+                                # ball is ~5.2 mm, shim the clevis gaps with M3 washers)
+RE_EYE_R, RE_HOUSING_T = 5.5, 5.5   # rod-end housing radius, housing thickness
+RE_BALL_R, RE_BALL_W = 3.6, 7.5     # ball radius, ball width (sits between the clevis ears)
+RE_BODY_R = 3.5
+CLEVIS_GAP = RE_BALL_W + 0.5        # 8.0 - double-shear clevis for every rod end
+EAR_T = 4.0
+BALLSTUD_OFF = 4.5              # ball centre to the face the stud screws into
+KP_SHOULDER_D = 4.0             # ISO 7379 shoulder screw d4 (M3 thread) = kingpin
+KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
 
 # ---- rear axle (purchased) -----------------------------------------------------------
 AXLE_L, AXLE_D, HEX_AF, HEX_L = 131.0, 3.0, 5.0, 10.0
 CROWN_Y, CROWN_D, CROWN_T = 7.0, 14.0, 4.0  # crown gear centre on the axle (teeth face the car centre)
 CROWN_HUB = (9.0, 19.0, 6.0)                # hub collar y0, y1, diameter
 REAR_WHEEL_Y = AXLE_L / 2 + 6.0             # 71.5: hex fully in the rim socket
-CASE_END_Y = 51.5                           # casing end (rim boss face at 52.5)
-AXLE_BRG_D, AXLE_BRG_T = 6.0, 2.0
+CASE_END_Y = 51.5                           # housing end (rim boss face at 52.5)
+AXLE_BRG_D, AXLE_BRG_T = 6.0, 2.0           # 3 x 6 x 2
 AXLE_BRG_Y = (-51.5, -6.0, 20.0, 49.5)      # start of each 2 mm bearing seat
 PINION_Y = 1.5                              # pinion axis (meshes on the crown's inner face)
 PINION_TIP_X, PINION_HEAD_L, PINION_L = 2.0, 5.0, 18.5
-PIN_BRG_D, PIN_BRG_T = 7.0, 2.0
+PIN_BRG_D, PIN_BRG_T = 7.0, 2.0             # 4 x 7 x 2
 PIN_BRG_X = (7.5, 11.5)
-SNOUT_X1 = 14.5
-CASE_SPLIT_Z = AXLE_Z                       # casing halves split on the axle plane
-CH_X0, CH_X1, CH_Y0, CH_Y1 = -11.0, 11.0, -10.0, 26.0   # gear chamber outer box
-CH_Z0, CH_Z1 = 30.0, 56.0
+
+# ---- rear axle housing (3 parts) ------------------------------------------------------
+CASE_SPLIT_Z = AXLE_Z                       # upper / lower half split on the axle plane
 TUBE_R = 7.5                                # axle tube outer radius
+CH_X0, CH_X1, CH_Y0, CH_Y1, CH_Z0, CH_Z1 = -13.0, 13.0, -10.0, 26.0, 34.0, 60.0   # gear chamber
+CARRIER_X0, CARRIER_X1 = 7.5, 15.5          # pinion carrier: spigot rear end, flange front face
+CARRIER_R, CARRIER_HALF = 6.0, 11.0         # spigot radius, flange half size
+CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-8.0, 8.0) for dz in (-8.0, 8.0)]   # (y, z)
+CASE_BOLTS = [(-9.5, -7.5), (5.0, -7.5), (-9.5, 23.0), (5.0, 23.0)]   # chamber bolts (x, y), from below
+TUBE_BOLTS = [(x, s * 48.0) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y)
 
 # ---- rear suspension (points: x, |y|, z) --------------------------------------------
-RLL_AXLE = (3.0, 38.0, 30.0)                # lower link (blue rod) at the axle
-RLL_CHAS = (66.0, 30.5, 24.0)               # lower link at the chassis (rear tower)
-RAF_APEX = (4.0, PINION_Y, 60.0)            # upper wishbone ball joint on the casing
-RAF_HX, RAF_HZ, RAF_HY = 75.0, 64.0, 35.5   # wishbone hinge (axis along Y), half length
-RSH_BOT = (19.0, 40.0, 45.0)                # rear shock lower ball stud
-RSH_TOP = (50.0, 33.0, 124.0)               # rear shock top (static length ~85 of 70-87)
-RT_X0, RT_X1 = 56.0, 80.0                   # rear tower pillars
-RT_Y0, RT_Y1 = 36.0, 46.0
-RT_TOP = 130.0
+RLL_AXLE = (11.5, 36.0, 36.5)               # lower link (blue rod) rod end on the housing, bolt along Y
+RLL_CHAS = (81.0, 36.0, 44.0)               # lower link rod end on the rear tower (69.9 mm, parallel links:
+                                            # the links stay clear of the pillars when the axle shifts in roll)
+RLL_GAP = (CLEVIS_GAP, CLEVIS_GAP)          # clevis gaps: housing end, tower end
+RAF_APEX = (3.0, PINION_Y, 67.0)            # A-frame rod end (ball) on the housing, bolt along Y
+RAF_HX, RAF_HZ, RAF_HY = 64.0, 72.0, 22.0   # A-frame hinge (axis along Y), half length
+RSH_BOT = (-4.5, 38.0, 58.0)                # rear shock ball stud (ball centre) on the housing, clear of the tube
+RSH_TOP = (62.5, 38.0, 103.0)               # rear shock eye on the rear tower (bolt along Y, 6.5 spacer)
+REAR_SHOCK = (87.0, 70.0, 16.0)             # extended, compressed eye-to-ball, body diameter
+RT_X0, RT_X1 = 50.0, 82.0                   # rear tower pillars
+RT_Y0, RT_Y1 = 22.5, 28.5
+RT_TOP_Z0, RT_TOP = 102.0, 110.0            # top bar (the spine sits on it)
+REAR_HEAVE = (-13.0, 20.0)                  # droop / bump at the wheel used for the checks
+REAR_ROLL = 12.0                            # axle articulation (deg) at +5 mm heave
 
 # ---- battery (Parkside X12V PAPK 12, approx.) ------------------------------------------
-BAT_X = -46.0                   # battery axis (across the car)
-BAT_Z = FZ + 29.0               # cap diameter 56 + 1 mm over the floor
+BAT_X, BAT_Z = 116.0, 88.0      # battery axis (across the car): stem bottom 67 clears the driveshaft
 BAT_STEM = (50.0, 42.0, 10.0)   # stem width (X), height (Z), corner radius
 BAT_Y = (-45.0, 17.0, 36.0, 45.0)   # stem start, collar start, cap start, end
 BAT_COLLAR_D, BAT_CAP_D = 50.0, 56.0
-CRADLE_X0, CRADLE_X1 = -81.0, -14.0
-CRADLE_HALF_W = 48.5
+CRADLE_X0, CRADLE_X1 = 84.0, 148.5
+CRADLE_HALF_W, CRADLE_TOP = 48.5, 80.0
+TUNNEL_Y = (-6.5, 9.5)          # driveshaft tunnel under the battery
+FLOOR_R_X0, FLOOR_R_HW = 46.0, 28.5     # rear floor: starts here, half width under the tower
 
 # ---- drive motor + driveline -----------------------------------------------------------
 MOTOR_D, MOTOR_L = 40.0, 64.0
-MOTOR_X0 = 143.0                # rear face (the motor slides in the saddles until the straps are tight)
+MOTOR_X0 = 156.0                # rear face
 MOTOR_Y, MOTOR_Z = PINION_Y, FZ + 21.0
 MOTOR_SHAFT_D, MOTOR_SHAFT_L = 4.0, 22.0
-DS_REAR_X = 15.0                # driveshaft rear cup end (on the pinion shaft)
-DS_LEN = 112.0                  # driveshaft length at this position (range 96-143)
 COUPLER_D, COUPLER_L = 10.0, 21.0
+DS_REAR_X = CARRIER_X1 + 1.0    # driveshaft rear cup end (on the pinion shaft)
+STRAP_X = (166.0, 196.0)        # motor saddles / straps (6 mm wide)
+FLANGE_T = 3.0                  # front floor flange, bolted to the cradle front wall
+FLOOR_F_HW = ((199.0, 30.0), (WB - 22.6, 22.0), (WB - 13.4, 6.0), (WB + 11.4, 9.0), (WB + 20.6, 6.0),
+              (400.0, 22.0))      # front floor half width up to x: a keel between the lower arms
+FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
 FRONT_WHEEL_Y = 75.0
-KNUCKLE_Y0, KNUCKLE_Y1 = 44.0, 55.0  # knuckle body (rim boss face at 56)
-LBJ = (WB, 50.0, 27.0)               # lower ball joint (rod end on the lower arm)
-UBJ = (WB - 2.0, 47.0, 60.0)         # upper ball joint -> caster ~3.5 deg, KPI ~5 deg
-LA_PY, LA_PZ = 10.0, 21.0            # lower arm hinge axis (along X)
-LA_X0, LA_X1 = WB - 10.5, WB + 12.5  # lower arm bushing length
-UL_IN = (WB - 2.0, 7.0, 64.0)        # upper link inner ball (front tower tab)
-FSH_BOT = (215.0, 38.0, 25.0)        # front shock lower eye (on the lower arm)
-FSH_TOP = (213.0, 28.0, 97.0)        # front shock upper eye (front tower), static ~73 of 58-74
-FT_X0, FT_X1 = 210.0, 218.0          # front tower plate
-STEER_ARM_L = 16.0
-STEER_Z = 36.0                       # tie rod height
-# MG996R across the car, upside down, ahead of the axle. Its spline stays on the centre line
-# (so both tie rods are equal); the body sticks out to one side of the spline.
+F_LA = (5.5, 38.0)                   # lower-arm hinge axis (|y|, z), along X
+F_LA_BUSH = ((WB - 22.0, WB - 14.0), (WB + 12.0, WB + 20.0))   # arm bushings (x ranges)
+F_HINGE_BLOCKS = ((224.0, WB - 22.3), (WB - 13.7, WB + 11.7), (WB + 20.3, 285.0))
+F_LO = (WB, 37.5, 31.5)              # C-hub pivot on the arm tongue (pin along X)
+F_UL_IN = (WB - 3.0, 6.5, 76.0)      # upper link rod end on the bulkhead (bolt along X)
+F_UL_OUT = (WB, 45.0, 69.5)          # upper link rod end on the C-hub (bolt along X)
+F_KP0 = (WB, 47.0, AXLE_Z)           # kingpin axis through this point
+F_KPI, F_CASTER = 6.0, 4.0
+F_W = (WB, 75.5, AXLE_Z)             # tyre centre
+F_SB = (WB - 18.0, 24.0, 40.0)       # front shock ball stud (ball centre) on the arm
+F_ST = (WB - 19.0, 20.0, 108.3)      # front shock eye on the hoop (bolt along X)
+FRONT_SHOCK = (74.0, 58.0, 14.0)     # extended, compressed, body diameter
+F_ARM_Z = (60.5, 51.5)               # tie-rod ball height on the steering arm, left / right
+ARM_RISER = 1.0                      # washer under the ball on the arm (rod-end swivel room)
+F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x the 100 % angle): the R tie-rod
+                                     # end must stay clear of the rim hub (0.5 mm)
+F_KP_PLATES = ((30.5, 34.5), (59.5, 63.5))   # C-hub lower / upper plate z
+KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 41.0, 55.0, 39.0, 55.0
+KP_PLATE_R = 6.5                     # C-hub lower plate round about the kingpin (rim hub 1 mm away)
+FRONT_HEAVE = (-10.0, 18.0)
+STEER_MAX = 35.0                     # yoke angle at full lock (deg)
+HOOP_X = (229.0, 243.0)              # front shock hoop
+HOOP_Z = (102.5, 116.0)
+
+# ---- steering (MG996R upside down across the car, spline down) --------------------------
 SERVO_L, SERVO_W, SERVO_H = 40.5, 20.0, 43.0
-SERVO_SPLINE_X = WB + 15.0           # spline axis: case just ahead of the upper links, tie rods ~square
+SPLINE_X = WB + 19.0                 # spline axis (on the centre line)
 SERVO_SPLINE_END = 10.2              # spline centre to the near end of the case
 SERVO_SIDE = 1                       # +1: the case extends to the left (+Y) of the spline
-SERVO_Z0 = 41.0                      # spline face (down)
-SERVO_EAR_Z0, SERVO_EAR_T, SERVO_EAR_L = 53.1, 2.5, 7.0   # ear underside when inverted
-SERVO_HOLE_PITCH, SERVO_HOLE_W = 48.0, 10.0               # ear holes: along the case, across it
-HORN_R = 12.0
-FRONT_X1 = 268.0                     # front bumper face (just behind the front tyres' 273)
+SERVO_FACE_Z = 82.0                  # spline face (down)
+SERVO_EAR_Z0, SERVO_EAR_T, SERVO_EAR_L = SERVO_FACE_Z + 12.4, 2.5, 7.0
+SERVO_HOLE_PITCH, SERVO_HOLE_W = 48.0, 10.0
+HORN_R, HORN_Z = 10.0, (76.5, 79.0)  # aluminium 25T disc horn
+HORN_X = 18.0                        # tie-rod bolt on the yoke, ahead of the spline
+HORN_EYE_Z = (66.5, 57.5)            # tie-rod ball heights on the yoke bolt, left / right (1.5 spacer)
+YOKE_TOP, YOKE_BOT = (73.0, 76.5), (47.5, 51.0)   # 0.75 washers on 2 mm bosses: ~19 deg rod-end swivel
+YOKE_BOSS = 2.0                      # bosses around the tie-rod bolt; the plates stand clear of the rods
+YOKE_WEB_T, YOKE_WEB_W = 6.0, 15.0
+CAGE_TOP = 129.5
 
-# ---- electronics --------------------------------------------------------------------
-DECK_X0, DECK_X1, DECK_HALF_W, DECK_T = 87.0, 140.0, 58.0, 3.0
-SPLIT_X = 110.0                       # chassis halves join here (under the deck)
-# HC-SR04 inside the cabin, looking out through the open windscreen. High up it can't see the
-# floor (no false stops) but it misses obstacles lower than ~9 cm at 30 cm (beam check below).
-SONAR_X = 139.0                       # front face of the transducer cans
-SONAR_Z = 166.0                       # transducer axis height (at the can faces)
+# ---- TPU tyre (fits images_rc_car/rim.stl) ---------------------------------------------
+RIM_SEAT_D, RIM_LIP_D = 62.0, 63.0
+RIM_SEAT_W, RIM_RIDGE_W = 35.0, 1.0
+RIM_CENTRE_OFF = 0.5
+TYRE_BORE_D = 61.4              # 0.6 mm stretch on the seat
+TYRE_SHOULDER_R = 5.0
+TREAD_DEPTH, TREAD_PITCHES, TREAD_GROOVE_W = 3.0, 18, 3.5
+TPU_DENSITY = 1.21 * 0.30       # TPU 95A, 3 walls + 12 % gyroid -> effective g/cm3
+
+# ---- rear spine (electronics deck) and tail -------------------------------------------
+SPINE_X0, SPINE_X1, SPINE_HW = -24.0, 82.0, 24.0
+SPINE_Z0, SPINE_Z1 = RT_TOP, RT_TOP + 4.0
+SPINE_RIB_Y, SPINE_RIB_Z0 = (10.0, 14.0), 100.0
+TAIL_BUMPER = (-66.0, -58.0, 30.0, 45.0, 72.0)   # x0, x1, half width, z0, z1
+
+# HC-SR04 inside the cabin, looking out through the open windscreen.
+SONAR_X = 159.0                       # front face of the transducer cans
+SONAR_Z = 165.0                       # transducer axis height at the can faces
 SONAR_CAN_Y, SONAR_CAN_D, SONAR_CAN_L = 13.0, 16.0, 12.0
 SONAR_TILT_DEG = 10.0                 # nose up: the beam's lower edge passes over the hood
 SONAR_PCB = (45.0, 20.0, 1.6)         # width (Y), height (Z), thickness
-SONAR_BEAM_DEG = 15.0                 # half angle used for the beam check
-SONAR_ARM_Y = 26.0                    # bracket side arms (outside the PCB, clear of the plug)
+SONAR_BEAM_DEG = 15.0
+SONAR_ARM_Y = 26.0                    # mast posts (outside the PCB and the cans)
 
 # ---- body (car_upper_body.stl) ---------------------------------------------------------
-BODY_ROT_DEG = -42.0                  # undoes the print tilt: belt line level, nose raked down like the sample car
+BODY_ROT_DEG = -42.0                  # undoes the print tilt
 BODY_SCALE = 1.65                     # 201 mm -> 343 mm long (print the STL at 165 %)
-BODY_FLIP = False                     # True turns the body 180 deg (nose/tail swap)
-BODY_X_REAR = -88.0                   # body tail position
-BODY_LOW_Z = 88.0                     # lowest point of the shell; lowest height that clears the tyres
-                                      # at full bump + steering lock (see body_clearance)
-# Body mount: two screw posts under the hood (front tower) + one magnet post under the
-# engine lid (rear bumper). The post tops follow the inside of the shell.
-BODY_POST_F = (214.0, 12.0)           # (x, |y|) front posts: M3 insert on top, countersunk M3 x 10
-                                      # through the hood (flush: nothing on the hood for the sonar to see)
-BODY_POST_F_SEC = (10.0, 10.0, 3.0)   # section x, y, corner radius
-BODY_POST_R = (-77.8, 0.0)            # rear magnet post (centre line, between the strap slots)
+BODY_FLIP = False
+BODY_X_REAR = -68.0                   # body tail position (arches over both axles)
+BODY_LOW_Z = 87.0                     # lowest point of the shell
+BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop: M3 insert, countersunk M3 x 10
+BODY_POST_F_SEC = (10.0, 10.0, 3.0)
+BODY_POST_R = (-60.0, 0.0)            # magnet post on the tail
 BODY_POST_R_SEC = (12.0, 16.0, 3.0)
-MAGNET_D, MAGNET_T = 10.0, 3.0        # 10 x 3 mm neodymium disc (one in the post, one glued in the body)
+MAGNET_D, MAGNET_T = 10.0, 3.0
 
 # =====================================================================================
 # GEOMETRY HELPERS (temporary B-Rep: fast, no timeline)
@@ -231,6 +297,14 @@ def vrot(v, axis, ang):
     return vadd(vadd(vmul(v, c), vmul(vcross(k, v), s)), vmul(k, vdot(k, v) * (1 - c)))
 
 
+def mirror_pt(p):
+    return (p[0], -p[1], p[2])
+
+
+def side_pt(p, s):
+    return (p[0], s * p[1], p[2])
+
+
 def box(x0, x1, y0, y1, z0, z1):
     xa, xb = sorted((x0, x1))
     ya, yb = sorted((y0, y1))
@@ -270,6 +344,10 @@ def sph(c, r):
     return tbm().createSphere(P3(*c), cm(r))
 
 
+def torus(c, axis, R, r):
+    return tbm().createTorus(P3(*c), V3(vnorm(axis)), cm(R), cm(r))
+
+
 def hexprism(p, q, af):
     """Hexagonal prism (nut / bolt-head pocket) along p->q with across-flats af."""
     d = vnorm(vsub(q, p))
@@ -305,8 +383,15 @@ def D(base, *tools):
     return base
 
 
+def I(base, tool):
+    tbm().booleanOperation(base, tool, INTER)
+    return base
+
+
 def rrect_z(x0, x1, y0, y1, z0, z1, r):
     """Box with vertical edges rounded."""
+    x0, x1 = sorted((x0, x1))
+    y0, y1 = sorted((y0, y1))
     r = min(r, (x1 - x0) / 2 - 0.01, (y1 - y0) / 2 - 0.01)
     parts = [box(x0 + r, x1 - r, y0, y1, z0, z1), box(x0, x1, y0 + r, y1 - r, z0, z1)]
     for x in (x0 + r, x1 - r):
@@ -315,72 +400,476 @@ def rrect_z(x0, x1, y0, y1, z0, z1, r):
     return U(*parts)
 
 
+def rrect_x(x0, x1, y0, y1, z0, z1, r):
+    """Box with its X-parallel edges rounded."""
+    y0, y1 = sorted((y0, y1))
+    r = min(r, (y1 - y0) / 2 - 0.01, (z1 - z0) / 2 - 0.01)
+    parts = [box(x0, x1, y0 + r, y1 - r, z0, z1), box(x0, x1, y0, y1, z0 + r, z1 - r)]
+    for y in (y0 + r, y1 - r):
+        for z in (z0 + r, z1 - r):
+            parts.append(cyl((x0, y, z), (x1, y, z), r))
+    return U(*parts)
+
+
+def rrect_y(cx, cz, w, h, r, y0, y1):
+    """Box along Y (y0..y1), w along X, h along Z, centred (cx, cz), Y-parallel edges rounded."""
+    parts = [box(cx - w / 2 + r, cx + w / 2 - r, y0, y1, cz - h / 2, cz + h / 2),
+             box(cx - w / 2, cx + w / 2, y0, y1, cz - h / 2 + r, cz + h / 2 - r)]
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = cx + sx * (w / 2 - r), cz + sz * (h / 2 - r)
+            parts.append(cyl((x, y0, z), (x, y1, z), r))
+    return U(*parts)
+
+
+def ear_y(x, z, y0, y1, r, z_top=None, x0=None, x1=None):
+    """Clevis ear for a bolt along Y at (x, z): round end of radius r below, block up to z_top."""
+    parts = [cyl((x, y0, z), (x, y1, z), r)]
+    if z_top is not None:
+        parts.append(box(x - r if x0 is None else x0, x + r if x1 is None else x1, y0, y1, z, z_top))
+    return U(*parts)
+
+
 def vhole(x, y, z0, z1, d):
     return cyl((x, y, z0 - 0.5), (x, y, z1 + 0.5), d / 2)
 
 
-def nut_from_below(x, y, depth=M3_NUT_T + 0.4):
-    """M3 nut pocket in the underside of the floor."""
-    return hexprism((x, y, FLOOR_Z - 1), (x, y, FLOOR_Z + depth), M3_NUT_AF)
+def csk_from_below(x, y, z_face, length):
+    """M3 countersunk screw from below: flush head at z_face, clearance hole up 'length'."""
+    return U(cone((x, y, z_face - 0.01), (x, y, z_face + (M3_CSK_D - M3_CLR) / 2), M3_CSK_D / 2, M3_CLR / 2),
+             cyl((x, y, z_face - 1), (x, y, z_face + length), M3_CLR / 2))
 
 
-def mirror_pt(p):
-    return (p[0], -p[1], p[2])
+def insert_up(x, y, z_face, depth=6.0):
+    """M3 heat-set insert pressed in from a face at z_face (pointing down)."""
+    return cyl((x, y, z_face - 0.5), (x, y, z_face + depth), M3_INS / 2)
 
 
-def side_pt(p, s):
-    return (p[0], s * p[1], p[2])
+def insert_down(x, y, z_face, depth=6.0):
+    """M3 heat-set insert pressed in from a face at z_face (pointing up)."""
+    return cyl((x, y, z_face - depth), (x, y, z_face + 0.5), M3_INS / 2)
+
+
+def hole_y(x, z, y0, y1, d):
+    return cyl((x, y0, z), (x, y1, z), d / 2)
+
+
+def hole_x(y, z, x0, x1, d):
+    return cyl((x0, y, z), (x1, y, z), d / 2)
+
+
+# =====================================================================================
+# KINEMATICS (pure Python: rigid motions (R, t), p' = R p + t)
+# =====================================================================================
+I3 = ((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0))
+RT0 = (I3, (0.0, 0.0, 0.0))
+
+
+def m_rot(axis, ang):
+    x, y, z = vnorm(axis)
+    c, s = math.cos(ang), math.sin(ang)
+    C = 1 - c
+    return ((c + x * x * C, x * y * C - z * s, x * z * C + y * s),
+            (y * x * C + z * s, c + y * y * C, y * z * C - x * s),
+            (z * x * C - y * s, z * y * C + x * s, c + z * z * C))
+
+
+def m_mul(A, B):
+    return tuple(tuple(sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)) for i in range(3))
+
+
+def m_vec(A, v):
+    return tuple(A[i][0] * v[0] + A[i][1] * v[1] + A[i][2] * v[2] for i in range(3))
+
+
+def rt_about(axis, ang, c):
+    R = m_rot(axis, ang)
+    return R, vsub(c, m_vec(R, c))
+
+
+def rt_inv(rt):
+    R, t = rt
+    Rt = tuple(tuple(R[j][i] for j in range(3)) for i in range(3))
+    return Rt, vmul(m_vec(Rt, t), -1.0)
+
+
+def rt_apply(rt, p):
+    return vadd(m_vec(rt[0], p), rt[1])
+
+
+def rt_compose(a, b):
+    """a after b."""
+    return m_mul(a[0], b[0]), vadd(m_vec(a[0], b[1]), a[1])
+
+
+def rot_between(a, b):
+    a, b = vnorm(a), vnorm(b)
+    ax = vcross(a, b)
+    s, c = vlen(ax), vdot(a, b)
+    if s < 1e-12:
+        return I3
+    return m_rot(ax, math.atan2(s, c))
+
+
+def rt_two_point(p0, q0, p1, q1):
+    """Rigid motion taking segment p0-q0 onto p1-q1 (shortest rotation)."""
+    R = rot_between(vsub(q0, p0), vsub(q1, p1))
+    return R, vsub(p1, m_vec(R, p0))
+
+
+def rt_mirror(rt):
+    """Motion of the mirror-image part (y -> -y)."""
+    R, t = rt
+    M = (1.0, -1.0, 1.0)
+    return tuple(tuple(R[i][j] * M[i] * M[j] for j in range(3)) for i in range(3)), (t[0], -t[1], t[2])
+
+
+def bisect(f, a, b, n=60):
+    fa = f(a)
+    for _ in range(n):
+        m = (a + b) / 2
+        fm = f(m)
+        if (fm > 0) == (fa > 0):
+            a, fa = m, fm
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def roots(f, a, b, step):
+    """All sign changes of f on [a, b], refined by bisection."""
+    out = []
+    x0, f0 = a, f(a)
+    x = a
+    while x < b:
+        x1 = min(b, x + step)
+        f1 = f(x1)
+        if f0 == 0:
+            out.append(x0)
+        elif (f0 > 0) != (f1 > 0):
+            out.append(bisect(f, x0, x1, 50))
+        x0, f0, x = x1, f1, x1
+    return out
+
+
+# ---- front ------------------------------------------------------------------------
+def kp_dir():
+    """Kingpin direction (bottom -> top), left side: top leans back (caster) and in (KPI)."""
+    a, c = math.radians(F_KPI), math.radians(F_CASTER)
+    return vnorm((-math.tan(c), -math.tan(a), 1.0))
+
+
+def kp_at(z, s=1):
+    k = kp_dir()
+    t = (z - F_KP0[2]) / k[2]
+    return side_pt(vadd(F_KP0, vmul(k, t)), s)
+
+
+def arm_z(s):
+    return F_ARM_Z[0] if s > 0 else F_ARM_Z[1]
+
+
+def eye_z(s):
+    return HORN_EYE_Z[0] if s > 0 else HORN_EYE_Z[1]
+
+
+def arm_tip(s=1):
+    """Tie-rod ball on the steering arm: forward and outward by F_ACK x the Ackermann angle."""
+    kp = kp_at(arm_z(s), 1)
+    a = F_ACK * math.atan2(kp[1], WB)
+    return side_pt((kp[0] + F_ARM_L * math.cos(a), kp[1] + F_ARM_L * math.sin(a), arm_z(s)), s)
+
+
+def horn_hole(s, alpha=0.0):
+    """Tie-rod ball centre of side s on the yoke bolt, yoke turned by alpha (rad, + = to the left)."""
+    return (SPLINE_X + HORN_X * math.cos(alpha), HORN_X * math.sin(alpha), eye_z(s))
+
+
+def front_pose(s, dz=0.0, alpha=0.0):
+    """Front corner of side s with the tyre centre dz above ride height and the yoke at alpha.
+    Solved for the left side (the right side is mirrored). Returns the rigid motions of the
+    arm, C-hub, knuckle (+ tyre), upper link, tie rod and yoke, and the moved points."""
+    X = (1.0, 0.0, 0.0)
+    L_ul = vlen(vsub(F_UL_OUT, F_UL_IN))
+    tip0 = side_pt(arm_tip(s), s)                     # left frame
+    H0 = horn_hole(s, 0.0)
+    Hs = horn_hole(s, alpha)
+    H = (Hs[0], s * Hs[1], Hs[2])                     # yoke hole in the left frame
+    L_tr = vlen(vsub(tip0, H0))
+
+    def solve(theta):
+        arm = rt_about(X, theta, (0.0, F_LA[0], F_LA[1]))
+        LO = rt_apply(arm, F_LO)
+
+        def chub(psi):
+            R = m_rot(X, psi)
+            return R, vsub(LO, m_vec(R, F_LO))
+        psi = bisect(lambda q: vlen(vsub(rt_apply(chub(q), F_UL_OUT), F_UL_IN)) - L_ul, -1.2, 1.2)
+        ch = chub(psi)
+        KP = rt_apply(ch, F_KP0)
+        k = m_vec(ch[0], kp_dir())
+
+        def kn(d):
+            return rt_compose(rt_about(k, d, KP), ch)
+        rs = roots(lambda d: vlen(vsub(rt_apply(kn(d), tip0), H)) - L_tr, -1.3, 1.3, 0.05)
+        d = min(rs, key=abs) if rs else float("nan")
+        return dict(theta=theta, psi=psi, delta=d, arm=arm, ch=ch, kn=kn(d) if rs else ch, k=k, KP=KP)
+    th = bisect(lambda t: rt_apply(solve(t)["kn"], F_W)[2] - (AXLE_Z + dz), -1.0, 1.0)
+    r = solve(th)
+    kn = r["kn"]
+    tip = rt_apply(kn, tip0)
+    ul = rt_two_point(F_UL_IN, F_UL_OUT, F_UL_IN, rt_apply(r["ch"], F_UL_OUT))
+    tr = rt_two_point(H0, tip0, H, tip)
+    axle = m_vec(kn[0], (0.0, 1.0, 0.0))
+    out = dict(theta=math.degrees(th), psi=math.degrees(r["psi"]), dz=dz, alpha=math.degrees(alpha),
+               steer=math.degrees(math.atan2(-axle[0], axle[1])) * s,
+               camber=-math.degrees(math.asin(axle[2])),          # + = top of the tyre out
+               W=rt_apply(kn, F_W), SB=rt_apply(r["arm"], F_SB), tip=tip, H=H,
+               arm=r["arm"], ch=r["ch"], kn=kn, ul=ul, tr=tr, L_tr=L_tr,
+               UL_OUT=rt_apply(r["ch"], F_UL_OUT))
+    if s < 0:
+        for key in ("arm", "ch", "kn", "ul", "tr"):
+            out[key] = rt_mirror(out[key])
+        for key in ("W", "SB", "tip", "H", "UL_OUT"):
+            out[key] = mirror_pt(out[key])
+    out["yoke"] = rt_about((0, 0, 1), alpha, (SPLINE_X, 0.0, 0.0))
+    out["shock"] = vlen(vsub(out["SB"], side_pt(F_ST, s)))
+    return out
+
+
+# ---- rear -------------------------------------------------------------------------
+REAR_C0 = (0.0, 0.0, AXLE_Z)
+
+
+def m_rpy(roll, pitch, yaw):
+    return m_mul(m_rot((0, 0, 1), yaw), m_mul(m_rot((0, 1, 0), pitch), m_rot((1, 0, 0), roll)))
+
+
+def rear_pose(heave=0.0, roll_deg=0.0):
+    """Rigid axle position for a heave (mm, at the axle centre) and roll: 4-link solved by
+    Newton for x shift, y shift, pitch and yaw. Constraints: both lower-link lengths, A-frame
+    apex stays on its arc around the hinge (and at its y)."""
+    roll = math.radians(roll_deg)
+    L_ll = vlen(vsub(RLL_AXLE, RLL_CHAS))
+    L_af = math.hypot(RAF_APEX[0] - RAF_HX, RAF_APEX[2] - RAF_HZ)
+
+    def rt_of(u):
+        M = m_rpy(roll, u[2], u[3])
+        t = (u[0], u[1], heave)
+        return M, vsub(vadd(REAR_C0, t), m_vec(M, REAR_C0))
+
+    def F(u):
+        rt = rt_of(u)
+        out = [vlen(vsub(rt_apply(rt, side_pt(RLL_AXLE, s)), side_pt(RLL_CHAS, s))) - L_ll for s in (1, -1)]
+        ap = rt_apply(rt, RAF_APEX)
+        out.append(ap[1] - RAF_APEX[1])
+        out.append(math.hypot(ap[0] - RAF_HX, ap[2] - RAF_HZ) - L_af)
+        return out
+    u = [0.0, 0.0, 0.0, 0.0]
+    for _ in range(40):
+        f = F(u)
+        if max(abs(x) for x in f) < 1e-10:
+            break
+        J = []
+        for j in range(4):
+            v = list(u)
+            v[j] += 1e-6
+            fj = F(v)
+            J.append([(fj[i] - f[i]) / 1e-6 for i in range(4)])
+        A = [[J[j][i] for j in range(4)] + [-f[i]] for i in range(4)]
+        for i in range(4):
+            p = max(range(i, 4), key=lambda k: abs(A[k][i]))
+            A[i], A[p] = A[p], A[i]
+            for k in range(4):
+                if k != i:
+                    m = A[k][i] / A[i][i]
+                    A[k] = [A[k][c] - m * A[i][c] for c in range(5)]
+        u = [u[i] + A[i][4] / A[i][i] for i in range(4)]
+    axle = rt_of(u)
+    pin = rt_apply(axle, (DS_REAR_X, PINION_Y, AXLE_Z))
+    mot = ds_front()
+    hc = (RAF_HX, PINION_Y, RAF_HZ)
+    out = dict(heave=heave, roll=roll_deg, x=u[0], y=u[1], pitch=math.degrees(u[2]), yaw=math.degrees(u[3]),
+               axle=axle, pin=pin, mot=mot,
+               aframe=rt_two_point(hc, RAF_APEX, hc, rt_apply(axle, RAF_APEX)),
+               wheel_z=[rt_apply(axle, (0, s * REAR_WHEEL_Y, AXLE_Z))[2] - AXLE_Z for s in (1, -1)])
+    out["links"] = {s: rt_two_point(side_pt(RLL_CHAS, s), side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s),
+                                    rt_apply(axle, side_pt(RLL_AXLE, s))) for s in (1, -1)}
+    out["shock"] = {s: vlen(vsub(rt_apply(axle, side_pt(RSH_BOT, s)), side_pt(RSH_TOP, s))) for s in (1, -1)}
+    d = vnorm(vsub(mot, pin))
+    pin_ax = m_vec(axle[0], (1.0, 0.0, 0.0))
+    out["ds_len"] = vlen(vsub(mot, pin))
+    out["ds_joints"] = (math.degrees(math.acos(max(-1.0, min(1.0, vdot(d, pin_ax))))),
+                        math.degrees(math.acos(max(-1.0, min(1.0, d[0])))))
+    return out
+
+
+def ds_front():
+    """Driveshaft front end (in the coupler on the motor shaft)."""
+    return (MOTOR_X0 - COUPLER_L + 2.0, MOTOR_Y, MOTOR_Z)
+
+
+def _swivel(d, bolt):
+    """Rod-end swivel: angle of the link out of the plane perpendicular to its bolt (deg)."""
+    return math.degrees(math.asin(min(1.0, abs(vdot(vnorm(d), vnorm(bolt))))))
+
+
+def kinematics_report():
+    """Suspension and steering movement: camber, bump steer, Ackermann, shock and driveshaft
+    travel, rod-end swivel angles. Pure Python."""
+    log = ["front suspension (tyre centre travel from ride height; steer + = to the left):"]
+    for s in (1, -1):
+        name = "left" if s > 0 else "right"
+        rows = []
+        prev = None
+        for dz in (FRONT_HEAVE[0], -5.0, 0.0, 5.0, 10.0, FRONT_HEAVE[1]):
+            r = front_pose(s, dz)
+            mr = "" if prev is None else "  MR %.2f" % ((prev[1] - r["shock"]) / (dz - prev[0]))
+            prev = (dz, r["shock"])
+            ul_d = vsub(r["UL_OUT"], side_pt(F_UL_IN, s))
+            rows.append("   %-5s dz %+5.0f  arm %+5.1f deg  camber %+5.2f  track %+5.1f  bump steer %+5.2f deg"
+                        "  shock %5.1f%s  UL swivel %4.1f / tie-rod swivel %4.1f deg"
+                        % (name, dz, r["theta"], r["camber"], (abs(r["W"][1]) - F_W[1]), r["steer"],
+                           r["shock"], mr, _swivel(ul_d, (1, 0, 0)), _swivel(vsub(r["tip"], r["H"]), (0, 0, 1))))
+        log += rows
+    lo, hi = front_pose(1, FRONT_HEAVE[1])["shock"], front_pose(1, FRONT_HEAVE[0])["shock"]
+    log.append("   front shock %.1f .. %.1f mm in use (shock %.0f extended / %.0f compressed)" %
+               (lo, hi, FRONT_SHOCK[0], FRONT_SHOCK[1]))
+    a = math.radians(STEER_MAX)
+    for sign, label in ((1, "left"), (-1, "right")):
+        inner = front_pose(sign, 0.0, sign * a)["steer"]
+        outer = front_pose(-sign, 0.0, sign * a)["steer"]
+        ideal = math.degrees(math.atan(1.0 / (1.0 / math.tan(math.radians(abs(inner))) + 2 * F_KP0[1] / WB)))
+        log.append("   full lock %s (yoke %.0f deg): inner wheel %.1f, outer %.1f deg (100 %% Ackermann: %.1f) "
+                   "-> turning circle ~%.0f mm (outer front tyre)" % (label, STEER_MAX, abs(inner), abs(outer), ideal,
+                                                                     2 * WB / math.sin(math.radians(abs(outer)))))
+    for s in (1, -1):
+        r = front_pose(s, FRONT_HEAVE[1], s * a)
+        log.append("   %s at bump + inner lock: tie-rod swivel %.1f deg" %
+                   ("left" if s > 0 else "right", _swivel(vsub(r["tip"], r["H"]), (0, 0, 1))))
+    log.append("   tie rods (ball to ball): left %.1f, right %.1f mm; upper links %.1f mm" %
+               (front_pose(1)["L_tr"], front_pose(-1)["L_tr"], vlen(vsub(F_UL_OUT, F_UL_IN))))
+    log.append("rear suspension (heave = axle centre travel):")
+    st = rear_pose(0.0)
+    for hv in (REAR_HEAVE[0], -5.0, 0.0, 5.0, 10.0, 15.0, REAR_HEAVE[1]):
+        r = rear_pose(hv)
+        log.append("   heave %+5.0f  shock %5.1f  driveshaft %5.1f (joints %4.1f / %4.1f deg)  pinion pitch %+5.2f"
+                   "  axle x %+5.2f" % (hv, r["shock"][1], r["ds_len"], r["ds_joints"][0], r["ds_joints"][1],
+                                        r["pitch"], r["x"]))
+    for hv, rl in ((5.0, REAR_ROLL), (5.0, -REAR_ROLL), (0.0, 8.0)):
+        r = rear_pose(hv, rl)
+        # lower-link rod ends: swivel on the tower bolt and on the housing bolt (turns with the axle)
+        eye = 0.0
+        for s in (1, -1):
+            d = vsub(rt_apply(r["axle"], side_pt(RLL_AXLE, s)), side_pt(RLL_CHAS, s))
+            eye = max(eye, _swivel(d, (0, 1, 0)), _swivel(d, m_vec(r["axle"][0], (0, 1, 0))))
+        log.append("   roll %+5.1f at heave %+.0f: wheels %+5.1f / %+5.1f  shocks L %5.1f R %5.1f  axle steer %+5.2f deg"
+                   "  y shift %+5.2f  apex rod-end swivel %.1f  lower-link rod-end swivel %.1f deg"
+                   % (rl, hv, r["wheel_z"][0], r["wheel_z"][1], r["shock"][1], r["shock"][-1], r["yaw"], r["y"],
+                      abs(rl), eye))
+    lo, hi = rear_pose(REAR_HEAVE[1])["shock"][1], rear_pose(REAR_HEAVE[0])["shock"][1]
+    log.append("   rear shock %.1f .. %.1f mm in use (shock %.0f extended / %.0f compressed)" %
+               (lo, hi, REAR_SHOCK[0], REAR_SHOCK[1]))
+    return log
+
+
+# ---- strength (hand calculations for the load cases that size the parts) -----------
+PETG_ALLOW = 20.0      # MPa: allowable stress in printed PETG across layers (tensile ~45, layers ~25)
+BOLT_ALLOW = 300.0     # MPa: class 8.8 steel, about half of the yield strength
+BOLT129_ALLOW = 500.0  # MPa: class 12.9 socket-head screws (yield ~1080)
+
+
+def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
+    """Hand-calculated stresses for a g_land landing and full servo stall."""
+    log = ["strength (landing %.0f g, car %.2f kg, %.0f/%.0f F/R; servo stall 1.1 N m):" %
+           (g_land, mass, 100 * front_share, 100 - 100 * front_share)]
+    g = 9.81
+    Fr = mass * (1 - front_share) / 2 * g * g_land      # one rear wheel, N
+    Ff = mass * front_share / 2 * g * g_land            # one front wheel
+    def W_round(d):
+        return math.pi * d ** 3 / 32
+    def W_tube(D, d):
+        return math.pi * (D ** 4 - d ** 4) / (32 * D)
+    def W_rect(b, h):
+        return b * h * h / 6
+
+    def row(name, sigma, allow, note=""):
+        sf = allow / sigma if sigma > 0 else 99
+        log.append("   %-46s %6.1f MPa  (allow %3.0f, SF %4.1f)%s%s" %
+                   (name, sigma, allow, sf, "  <- WEAK" if sf < 1.5 else "", note))
+    # rear axle shaft (purchased, 3 mm steel) at the outer bearing
+    lever = REAR_WHEEL_Y + RIM_CENTRE_OFF - (AXLE_BRG_Y[3] + AXLE_BRG_T / 2)
+    row("rear axle 3 mm at the outer bearing", Fr * lever / W_round(AXLE_D), 450.0,
+        "  (hardened steel; wheel load %.0f N x %.0f mm)" % (Fr, lever))
+    # housing tube at the chamber
+    lever = REAR_WHEEL_Y - CH_Y1
+    row("housing tube at the chamber (one half)", Fr * lever / (W_tube(2 * TUBE_R, AXLE_BRG_D) / 2), PETG_ALLOW)
+    # rear shock force and the tower
+    mr = 0.52
+    Fs = Fr / mr
+    d = vnorm(vsub(RSH_BOT, RSH_TOP))
+    row("rear tower pillar root (shock %.0f N)" % Fs, abs(d[0]) * Fs * (RSH_TOP[2] - FZ) /
+        W_rect(RT_Y1 - RT_Y0, RT_X1 - RT_X0), PETG_ALLOW)
+    row("rear shock bolt M3 (double shear)", Fs / (2 * math.pi * 2.4 ** 2 / 4), BOLT_ALLOW)
+    # lower links: traction (mu 1) + braking through the eye bolts
+    Ft = mass * (1 - front_share) * g * 1.0
+    row("lower-link rod-end bolt M3 (2x shear, traction)", Ft / (2 * math.pi * 2.4 ** 2 / 4), BOLT_ALLOW)
+    # A-frame rod end: side force (1 g cornering on the rear axle)
+    Fy = mass * (1 - front_share) * g * 1.5
+    row("A-frame apex M4 stud (side %.0f N, 6 mm lever)" % Fy, Fy * 6.0 / W_round(3.14), BOLT_ALLOW)
+    # front
+    Fsf = Ff / 0.59
+    row("front lower arm leg at the shock stud", Ff * (F_LO[1] - F_SB[1]) / W_rect(7.0, 8.0), PETG_ALLOW)
+    row("front hinge pin M3 (bending between blocks)", Fsf / 2 * 4.0 / W_round(2.4), BOLT_ALLOW)
+    row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(3.5, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
+    kp_span = sum(F_KP_PLATES[1]) / 2 - sum(F_KP_PLATES[0]) / 2
+    Fkp = Ff * (AXLE_Z + (F_W[1] - kp_at(0.0)[1])) / kp_span
+    row("kingpin shoulder screw d4 (shear, %.0f N)" % Fkp, Fkp / (math.pi * 4.0 ** 2 / 4), BOLT_ALLOW)
+    depth = F_KP_PLATES[0][1] - (F_LO[2] - 5.5)
+    row("C-hub lower block at the ears (17 x %.1f)" % depth,
+        Ff * (kp_at(sum(F_KP_PLATES[0]) / 2)[1] - F_LO[1]) / W_rect(17.0, depth), PETG_ALLOW)
+    row("knuckle M5 stub axle (bending)", Ff * (F_W[1] - KNUCKLE_Y1 + 0.5) / W_round(4.1), BOLT_ALLOW)
+    # steering: servo stall into one arm
+    Fst = 1.08e3 / HORN_X
+    row("steering arm root 8 x 9 (stall %.0f N)" % Fst, Fst * F_ARM_L / W_rect(9.0, 8.0), PETG_ALLOW)
+    row("tie-rod M3 12.9 screw on the steering arm (single)",
+        Fst * (RE_BALL_W / 2 + ARM_RISER + 0.3) / W_round(RE_BOLT_CORE), BOLT129_ALLOW)
+    row("tie-rod M3 screw on the yoke (double shear)", Fst / (2 * math.pi * RE_BOLT_CORE ** 2 / 4), BOLT_ALLOW)
+    row("yoke web %.0f x %.0f" % (YOKE_WEB_W, YOKE_WEB_T),
+        Fst / 2 * (YOKE_TOP[0] - YOKE_BOT[1]) / W_rect(YOKE_WEB_W, YOKE_WEB_T), PETG_ALLOW)
+    lever = (HORN_Z[0] + YOKE_TOP[0]) / 2 - (HORN_EYE_Z[0] + HORN_EYE_Z[1]) / 2
+    log.append("   servo output shaft side load %.0f N at %.0f mm below the horn (%.0f N mm): "
+               "use the metal-gear MG996R and an aluminium horn" % (Fst, lever, Fst * lever))
+    return log
 
 
 # =====================================================================================
 # DERIVED GEOMETRY
 # =====================================================================================
-def kingpin_at(z, s=1):
-    """Point on the steering axis (through LBJ and UBJ) at height z."""
-    t = (z - LBJ[2]) / (UBJ[2] - LBJ[2])
-    return (LBJ[0] + t * (UBJ[0] - LBJ[0]), s * (LBJ[1] + t * (UBJ[1] - LBJ[1])), z)
-
-
-def steer_arm_tip(s=1):
-    """Tie-rod ball on the knuckle arm: forward and outward by the Ackermann angle."""
-    kp = kingpin_at(STEER_Z, 1)
-    a = math.atan2(kp[1], WB)          # lines through the arm tips meet at the rear axle centre
-    return (kp[0] + STEER_ARM_L * math.cos(a), s * (kp[1] + STEER_ARM_L * math.sin(a)), STEER_Z)
-
-
-def horn_pt(s=1):
-    return (SERVO_SPLINE_X, s * HORN_R, STEER_Z - 2.0)
-
-
 def servo_case_y():
-    """Y range of the (transverse) servo case, ears not included."""
     a = -SERVO_SIDE * SERVO_SPLINE_END
     b = a + SERVO_SIDE * SERVO_L
     return min(a, b), max(a, b)
 
 
 def servo_holes():
-    """(x, y) of the four ear screw holes."""
     y0, y1 = servo_case_y()
     cy = (y0 + y1) / 2
-    return [(SERVO_SPLINE_X + dx, cy + dy) for dx in (-SERVO_HOLE_W / 2, SERVO_HOLE_W / 2)
+    return [(SPLINE_X + dx, cy + dy) for dx in (-SERVO_HOLE_W / 2, SERVO_HOLE_W / 2)
             for dy in (-SERVO_HOLE_PITCH / 2, SERVO_HOLE_PITCH / 2)]
 
 
 def sonar_pcb_x():
-    """Front face of the HC-SR04 PCB (the cans stick out forward from it), before the tilt."""
     return SONAR_X - SONAR_CAN_L
 
 
 def sonar_pt(p):
-    """Tilt a point of the level sensor/holder model about the can-face centre line."""
     t = math.radians(SONAR_TILT_DEG)
     dx, dz = p[0] - SONAR_X, p[2] - SONAR_Z
     return (SONAR_X + dx * math.cos(t) - dz * math.sin(t), p[1], SONAR_Z + dx * math.sin(t) + dz * math.cos(t))
 
 
 def sonar_xf(temp):
-    """Tilt a temporary body modelled level (front face of the cans at SONAR_X) by SONAR_TILT_DEG."""
     m = adsk.core.Matrix3D.create()
     m.setToRotation(math.radians(SONAR_TILT_DEG), V3((0, -1, 0)), P3(SONAR_X, 0, SONAR_Z))
     tbm().transform(temp, m)
@@ -388,121 +877,28 @@ def sonar_xf(temp):
 
 
 def sonar_axis(s):
-    """Beam origin (can face centre) and direction for the transducer on side s."""
     t = math.radians(SONAR_TILT_DEG)
     return (SONAR_X, s * SONAR_CAN_Y, SONAR_Z), (math.cos(t), 0.0, math.sin(t))
 
 
-def sonar_tower_bolts():
-    return [(RT_X0 + 12.0, s * 14.0) for s in (-1, 1)]
+def floor_f_hw(x):
+    for xe, hw in FLOOR_F_HW:
+        if x <= xe:
+            return hw
+    return FLOOR_F_HW[-1][1]
 
 
-def ds_front():
-    """Driveshaft front end (towards the motor shaft)."""
-    p0 = (DS_REAR_X, PINION_Y, AXLE_Z)
-    p1 = (MOTOR_X0 - MOTOR_SHAFT_L, MOTOR_Y, MOTOR_Z)
-    d = vnorm(vsub(p1, p0))
-    return vadd(p0, vmul(d, DS_LEN))
+FLANGE_BOLTS = [(s * 22.0, z) for s in (-1, 1) for z in (44.0, 72.0)]     # (y, z) along X
+TOWER_BOLTS = [(x, s * 17.0) for x in (56.0, 76.0) for s in (-1, 1)]
+SPINE_BOLTS = [(x, s * 14.0) for x in (56.0, 76.0) for s in (-1, 1)]
+TAIL_BOLTS = [(-18.0, s * 12.0) for s in (-1, 1)]
+BULKHEAD_BOLTS = [(227.0, 15.0), (227.0, -15.0), (286.0, 15.0), (286.0, -15.0), (WB - 8.0, 0.0), (WB + 6.0, 0.0)]
+MAST_BOLTS = [(CRADLE_X1 - 2.0, s * 10.0) for s in (-1, 1)]
 
 
 # =====================================================================================
 # PRINTED PARTS
 # =====================================================================================
-def part_chassis(half):
-    """Floor plate with battery cradle (rear half) or motor saddles + bumper (front half)."""
-    x0, x1 = (CRADLE_X0, SPLIT_X) if half == "rear" else (SPLIT_X, FRONT_X1)
-    pieces = []
-
-    def floor(xa, xb, hw):
-        xa, xb = max(xa, x0), min(xb, x1)
-        if xb > xa:
-            pieces.append(box(xa, xb, -hw, hw, FLOOR_Z, FZ))
-
-    floor(CRADLE_X0, 46, CRADLE_HALF_W)
-    floor(46, 180, 62.0)
-    floor(180, 205, 30.0)      # front tyres sweep in to |y| ~34 at 30 deg lock
-    floor(205, FRONT_X1, 18.0)
-    # side rails (stiffness) on the wide middle part
-    for s in (-1, 1):
-        if x1 > 52 and x0 < 176:
-            pieces.append(box(max(52, x0), min(176, x1), s * 59.0, s * 62.0, FZ, FZ + 7))
-        if x0 < 46:
-            pieces.append(box(max(-13, x0), min(46, x1), s * 45.5, s * 48.5, FZ, FZ + 7))
-    # longitudinal ribs beside the driveline (kept clear of the deck and saddles)
-    for s in (-1, 1):
-        for xa, xb in ((20, DECK_X0), (DECK_X1, 145)):
-            if xb > x0 and xa < x1:
-                yy = 20.0
-                pieces.append(box(max(xa, x0), min(xb, x1), s * yy, s * (yy + 3), FZ, FZ + 5))
-    body = U(*pieces)
-    cuts = []
-
-    if half == "rear":
-        # ---- battery cradle ---------------------------------------------------------
-        cr = []
-        cr.append(box(CRADLE_X0, CRADLE_X0 + 6, -CRADLE_HALF_W, CRADLE_HALF_W, FZ, FZ + 33))   # rear wall + bumper
-        cr.append(box(CRADLE_X1 - 3, CRADLE_X1, -CRADLE_HALF_W, CRADLE_HALF_W, FZ, FZ + 35))   # front wall
-        for s in (-1, 1):
-            cr.append(box(CRADLE_X0, CRADLE_X1, s * (CRADLE_HALF_W - 3), s * CRADLE_HALF_W, FZ, FZ + 29))
-        stem_bot = BAT_Z - BAT_STEM[1] / 2
-        for ya, yb in ((-40, -22), (-8, 12)):          # saddles under the stem
-            cr.append(box(BAT_X - 21, BAT_X + 21, ya, yb, FZ, stem_bot))
-        body = U(body, *cr)
-        cuts.append(battery_envelope(grow=0.6))
-        # strap slots (hook-and-loop strap over the battery), spring-contact slots, switch
-        for y in (-22.0, 22.0):
-            cuts.append(box(CRADLE_X0 - 1, CRADLE_X0 + 7, y - 11, y + 11, FZ + 1, FZ + 4))
-            cuts.append(box(CRADLE_X1 - 4, CRADLE_X1 + 1, y - 11, y + 11, FZ + 1, FZ + 4))
-        for x in (BAT_X - 13, BAT_X + 13):
-            cuts.append(box(x - 3.6, x + 3.6, -CRADLE_HALF_W - 1, -CRADLE_HALF_W + 4, stem_bot + 1, stem_bot + 9))
-        cuts.append(box(CRADLE_X0 - 1, CRADLE_X0 + 7, -32 - 6.6, -32 + 6.6, FZ + 12, FZ + 31.5))   # rocker switch 13x19
-        # rear tower feet
-        for x in (RT_X0 - 3.0, RT_X1 + 3.0):
-            for s in (-1, 1):
-                cuts.append(vhole(x, s * 41.0, FLOOR_Z, FZ, M3_CLR))
-                cuts.append(nut_from_below(x, s * 41.0))
-    else:
-        # ---- motor saddles ------------------------------------------------------------
-        sad = []
-        for xa in (MOTOR_X0 + 3, MOTOR_X0 + MOTOR_L - 9):
-            sad.append(box(xa, xa + 6, MOTOR_Y - 28, MOTOR_Y + 28, FZ, MOTOR_Z))
-        body = U(body, *sad)
-        cuts.append(cyl((MOTOR_X0 - 5, MOTOR_Y, MOTOR_Z), (MOTOR_X0 + MOTOR_L + 5, MOTOR_Y, MOTOR_Z),
-                        MOTOR_D / 2 + 0.25))
-        for xa in (MOTOR_X0 + 3, MOTOR_X0 + MOTOR_L - 9):
-            for s in (-1, 1):   # strap bolts: inserts in the saddle tops
-                cuts.append(vhole(xa + 3, MOTOR_Y + s * 24.0, MOTOR_Z - 8, MOTOR_Z, M3_INS))
-        # ---- front bumper (guards the servo; the sonar now looks out of the windscreen) -----
-        body = U(body, rrect_z(FRONT_X1 - 8, FRONT_X1, -30, 30, FLOOR_Z, FZ + 18, 3))
-        # front bulkhead bolts
-        for x in (214.0, 248.0):
-            for s in (-1, 1):
-                cuts.append(vhole(x, s * 14.0, FLOOR_Z, FZ, M3_CLR))
-                cuts.append(nut_from_below(x, s * 14.0))
-    # deck / splice bolts (both halves)
-    for x in (93.0, 103.0, 118.0, 130.0):
-        if x0 < x < x1:
-            for s in (-1, 1):
-                cuts.append(vhole(x, s * 52.0, FLOOR_Z, FZ, M3_CLR))
-                cuts.append(nut_from_below(x, s * 52.0))
-    if half == "rear":
-        # body magnet post on the bumper, standing in front of the tail's lower edge
-        bx, by = BODY_POST_R
-        sx, sy, sr = BODY_POST_R_SEC
-        plane = body_underside_plane(bx, by, math.hypot(sx, sy) / 2 + 1)
-        post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, FLOOR_Z, plane[0] + 20, sr)
-        body = U(body, D(post, above_plane(bx, by, plane, 0.5)))
-        p0, n = plane_point(bx, by, plane, 0.5)
-        cuts.append(cyl(vsub(p0, vmul(n, MAGNET_T + 0.2)), vadd(p0, vmul(n, 1.0)), MAGNET_D / 2 + 0.15))
-    # weight-saving windows in the floor where nothing sits
-    for xa, xb in ((157.0, 193.0),):
-        if x0 < xa and xb < x1:
-            for s in (-1, 1):
-                cuts.append(rrect_z(xa, xb, s * 30 - 9, s * 30 + 9, FLOOR_Z - 1, FZ + 1, 4)
-                            if s > 0 else rrect_z(xa, xb, -39, -21, FLOOR_Z - 1, FZ + 1, 4))
-    return D(body, *cuts)
-
-
 def battery_envelope(grow=0.0):
     sw, sh, sr = BAT_STEM
     g = grow
@@ -516,286 +912,459 @@ def battery_envelope(grow=0.0):
     return out
 
 
-def rrect_y(cx, cz, w, h, r, y0, y1):
-    parts = [box(cx - w / 2 + r, cx + w / 2 - r, y0, y1, cz - h / 2, cz + h / 2),
-             box(cx - w / 2, cx + w / 2, y0, y1, cz - h / 2 + r, cz + h / 2 - r)]
-    for sx in (-1, 1):
-        for sz in (-1, 1):
-            x, z = cx + sx * (w / 2 - r), cz + sz * (h / 2 - r)
-            parts.append(cyl((x, y0, z), (x, y1, z), r))
-    return U(*parts)
-
-
-def part_deck():
-    """Electronics deck: splices the two chassis halves; 10 mm grid of M3 holes for any board."""
-    body = box(DECK_X0, DECK_X1, -DECK_HALF_W, DECK_HALF_W, FZ, FZ + DECK_T)
-    cuts = []
-    for x in (93.0, 103.0, 118.0, 130.0):
+def part_floor_rear():
+    """Rear floor: seat of the rear tower (4 countersunk screws into inserts in the tower feet),
+    battery cradle with the driveshaft tunnel underneath, front wall = flange to the front floor."""
+    x0, x1 = FLOOR_R_X0, CRADLE_X1
+    hw = CRADLE_HALF_W
+    parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
+             box(CRADLE_X0, x1, -hw, hw, FLOOR_Z, FZ),
+             box(CRADLE_X0, CRADLE_X0 + 3, -hw, hw, FZ, CRADLE_TOP),                   # rear wall
+             box(x1 - 4, x1, -hw, hw, FZ, CRADLE_TOP)]                                 # front wall / flange
+    for s in (-1, 1):
+        parts.append(box(CRADLE_X0, x1, s * (hw - 3), s * hw, FZ, CRADLE_TOP - 8))     # side walls
+        for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
+            ya, yb = (TUNNEL_Y[1], hw - 3) if s > 0 else (-hw + 3, TUNNEL_Y[0])
+            parts.append(box(xa, xb, ya, yb, FZ, BAT_Z))
+    body = U(*parts)
+    stem_bot = BAT_Z - BAT_STEM[1] / 2
+    cuts = [battery_envelope(grow=0.6),
+            box(CRADLE_X0 - 1, x1 - 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),       # tunnel
+            box(CRADLE_X0 - 1, CRADLE_X0 + 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),
+            hole_x(MOTOR_Y, MOTOR_Z, x1 - 5, x1 + 1, 2 * 7.5)]                              # coupler
+    # strap slots (two 20 mm hook-and-loop straps over the battery, under the floor)
+    for xs in (CRADLE_X0 + 3.5, x1 - 7.5):
         for s in (-1, 1):
-            cuts.append(vhole(x, s * 52.0, FZ, FZ + DECK_T, M3_CLR))
-    x = DECK_X0 + 6
-    while x < DECK_X1 - 5:
-        y = -DECK_HALF_W + 6
-        while y < DECK_HALF_W - 5:
-            if abs(y) > 14 and abs(abs(y) - 52.0) > 4 and abs(x - 93.0) > 3 and abs(x - 103.0) > 3:
-                cuts.append(vhole(x, y, FZ, FZ + DECK_T, 3.2))
-            y += 10.0
-        x += 10.0
-    cuts.append(rrect_z(DECK_X0 + 8, DECK_X1 - 8, -9, 9, FZ - 1, FZ + DECK_T + 1, 4))   # driveline clearance window
+            cuts.append(box(xs, xs + 3, s * 14, s * 36, FLOOR_Z - 1, FZ + 1))
+    # battery contact slots in the side wall at the stem end
+    for x in (BAT_X - 13, BAT_X + 13):
+        cuts.append(box(x - 3.6, x + 3.6, -hw - 1, -hw + 4, stem_bot + 1, stem_bot + 9))
+    # the rear tower's lower-link clevises reach into the cradle's rear wall
+    for s in (-1, 1):
+        cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 3.5, s * (RT_Y0 - 0.5), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + EAR_T + 0.5),
+                        RLL_CHAS[2] - 6.5, RLL_CHAS[2] + 10.5))
+    # rear tower: countersunk screws from below into the tower feet
+    for x, y in TOWER_BOLTS:
+        cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
+    # flange bolts (along X) into inserts in the front wall, sonar mast inserts on top
+    for y, z in FLANGE_BOLTS:
+        cuts.append(cyl((x1 - 4.5, y, z), (x1 + 0.5, y, z), M3_INS / 2))
+    for x, y in MAST_BOLTS:
+        cuts.append(insert_down(x, y, CRADLE_TOP))
+    # lightening windows in the side walls
+    for s in (-1, 1):
+        for xa, xb in ((100.0, 112.0), (120.0, 132.0)):
+            cuts.append(box(xa, xb, s * (hw - 4), s * (hw + 1), FZ + 8, CRADLE_TOP - 16))
     return D(body, *cuts)
 
 
-def part_bridge():
-    """Small deck over the driveshaft for the Nano, nRF24 and the MPU-6050 (near the CG)."""
-    x0, x1, z0 = 96.0, 128.0, 52.0
-    body = rrect_z(x0, x1, -13, 13, z0, z0 + 3, 4)
-    legs = []
-    for x in (x0 + 2, x1 - 2):
+def part_floor_front():
+    """Front floor: flange to the battery cradle, motor saddles, seat of the front bulkhead
+    (6 countersunk screws), keel between the lower arms, front bumper."""
+    x0 = CRADLE_X1
+    parts = [box(x0, x0 + FLANGE_T, -FLOOR_F_HW[0][1], FLOOR_F_HW[0][1], FZ, CRADLE_TOP)]
+    xa = x0
+    for xe, hw in FLOOR_F_HW:
+        xb = min(xe, FRONT_X1)
+        if xb > xa:
+            parts.append(box(xa, xb, -hw, hw, FLOOR_Z, FZ))
+        xa = xb
+    for s in (-1, 1):   # flange gussets
+        parts.append(bar((x0 + FLANGE_T, s * 27.0, FZ + 30), (x0 + 30, s * 27.0, FZ), 3.0, 4.0))
+    for xs in STRAP_X:
+        parts.append(box(xs, xs + 6, MOTOR_Y - 28, MOTOR_Y + 28, FZ, MOTOR_Z))
+    parts.append(rrect_z(FRONT_X1 - 7, FRONT_X1, -22, 22, FLOOR_Z, 66.0, 3))                  # bumper
+    for s in (-1, 1):
+        parts.append(bar((FRONT_X1 - 7, s * 19.0, 62.0), (FRONT_X1 - 11, s * 19.0, FZ), 4.0, 5.0))
+    body = U(*parts)
+    cuts = [cyl((STRAP_X[0] - 1, MOTOR_Y, MOTOR_Z), (STRAP_X[1] + 7, MOTOR_Y, MOTOR_Z), MOTOR_D / 2 + 0.25),
+            hole_x(MOTOR_Y, MOTOR_Z, x0 - 1, x0 + FLANGE_T + 1, 2 * 7.5)]
+    for y, z in FLANGE_BOLTS:
+        cuts.append(hole_x(y, z, x0 - 1, x0 + FLANGE_T + 1, M3_CLR))
+    for xs in STRAP_X:
         for s in (-1, 1):
-            legs.append(box(x - 2, x + 2, s * 9, s * 12.5, FZ + DECK_T, z0))
-    body = U(body, *legs)
-    cuts = [vhole(x0 + 16, 0, z0, z0 + 3, 2.6)]          # MPU-6050 centre screw
-    for x in (x0 + 5, x1 - 5):
-        for y in (-8.0, 0.0, 8.0):
-            cuts.append(vhole(x, y, z0, z0 + 3, 3.2))
+            cuts.append(insert_down(xs + 3, MOTOR_Y + s * 24.0, MOTOR_Z))
+    for x, y in BULKHEAD_BOLTS:
+        cuts.append(csk_from_below(x, y, FLOOR_Z, FLOOR_T + 1))
+    cuts.append(box(STRAP_X[1] + 10, 222.0, -10, 10, FLOOR_Z - 1, FZ + 1))        # lightening
+    for xa, xb in F_LA_BUSH:      # 0.6 mm reliefs: the arm legs' corners pass here at full droop
+        cuts.append(box(xa - 0.5, xb + 0.5, -11.0, 11.0, FZ - 0.6, FZ + 1))
     return D(body, *cuts)
 
 
 def part_motor_strap(i):
-    xa = (MOTOR_X0 + 3, MOTOR_X0 + MOTOR_L - 9)[i]
+    xa = STRAP_X[i]
     r_in, r_out = MOTOR_D / 2 + 0.25, MOTOR_D / 2 + 4.0
     ring = D(cyl((xa, MOTOR_Y, MOTOR_Z), (xa + 6, MOTOR_Y, MOTOR_Z), r_out),
              cyl((xa - 1, MOTOR_Y, MOTOR_Z), (xa + 7, MOTOR_Y, MOTOR_Z), r_in),
              box(xa - 1, xa + 7, MOTOR_Y - 30, MOTOR_Y + 30, MOTOR_Z - 30, MOTOR_Z))
-    ears = []
-    cuts = []
+    ears, cuts = [], []
     for s in (-1, 1):
         ears.append(box(xa, xa + 6, MOTOR_Y + s * 20, MOTOR_Y + s * 28, MOTOR_Z, MOTOR_Z + 4))
         cuts.append(vhole(xa + 3, MOTOR_Y + s * 24, MOTOR_Z, MOTOR_Z + 4, M3_CLR))
     return D(U(ring, *ears), *cuts)
 
 
-def part_rear_casing(which):
-    """Rigid rear axle casing, split on the axle plane. Holds 4 axle + 2 pinion bearings."""
+def part_rear_housing(which):
+    """Rear axle housing half ("upper" / "lower"), split on the axle plane. Bearing seats for the
+    4 axle bearings, cavities for the crown gear and the pinion head, bore for the pinion carrier.
+    Lower half: clevises for the lower-link rod ends (M3 bolts along Y). Upper half: ball-stud
+    bosses for the shocks (M3 inserts) and the clevis for the A-frame rod end (M3 bolt).
+    The halves are held by 8 M3 screws from below into inserts in the upper half."""
     zc = CASE_SPLIT_Z
-    solid = U(
-        cyl((0, -CASE_END_Y, AXLE_Z), (0, CASE_END_Y, AXLE_Z), TUBE_R),                  # axle tube
-        rrect_y(0, (CH_Z0 + CH_Z1) / 2, CH_X1 - CH_X0, CH_Z1 - CH_Z0, 5, CH_Y0, CH_Y1),  # gear chamber
-        cyl((0, PINION_Y, AXLE_Z), (SNOUT_X1, PINION_Y, AXLE_Z), 7.0),                    # pinion snout
-        box(-3.0, 9.0, -RLL_AXLE[1] - 8.5, -RLL_AXLE[1] - 3.75, RLL_AXLE[2] - 6, zc),       # lower link ears
-        box(-3.0, 9.0, RLL_AXLE[1] + 3.75, RLL_AXLE[1] + 8.5, RLL_AXLE[2] - 6, zc),
-    )
+    solid = U(cyl((0, -CASE_END_Y, AXLE_Z), (0, CASE_END_Y, AXLE_Z), TUBE_R),
+              rrect_y(0, (CH_Z0 + CH_Z1) / 2, CH_X1 - CH_X0, CH_Z1 - CH_Z0, 5, CH_Y0, CH_Y1))
     for s in (-1, 1):
-        # rear shock ball-stud bosses (studs point forward)
-        solid = U(solid, cyl((4, s * RSH_BOT[1], RSH_BOT[2]), (RSH_BOT[0] - 7.5, s * RSH_BOT[1], RSH_BOT[2]), 5.0),
-                  box(0, RSH_BOT[0] - 7.5, s * RSH_BOT[1] - 5, s * RSH_BOT[1] + 5, zc, RSH_BOT[2]))
-        # clamp-bolt flanges at the tube ends
-        for x in (-10.0, 10.0):
-            solid = U(solid, box(x - 3.5, x + 3.5, s * 43.5, s * 50.5, zc - 6, zc + 6))
-    # wishbone ball-joint boss on top
-    solid = U(solid, cyl((RAF_APEX[0], RAF_APEX[1], CH_Z1 - 2), (RAF_APEX[0], RAF_APEX[1], RAF_APEX[2] - RODEND_EYE_T / 2 - 0.3), 5.0))
+        g = RLL_GAP[0] / 2
+        for ya, yb in ((RLL_AXLE[1] - g - EAR_T, RLL_AXLE[1] - g), (RLL_AXLE[1] + g, RLL_AXLE[1] + g + EAR_T)):
+            solid = U(solid, ear_y(RLL_AXLE[0], RLL_AXLE[2], s * ya, s * yb, 6.0, zc, x0=-1.0))
+        solid = U(solid,
+                  cyl((RSH_BOT[0], s * 26.0, RSH_BOT[2]), (RSH_BOT[0], s * (RSH_BOT[1] - BALLSTUD_OFF), RSH_BOT[2]), 5.0),
+                  box(RSH_BOT[0] - 5, RSH_BOT[0] + 5, s * 26.0, s * (RSH_BOT[1] - BALLSTUD_OFF), zc, RSH_BOT[2]))
+        for x, y in TUBE_BOLTS:
+            if y * s > 0:
+                solid = U(solid, box(x - 3.5, x + 3.5, y - 3.0, y + 3.0, zc - 6, zc + 6))
+    g = CLEVIS_GAP / 2
+    for ya, yb in ((-g - EAR_T, -g), (g, g + EAR_T)):
+        solid = U(solid, ear_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] + ya, RAF_APEX[1] + yb, 6.0))
+        solid = U(solid, box(RAF_APEX[0] - 6, RAF_APEX[0] + 6, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, RAF_APEX[2]))
 
-    cuts = []
-    # axle bore + bearing seats
-    cuts.append(cyl((0, -CASE_END_Y - 1, AXLE_Z), (0, CASE_END_Y + 1, AXLE_Z), AXLE_D / 2 + 0.6))
+    cuts = [cyl((0, -CASE_END_Y - 1, AXLE_Z), (0, CASE_END_Y + 1, AXLE_Z), AXLE_D / 2 + 0.6)]
     for y in AXLE_BRG_Y:
         cuts.append(cyl((0, y, AXLE_Z), (0, y + AXLE_BRG_T + 0.1, AXLE_Z), AXLE_BRG_D / 2 + 0.05))
-    # crown gear + hub cavity, pinion head cavity, pinion bearings, shaft bore
     cuts.append(cyl((0, CROWN_Y - CROWN_T / 2 - 1.5, AXLE_Z), (0, CROWN_Y + CROWN_T / 2 + 1.0, AXLE_Z), CROWN_D / 2 + 1.5))
     cuts.append(cyl((0, CROWN_HUB[0], AXLE_Z), (0, CROWN_HUB[1] + 0.5, AXLE_Z), CROWN_HUB[2] / 2 + 1.0))
-    cuts.append(cyl((PINION_TIP_X - 1.5, PINION_Y, AXLE_Z), (PIN_BRG_X[0], PINION_Y, AXLE_Z), 5.0))
-    for x in PIN_BRG_X:
-        cuts.append(cyl((x, PINION_Y, AXLE_Z), (x + PIN_BRG_T + 0.1, PINION_Y, AXLE_Z), PIN_BRG_D / 2 + 0.05))
-    cuts.append(cyl((PIN_BRG_X[0], PINION_Y, AXLE_Z), (SNOUT_X1 + 1, PINION_Y, AXLE_Z), 2.4))
-    # lower link bolts (M3 along Y; nut outside)
+    cuts.append(cyl((PINION_TIP_X - 1.5, PINION_Y, AXLE_Z), (CARRIER_X0 + 0.5, PINION_Y, AXLE_Z), 5.0))
+    cuts.append(cyl((CARRIER_X0 - 0.5, PINION_Y, AXLE_Z), (CH_X1 + 1, PINION_Y, AXLE_Z), CARRIER_R + 0.2))
+    for y, z in CARRIER_SCREWS:
+        cuts.append(cyl((CH_X1 - 6, y, z), (CH_X1 + 0.5, y, z), M3_INS / 2))
     for s in (-1, 1):
-        cuts.append(cyl((RLL_AXLE[0], s * (RLL_AXLE[1] - 4), RLL_AXLE[2]), (RLL_AXLE[0], s * (RLL_AXLE[1] + 10), RLL_AXLE[2]), M3_CLR / 2))
-        cuts.append(hexprism((RLL_AXLE[0], s * (RLL_AXLE[1] + 6.0), RLL_AXLE[2]), (RLL_AXLE[0], s * (RLL_AXLE[1] + 10), RLL_AXLE[2]), M3_NUT_AF))
-        # shock ball stud thread (M3, along X)
-        cuts.append(cyl((2, s * RSH_BOT[1], RSH_BOT[2]), (RSH_BOT[0] - 7, s * RSH_BOT[1], RSH_BOT[2]), M3_TAP / 2))
-        # clamp bolts (vertical) + nut pockets at the bottom
-        for x in (-10.0, 10.0):
-            cuts.append(cyl((x, s * 47.0, zc - 7), (x, s * 47.0, zc + 7), M3_CLR / 2))
-            cuts.append(hexprism((x, s * 47.0, zc - 7), (x, s * 47.0, zc - 3.5), M3_NUT_AF))
-    # chamber clamp bolts
-    for x, y in ((-8.0, -7.5), (8.0, -7.5), (-8.0, 23.0), (8.0, 23.0)):
-        cuts.append(cyl((x, y, CH_Z0 - 1), (x, y, CH_Z1 + 1), M3_CLR / 2))
-        cuts.append(hexprism((x, y, CH_Z0 - 1), (x, y, CH_Z0 + M3_NUT_T + 0.4), M3_NUT_AF))
-        cuts.append(cyl((x, y, CH_Z1 - 2.5), (x, y, CH_Z1 + 1), 3.2))                     # head counterbore
-    # wishbone ball-joint bolt: heat-set insert from the top
-    cuts.append(cyl((RAF_APEX[0], RAF_APEX[1], CH_Z1 - 6), (RAF_APEX[0], RAF_APEX[1], RAF_APEX[2]), M3_INS / 2))
+        cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (RLL_AXLE[1] - 9), s * (RLL_AXLE[1] + 9), M3_CLR))
+        cuts.append(hole_y(RSH_BOT[0], RSH_BOT[2], s * (RSH_BOT[1] - BALLSTUD_OFF - 6), s * (RSH_BOT[1] - BALLSTUD_OFF + 0.5), M3_INS))
+    cuts.append(hole_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - 10, RAF_APEX[1] + 10, RE_BOLT_CLR))
+    for x, y in CASE_BOLTS:
+        cuts += [vhole(x, y, CH_Z0 - 1, zc, M3_CLR), insert_up(x, y, zc),
+                 cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), M3_HEAD_D / 2 + 0.3)]
+    for x, y in TUBE_BOLTS:
+        cuts += [vhole(x, y, zc - 7, zc, M3_CLR), insert_up(x, y, zc),
+                 cyl((x, y, zc - 7), (x, y, zc - 3), M3_HEAD_D / 2 + 0.3)]
     solid = D(solid, *cuts)
     half = box(-40, 40, -60, 60, zc, 90) if which == "upper" else box(-40, 40, -60, 60, 0, zc)
-    tbm().booleanOperation(solid, half, INTER)
-    return solid
+    return I(solid, half)
 
 
-def part_rear_tower():
-    """Two pillars + top bar: rear shock tops, wishbone hinge, lower link chassis mounts."""
-    parts = []
-    for s in (-1, 1):
-        ya, yb = s * RT_Y0, s * RT_Y1
-        parts.append(box(RT_X0, RT_X1, ya, yb, FZ, RT_TOP))
-        parts.append(box(RT_X0 - 6, RT_X1 + 6, ya, yb, FZ, FZ + 4))                    # foot
-        parts.append(box(RSH_TOP[0] - 6, RT_X0, s * (RSH_TOP[1] + 3.2), s * (RSH_TOP[1] + 7.2), RSH_TOP[2] - 7, RSH_TOP[2] + 6))  # shock ear
-        parts.append(cyl((RLL_CHAS[0], s * RT_Y0, RLL_CHAS[2]), (RLL_CHAS[0], s * (RLL_CHAS[1] + RODEND_EYE_T / 2 + 0.3), RLL_CHAS[2]), 5.0))
-    parts.append(box(RT_X0 + 4, RT_X1 - 4, -RT_Y1, RT_Y1, RT_TOP - 8, RT_TOP))           # top bar
-    parts.append(box(RT_X1 - 6, RT_X1, -RT_Y1, RT_Y1, RT_TOP - 30, RT_TOP))              # top bar web
-    body = U(*parts)
-    cuts = []
-    for s in (-1, 1):
-        cuts.append(cyl((RAF_HX, s * (RT_Y0 - 1), RAF_HZ), (RAF_HX, s * (RT_Y1 + 1), RAF_HZ), M3_CLR / 2))
-        cuts.append(cyl((RSH_TOP[0], s * (RSH_TOP[1] + 2), RSH_TOP[2]), (RSH_TOP[0], s * (RSH_TOP[1] + 8), RSH_TOP[2]), M3_CLR / 2))
-        cuts.append(cyl((RLL_CHAS[0], s * (RLL_CHAS[1]), RLL_CHAS[2]), (RLL_CHAS[0], s * (RT_Y1 + 1), RLL_CHAS[2]), M3_CLR / 2))
-        cuts.append(hexprism((RLL_CHAS[0], s * (RT_Y1 - 3), RLL_CHAS[2]), (RLL_CHAS[0], s * (RT_Y1 + 1), RLL_CHAS[2]), M3_NUT_AF))
-        for x in (RT_X0 - 3.0, RT_X1 + 3.0):
-            cuts.append(vhole(x, s * 41.0, FZ, FZ + 4, M3_CLR))
-        # lightening window in each pillar
-        cuts.append(box(RT_X0 + 5, RT_X1 - 5, s * (RT_Y0 - 1), s * (RT_Y1 + 1), 34.0, 56.0))
-        cuts.append(box(RT_X0 + 5, RT_X1 - 5, s * (RT_Y0 - 1), s * (RT_Y1 + 1), 72.0, 112.0))
-    for x, y in sonar_tower_bolts():                               # sonar bracket inserts
-        cuts.append(vhole(x, y, RT_TOP - 8, RT_TOP, M3_INS))
+def part_pinion_carrier():
+    """Pinion carrier: both pinion bearings in one part, spigot in the housing bore, 4 M3 screws
+    into inserts in the chamber front wall (shim washers under the flange set the gear mesh)."""
+    y, z = PINION_Y, AXLE_Z
+    body = U(cyl((CARRIER_X0, y, z), (CH_X1, y, z), CARRIER_R),
+             rrect_x(CH_X1, CARRIER_X1, y - CARRIER_HALF, y + CARRIER_HALF, z - CARRIER_HALF, z + CARRIER_HALF, 3.0))
+    cuts = [cyl((CARRIER_X0 - 1, y, z), (PIN_BRG_X[0] + PIN_BRG_T + 0.1, y, z), PIN_BRG_D / 2 + 0.05),
+            cyl((PIN_BRG_X[0], y, z), (PIN_BRG_X[1], y, z), 2.6),
+            cyl((PIN_BRG_X[1], y, z), (CARRIER_X1 + 1, y, z), PIN_BRG_D / 2 + 0.05),
+            cyl((0, CROWN_Y - CROWN_T / 2 - 1.5, AXLE_Z), (0, CROWN_Y + CROWN_T / 2 + 1.0, AXLE_Z), CROWN_D / 2 + 1.5)]
+    for yy, zz in CARRIER_SCREWS:
+        cuts.append(hole_x(yy, zz, CH_X1 - 1, CARRIER_X1 + 1, M3_CLR))
     return D(body, *cuts)
 
 
-def part_rear_wishbone():
-    """Upper A-frame: hinge tube on the rear tower, M4 rod end at the apex on the axle casing."""
+def part_rear_tower():
+    """Two pillars + top bar on the rear floor (4 inserts in the feet). Carries the A-frame hinge
+    pin, the shock eyes (double shear: pillar + outer ear) and the lower links' rod ends
+    (double shear: pad on the pillar + outer ear). The spine bolts on top."""
+    parts = []
+    for s in (-1, 1):
+        parts.append(box(RT_X0, RT_X1, s * RT_Y0, s * RT_Y1, FZ, RT_TOP))
+        parts.append(box(RT_X0, RT_X1, s * 12.0, s * RT_Y0, FZ, FZ + 5))                   # foot
+        # shock eye: outer ear + bridges in front and above the eye
+        sy = RSH_TOP[1]
+        ya, yb = sy + 3.3, sy + 3.3 + EAR_T          # eye 6 wide; spacer tube between it and the pillar
+        parts.append(ear_y(RSH_TOP[0], RSH_TOP[2], s * ya, s * yb, 6.0, RT_TOP + 3))
+        parts.append(box(RSH_TOP[0] + 6, RSH_TOP[0] + 12, s * RT_Y1, s * yb, RSH_TOP[2] - 8, RT_TOP + 3))
+        parts.append(box(RSH_TOP[0] - 6, RSH_TOP[0] + 12, s * RT_Y1, s * yb, RT_TOP, RT_TOP + 3))
+        # lower-link rod end: pad on the pillar (inner ear), outer ear, bridge above the eye
+        lx, lz = RLL_CHAS[0], RLL_CHAS[2]
+        y_in, y_out = RLL_CHAS[1] - RLL_GAP[1] / 2, RLL_CHAS[1] + RLL_GAP[1] / 2
+        parts.append(cyl((lx, s * RT_Y0, lz), (lx, s * RT_Y1, lz), 6.0))
+        parts.append(ear_y(lx, lz, s * (RT_Y1 - 0.5), s * y_in, 6.0, lz + 10))
+        parts.append(ear_y(lx, lz, s * y_out, s * (y_out + EAR_T), 6.0, lz + 10))
+        parts.append(box(lx - 6, lx + 6, s * RT_Y1, s * (y_out + EAR_T), lz + 6, lz + 10))
+    parts.append(box(RT_X0 + 2, RT_X1 - 2, -RT_Y1, RT_Y1, RT_TOP_Z0, RT_TOP))                # top bar
+    body = U(*parts)
+    cuts = []
+    for s in (-1, 1):
+        cuts.append(hole_y(RAF_HX, RAF_HZ, s * (RT_Y0 - 1), s * (RT_Y1 + 1), M3_CLR))
+        cuts.append(hole_y(RSH_TOP[0], RSH_TOP[2], s * (RT_Y0 - 1), s * (RSH_TOP[1] + 9), M3_CLR))
+        cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + EAR_T + 1), M3_CLR))
+        cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 50.0, 64.0))   # windows
+        cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 80.0, 96.0))
+    for x, y in TOWER_BOLTS:
+        cuts.append(insert_up(x, y, FZ))
+    for x, y in SPINE_BOLTS:
+        cuts.append(insert_down(x, y, RT_TOP))
+    return D(body, *cuts)
+
+
+def part_a_frame():
+    """Upper link: hinge tube on an M3 pin between the tower pillars, M4 rod end at the apex
+    (on an M4 bolt used as a stud: head captured in the apex block, jam nut on the rod end)."""
     hx, hz, hy = RAF_HX, RAF_HZ, RAF_HY
-    ax0 = RAF_APEX[0] + RODEND_BALL_TO_END + M4_NUT_T + 0.5     # apex block rear face
-    ax1 = ax0 + 10.0
-    az = RAF_APEX[2]
-    apex = box(ax0, ax1, RAF_APEX[1] - 6, RAF_APEX[1] + 6, az - 5, az + 5)
+    ap = RAF_APEX
+    d = vnorm((hx - ap[0], 0.0, hz - ap[2]))
+    a0 = RE_BALL_TO_END + M4_NUT_T + 0.5
+    c = vadd(ap, vmul(d, a0 + 6.0))
+    blk = obox(c, d, (0, 1, 0), 12.0, 12.0, 10.0)
     tube = cyl((hx, -hy, hz), (hx, hy, hz), 4.75)
     arms = []
     for s in (-1, 1):
-        arms.append(bar((ax1 - 3, RAF_APEX[1] + s * 4, az), (hx, s * (hy - 4), hz), 7.0, 7.0))
-    body = U(apex, tube, *arms, bar((ax1, RAF_APEX[1], az), (hx, RAF_APEX[1], hz), 5.0, 6.0))
+        arms.append(bar(vadd(c, (0, s * 3.0, 0)), (hx, s * (hy - 4.0), hz), 7.0, 7.0))
+    body = U(blk, tube, *arms)
     cuts = [cyl((hx, -hy - 1, hz), (hx, hy + 1, hz), M3_CLR / 2),
-            cyl((ax0 - 1, RAF_APEX[1], az), (ax1 + 1, RAF_APEX[1], az), M4_CLR / 2),
-            hexprism((ax1 - M4_HEAD_T - 0.4, RAF_APEX[1], az), (ax1 + 1, RAF_APEX[1], az), M4_HEAD_AF)]
+            cyl(vadd(ap, vmul(d, a0 - 1)), vadd(ap, vmul(d, a0 + 13)), M4_CLR / 2),
+            hexprism(vadd(ap, vmul(d, a0 + 12 - M4_HEAD_T - 0.4)), vadd(ap, vmul(d, a0 + 13)), M4_HEAD_AF)]
+    return D(body, *cuts)
+
+
+def part_rear_spine():
+    """Electronics deck over the rear axle: bolted on the rear tower top (4 M3), two ribs
+    underneath; the tail hangs from its rear end. 10 mm grid of M3 holes for the boards."""
+    body = U(box(SPINE_X0, SPINE_X1, -SPINE_HW, SPINE_HW, SPINE_Z0, SPINE_Z1),
+             *[box(SPINE_X0, RT_X0 + 2, s * SPINE_RIB_Y[0], s * SPINE_RIB_Y[1], SPINE_RIB_Z0, SPINE_Z0)
+               for s in (-1, 1)])
+    cuts = [vhole(x, y, SPINE_Z0, SPINE_Z1, M3_CLR) for x, y in SPINE_BOLTS]
+    cuts += [vhole(x, y, SPINE_RIB_Z0, SPINE_Z1, M3_CLR) for x, y in TAIL_BOLTS]
+    x = SPINE_X0 + 6
+    while x < SPINE_X1 - 4:
+        y = -SPINE_HW + 4
+        while y < SPINE_HW - 3:
+            if all(math.hypot(x - bx, y - by) > 5 for bx, by in SPINE_BOLTS + TAIL_BOLTS) and \
+                    not (SPINE_RIB_Y[0] - 2 < abs(y) < SPINE_RIB_Y[1] + 2 and x < RT_X0 + 3):
+                cuts.append(vhole(x, y, SPINE_Z0, SPINE_Z1, 3.2))
+            y += 10.0
+        x += 10.0
+    return D(body, *cuts)
+
+
+def part_tail():
+    """Rear bumper on a sloping plate hung from the spine (2 M3 into inserts), with the body's
+    magnet post. Clear of the axle housing at full bump."""
+    bx0, bx1, bhw, bz0, bz1 = TAIL_BUMPER
+    flange = box(-25.0, -11.0, -16, 16, SPINE_RIB_Z0 - 4, SPINE_RIB_Z0)
+    plate = bar((-14.0, 0, SPINE_RIB_Z0 - 2), (bx1 + 2, 0, bz1 - 6), 28.0, 4.0)
+    gussets = [bar((-16.0, s * 12.0, SPINE_RIB_Z0 - 4), (bx1 + 3, s * 12.0, bz0 + 4), 3.0, 8.0)
+               for s in (-1, 1)]
+    bumper = rrect_z(bx0, bx1, -bhw, bhw, bz0, bz1, 4.0)
+    body = U(flange, plate, *gussets, bumper)
+    bx, by = BODY_POST_R
+    sx, sy, sr = BODY_POST_R_SEC
+    plane = body_underside_plane(bx, by, math.hypot(sx, sy) / 2 + 1)
+    post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, bz0, plane[0] + 20, sr)
+    body = U(body, D(post, above_plane(bx, by, plane, 0.5)))
+    p0, n = plane_point(bx, by, plane, 0.5)
+    cuts = [cyl(vsub(p0, vmul(n, MAGNET_T + 0.2)), vadd(p0, vmul(n, 1.0)), MAGNET_D / 2 + 0.15)]
+    cuts += [insert_down(x, y, SPINE_RIB_Z0) for x, y in TAIL_BOLTS]
     return D(body, *cuts)
 
 
 def part_front_bulkhead():
-    """Lower-arm hinge blocks, front shock tower, upper-link tab and servo hanger in one part."""
-    parts = [
-        box(208.0, 256.0, -17, 17, FZ, FZ + 4),                          # base
-        box(FT_X0, FT_X1, -18, 18, FZ, LA_PZ + 6),                       # rear hinge block
-        box(LA_X1 + 1.0, LA_X1 + 9.0, -18, 18, FZ, LA_PZ + 6),           # front hinge block
-        box(FT_X0, FT_X1, -20, 20, LA_PZ + 6, FSH_TOP[2] + 5),           # tower plate
-        box(FT_X1, SERVO_SPLINE_X - SERVO_W / 2 - 0.5, -13, 13,
-            SERVO_EAR_Z0 + SERVO_EAR_T, UL_IN[2] - RODEND_EYE_T / 2 - 0.3),  # tab under the upper-link balls
-    ]
-    # servo cage: the transverse servo hangs by its ears from two struts joined by a top bar
-    # that runs back to the tower plate
-    sx0, sx1 = SERVO_SPLINE_X - SERVO_W / 2, SERVO_SPLINE_X + SERVO_W / 2
+    """Front bulkhead on the front floor (6 inserts): three hinge blocks for the lower arms'
+    M3 pins, the shock hoop (eyes in double shear) with the body posts, the upper-link tower
+    (rod ends in double shear, M3 into inserts), and the servo cage."""
+    zb = F_LA[1] + 5.5
+    parts = []
+    for i, (xa, xb) in enumerate(F_HINGE_BLOCKS):
+        hw = 9.0 if i == 1 else 11.0      # the arm legs sweep beside the middle block
+        parts.append(box(xa, xb, -hw, hw, FZ, zb))
+    parts.append(box(F_LA_BUSH[1][0] - 0.3, F_LA_BUSH[1][1] + 0.3, -9, 9, F_LA[1] + 8.5, F_LA[1] + 12.5))
+    for s in (-1, 1):
+        parts.append(box(222.0, F_HINGE_BLOCKS[0][1], s * 10, s * 20, FZ, FZ + 5))      # rear tabs
+        parts.append(box(F_HINGE_BLOCKS[2][0] + 4, 292.0, s * 10, s * 20, FZ, FZ + 5))   # front tabs
+    # hoop: column + crossbar (two plates with the shock eyes between) + centre block
+    parts.append(box(HOOP_X[0], HOOP_X[1], -9, 9, FZ, HOOP_Z[1]))
+    for xa, xb in ((HOOP_X[0], HOOP_X[0] + 3.5), (HOOP_X[1] - 3.5, HOOP_X[1])):
+        parts.append(rrect_x(xa, xb, -29, 29, HOOP_Z[0], HOOP_Z[1], 4))
+    parts.append(box(HOOP_X[0], HOOP_X[1], -12.5, 12.5, HOOP_Z[0], HOOP_Z[1]))
+    # upper-link tower: two plates around the rod-end balls, bridged to the hoop
+    ux = F_UL_IN[0]
+    g = CLEVIS_GAP / 2
+    ul_top = F_UL_IN[2] + 7.0
+    for xa, xb in ((HOOP_X[1], ux - g), (ux + g, ux + g + 3.5)):
+        parts.append(box(xa, xb, -9, 9, FZ, ul_top))
+        parts.append(box(xa, xb, -12, 12, 50.0, ul_top))
+    parts.append(box(ux - g, ux + g, -9, 9, FZ, F_UL_IN[2] - RE_EYE_R - 1.5))
+    # servo cage: rear wall on the tower, ear shelves, side posts and a top bar
+    sx0, sx1 = SPLINE_X - SERVO_W / 2, SPLINE_X + SERVO_W / 2
     sy0, sy1 = servo_case_y()
-    ear_z1 = SERVO_EAR_Z0 + SERVO_EAR_T
-    top_z0, top_z1 = SERVO_Z0 + SERVO_H + 0.5, SERVO_Z0 + SERVO_H + 6.5
-    parts += [
-        rrect_z(sx0, sx1, sy0 - SERVO_EAR_L - 0.5, sy0 - 0.5, ear_z1, top_z1, 2),           # strut
-        rrect_z(sx0, sx1, sy1 + 0.5, sy1 + SERVO_EAR_L + 0.5, ear_z1, top_z1, 2),           # strut
-        rrect_z(sx0, sx1, sy0 - SERVO_EAR_L - 0.5, sy1 + SERVO_EAR_L + 0.5, top_z0, top_z1, 2),
-        box(FT_X0, sx0 + 1, -13, 13, top_z0, top_z1),                                     # back to the tower
-    ]
-    # tab -> strut on the spline side (beside the case end)
-    cy = sy0 - 0.5 if SERVO_SIDE > 0 else sy1 + 0.5
-    parts.append(box(sx0 - 1.5, sx0 + 1, -13 if SERVO_SIDE > 0 else 13, cy, ear_z1, UL_IN[2] - RODEND_EYE_T / 2 - 0.3))
-    for s in (-1, 1):   # shock outriggers
-        parts.append(box(FT_X1 - 2, FT_X1 + 5, s * 18, s * (FSH_TOP[1] + 6), FSH_TOP[2] - 5, FSH_TOP[2] + 5))
-    # gusset under the cantilevered tab
-    tab_z0 = SERVO_EAR_Z0 + SERVO_EAR_T
-    parts.append(bar((FT_X1, 0, tab_z0 - 9), (FT_X1 + 9, 0, tab_z0), 7, 6, up=(0, 1, 0)))
+    e0, e1 = sy0 - SERVO_EAR_L - 0.5, sy1 + SERVO_EAR_L + 0.5
+    shelf_z0 = SERVO_EAR_Z0 + SERVO_EAR_T + 0.1
+    parts.append(box(ux + g, sx0 - 0.5, -12, 12, ul_top - 2, CAGE_TOP))
+    parts.append(box(ux + g, sx0 - 0.5, e0, e1, shelf_z0 - 2, CAGE_TOP))   # wide above the C-hubs' bump travel
+    for ya, yb in ((e0, sy0 - 0.5), (sy1 + 0.5, e1)):
+        parts.append(box(sx0 - 0.5, sx1 + 0.5, ya, yb, shelf_z0, shelf_z0 + 5))
+    for ya, yb in ((e0, e0 + 3), (e1 - 3, e1)):
+        parts.append(box(sx0 - 0.5, sx1 + 0.5, ya, yb, shelf_z0, CAGE_TOP))
+    parts.append(box(sx0 - 0.5, sx1 + 0.5, e0, e1, SERVO_FACE_Z + SERVO_H + 0.5, CAGE_TOP))
     body = U(*parts)
     cuts = []
+    # lower-arm pins (M3 x 60): head counterbored at the rear, nut pocket at the front
     for s in (-1, 1):
-        cuts.append(cyl((FT_X0 - 1, s * LA_PY, LA_PZ), (LA_X1 + 10, s * LA_PY, LA_PZ), M3_CLR / 2))   # hinge pins
-        cuts.append(cyl((FSH_TOP[0] + 2, s * FSH_TOP[1], FSH_TOP[2]), (FT_X1 + 4, s * FSH_TOP[1], FSH_TOP[2]), M3_CLR / 2))
-        cuts.append(vhole(UL_IN[0], s * UL_IN[1], tab_z0, UL_IN[2], M3_INS))              # upper link balls
-        cuts.append(vhole(UL_IN[0], s * UL_IN[1], top_z0 - 1, top_z1, 8.0))            # key access to those bolts
-        for x in (214.0, 248.0):
-            cuts.append(vhole(x, s * 14.0, FZ, FZ + 4, M3_CLR))
-    # clearance between the hinge blocks for the arm bushings (+ swing)
+        y, z = s * F_LA[0], F_LA[1]
+        cuts.append(hole_x(y, z, F_HINGE_BLOCKS[0][0] - 1, F_HINGE_BLOCKS[2][1] + 1, M3_CLR))
+        cuts.append(hole_x(y, z, F_HINGE_BLOCKS[0][0] - 1, F_HINGE_BLOCKS[0][0] + 3, M3_HEAD_D + 0.6))
+        cuts.append(hexprism((F_HINGE_BLOCKS[2][1] - M3_NUT_T - 0.4, y, z), (F_HINGE_BLOCKS[2][1] + 1, y, z), M3_NUT_AF))
+    # room for the arm bushings (+ swing) between the blocks
+    for xa, xb in F_LA_BUSH:
+        cuts.append(box(xa - 0.3, xb + 0.3, -13.5, 13.5, FZ - 1, F_LA[1] + 8.0))
+    # motor front shaft through the hoop column
+    cuts.append(hole_x(MOTOR_Y, MOTOR_Z, HOOP_X[0] - 1, HOOP_X[1] + 1, 6.0))
+    # shock eyes (M3 along X) and the body posts
     for s in (-1, 1):
-        cuts.append(box(LA_X0 - 0.5, LA_X1 + 0.5, s * (LA_PY - 6.5), s * (LA_PY + 7.5), FZ - 1, LA_PZ + 6.5))
-    # motor front shaft passes through the tower
-    cuts.append(cyl((FT_X0 - 1, MOTOR_Y, MOTOR_Z), (FT_X1 + 1, MOTOR_Y, MOTOR_Z), 5.0))
-    # servo ear screws (M3 self-tapping, from below through the ears) and a cable slot
+        cuts.append(box(HOOP_X[0] + 3.5, HOOP_X[1] - 3.5, s * 13.0, s * 30.0, HOOP_Z[0] - 1, HOOP_Z[1] + 1))
+        cuts.append(hole_x(s * F_ST[1], F_ST[2], HOOP_X[0] - 1, HOOP_X[1] + 1, M3_CLR))
+    # upper-link rod ends: gap + M3 bolt from the front into an insert behind
+    cuts.append(box(ux - g, ux + g, -12.5, 12.5, F_UL_IN[2] - RE_EYE_R - 1.5, ul_top + 1))
+    for s in (-1, 1):
+        y, z = s * F_UL_IN[1], F_UL_IN[2]
+        cuts.append(hole_x(y, z, ux - g - 0.5, ux + g + 4.5, RE_BOLT_CLR))
+        cuts.append(hole_x(y, z, ux - g - 7, ux - g + 0.5, M3_INS))
+    # servo ear screws from below into inserts in the shelves
     for hx, hy in servo_holes():
-        cuts.append(vhole(hx, hy, ear_z1, ear_z1 + 8, M3_TAP))
-    cable_y = sy0 - SERVO_EAR_L / 2 if SERVO_SIDE > 0 else sy1 + SERVO_EAR_L / 2   # cable leaves at the spline end
-    cuts.append(box(SERVO_SPLINE_X - 4, SERVO_SPLINE_X + 4, cable_y - 5, cable_y + 5, top_z0 - 8, top_z0 - 1))
-    # body posts on top of the tower: the hood rests on them, a countersunk M3 goes into an insert
+        cuts.append(insert_up(hx, hy, shelf_z0, 5.0))
+    # floor screws
+    for x, y in BULKHEAD_BOLTS:
+        cuts.append(insert_up(x, y, FZ))
+    body = D(body, *cuts)
+    # body posts on the hoop: the hood rests on them, countersunk M3 into an insert
     bx, ay = BODY_POST_F
     sx, sy, sr = BODY_POST_F_SEC
     for s in (-1, 1):
         by = s * ay
         plane = body_underside_plane(bx, by, math.hypot(sx, sy) / 2 + 1)
-        post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, FSH_TOP[2] - 10, plane[0] + 10, sr)
+        post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, HOOP_Z[1] - 2, plane[0] + 10, sr)
         body = U(body, D(post, above_plane(bx, by, plane, 0.5)))
         p0, n = plane_point(bx, by, plane, 0.5)
-        cuts.append(cyl(vsub(p0, vmul(n, 8.0)), vadd(p0, vmul(n, 1.0)), M3_INS / 2))
-    return D(body, *cuts)
+        body = D(body, cyl(vsub(p0, vmul(n, 8.0)), vadd(p0, vmul(n, 1.0)), M3_INS / 2))
+    return body
 
 
 def part_lower_arm(s):
-    """Lower wishbone: hinge bushing, M4 stud for the lower ball joint, front shock lug."""
+    """Front lower A-arm: two bushings on the hinge pin, legs to the tongue that carries the
+    C-hub (M3 pin along X), cross brace, ball-stud boss for the shock (M3 insert)."""
     y = lambda v: s * v
-    bush = cyl((LA_X0, y(LA_PY), LA_PZ), (LA_X1, y(LA_PY), LA_PZ), 5.0)
-    plate = box(LA_X0 + 0.5, LA_X1 - 0.5, y(LA_PY), y(44.0), LA_PZ - 4, LA_PZ + 1)
-    stud_y0 = LBJ[1] - RODEND_BALL_TO_END - M4_NUT_T - 0.4
-    stud = box(LBJ[0] - 6, LBJ[0] + 6, y(stud_y0 - 10), y(stud_y0), LA_PZ - 4, LBJ[2] + 5)
-    lug = box(FSH_BOT[0] + 2.8, FSH_BOT[0] + 6.0, y(FSH_BOT[1] - 6), y(FSH_BOT[1] + 6), LA_PZ - 4, FSH_BOT[2] + 5)
-    lug_base = box(FSH_BOT[0] + 2.8, LA_X0 + 1, y(FSH_BOT[1] - 6), y(FSH_BOT[1] + 6), LA_PZ - 4, LA_PZ + 1)
-    body = U(bush, plate, stud, lug, lug_base)
-    cuts = [
-        cyl((LA_X0 - 1, y(LA_PY), LA_PZ), (LA_X1 + 1, y(LA_PY), LA_PZ), M3_CLR / 2),
-        cyl((LBJ[0], y(stud_y0 - 11), LBJ[2]), (LBJ[0], y(stud_y0 + 1), LBJ[2]), M4_CLR / 2),
-        hexprism((LBJ[0], y(stud_y0 - 11), LBJ[2]), (LBJ[0], y(stud_y0 - 10 + M4_HEAD_T + 0.4), LBJ[2]), M4_HEAD_AF),
-        cyl((FSH_BOT[0] + 2, y(FSH_BOT[1]), FSH_BOT[2]), (FSH_BOT[0] + 7, y(FSH_BOT[1]), FSH_BOT[2]), M3_CLR / 2),
-        cyl((LBJ[0], y(32.0), LA_PZ - 5), (LBJ[0], y(32.0), LA_PZ + 2), 4.5),             # lightening hole
-    ]
+    la_y, la_z = F_LA
+    lo = side_pt(F_LO, s)
+    parts = [cyl((xa, y(la_y), la_z), (xb, y(la_y), la_z), 4.5) for xa, xb in F_LA_BUSH]
+    tx0, tx1 = F_LO[0] - 4.3, F_LO[0] + 4.3
+    parts.append(cyl((tx0, lo[1], lo[2]), (tx1, lo[1], lo[2]), 4.5))
+    parts.append(box(tx0, tx1, y(F_LO[1] - 8.0), y(F_LO[1]), lo[2] - 4.5, lo[2] + 4.0))
+    rear_c = ((F_LA_BUSH[0][0] + F_LA_BUSH[0][1]) / 2, y(la_y), la_z)
+    front_c = ((F_LA_BUSH[1][0] + F_LA_BUSH[1][1]) / 2, y(la_y), la_z)
+    parts.append(bar(rear_c, (tx0 + 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5), 7.0, 8.0))
+    parts.append(bar(front_c, (tx1 - 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5), 7.0, 8.0))
+    parts.append(bar((F_LA_BUSH[0][1] + 5.0, y(20.0), 35.0), (F_LA_BUSH[1][0] - 3.5, y(20.0), 35.0), 6.0, 6.0))
+    # shock ball-stud boss on the rear leg (stud points back, ball at F_SB)
+    sb = side_pt(F_SB, s)
+    bf = sb[0] + BALLSTUD_OFF
+    parts.append(cyl((bf, sb[1], sb[2]), (bf + 7.0, sb[1], sb[2]), 4.5))
+    parts.append(box(bf, bf + 7.0, sb[1] - 4.5, sb[1] + 4.5, 32.0, sb[2]))
+    body = U(*parts)
+    cuts = [hole_x(y(la_y), la_z, F_LA_BUSH[0][0] - 1, F_LA_BUSH[1][1] + 1, M3_CLR),
+            hole_x(lo[1], lo[2], tx0 - 1, tx1 + 1, M3_CLR),
+            hole_x(sb[1], sb[2], bf - 0.5, bf + 6.0, M3_INS)]
+    body = D(body, *cuts)
+    # nothing of the arm may reach the centre line between the bushings, nor the C-hub's ears
+    return D(body, box(F_LA_BUSH[0][1] + 0.3, F_LA_BUSH[1][0] - 0.3, y(-20), y(12.0), 20, 60),
+             box(F_LO[0] - 12.0, F_LO[0] - 4.4, y(29.0), y(46.0), 20, 60),
+             box(F_LO[0] + 4.4, F_LO[0] + 12.0, y(29.0), y(46.0), 20, 60))
+
+
+def part_c_hub(s):
+    """C-hub: clevis on the arm tongue (M3 pin along X, double shear), lower / upper plates with
+    the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X)."""
+    y = lambda v: s * v
+    lo = side_pt(F_LO, s)
+    ex = ((F_LO[0] - 8.5, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 8.5))
+    (pz0, pz1), (qz0, qz1) = F_KP_PLATES
+    kl, ku = kp_at((pz0 + pz1) / 2, s), kp_at((qz0 + qz1) / 2, s)
+    parts = []
+    ear_top = lo[2] + 4.5               # flat-topped pin bosses: the steering arm passes over at full lock
+    for xa, xb in ex:
+        parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(30), y(45), 0, ear_top)))
+        parts.append(box(xa, xb, y(31.0), y(43.0), lo[2], ear_top))
+        parts.append(box(xa, xb, y(31.0), y(35.5), ear_top, qz1))
+    parts.append(box(ex[0][0], ex[1][1], y(31.0), y(34.5), 42.0, qz1))                         # back wall
+    k = kp_dir() if s > 0 else mirror_pt(kp_dir())
+    # lower plate: its outboard end is round about the kingpin, so the steered rim never meets it
+    parts.append(I(U(box(kl[0] - 8.0, kl[0] + 8.0, y(42.5), kl[1], pz0, pz1),
+                     cyl(vsub(kl, vmul(k, 3.0)), vadd(kl, vmul(k, 3.0)), KP_PLATE_R)),
+                   box(kl[0] - 9, kl[0] + 9, y(42.5), y(60.0), pz0, pz1)))
+    parts.append(box(ex[0][0], ex[1][1], y(42.5), kl[1] - s * 1.0, lo[2] - 5.5, pz1))      # deep lower block
+    parts.append(rrect_z(ku[0] - 7.5, ku[0] + 6.5, y(31.0), y(51.5), qz0, qz1, 3.0))          # upper plate
+    uo = side_pt(F_UL_OUT, s)
+    g = CLEVIS_GAP / 2
+    for xa, xb in ((uo[0] - g - 3.5, uo[0] - g), (uo[0] + g, uo[0] + g + 3.5)):
+        parts.append(rrect_x(xa, xb, uo[1] - 5.5, uo[1] + 5.5, qz1 - 0.5, uo[2] + 5.5, 4.0))
+    body = U(*parts)
+    cuts = [hole_x(lo[1], lo[2], ex[0][0] - 1, ex[1][1] + 1, M3_CLR),
+            hole_x(uo[1], uo[2], uo[0] - 9, uo[0] + 9, RE_BOLT_CLR)]
+    # relief for the arm's rear leg: the C-hub tips inward relative to the arm at droop
+    arm = part_lower_arm(s)
+    for dz in (FRONT_HEAVE[0] - 2.0, FRONT_HEAVE[0] - 0.5, FRONT_HEAVE[0] + 1.0, FRONT_HEAVE[0] + 2.5):
+        p = front_pose(s, dz, 0.0)
+        cuts.append(moved(arm, rt_compose(rt_inv(p["ch"]), p["arm"])))
+    # kingpin: shoulder (d4) through each plate, MR74 bearing pressed in from the knuckle side
+    for c, inward in ((kl, 1.0), (ku, -1.0)):
+        cuts.append(cyl(vsub(c, vmul(k, 4)), vadd(c, vmul(k, 4)), KP_SHOULDER_D / 2 + 0.3))
+        face = vadd(c, vmul(k, inward * 2.0))
+        cuts.append(cyl(vsub(face, vmul(k, inward * KP_BRG[2])), vadd(face, vmul(k, inward * 1.0)), KP_BRG[1] / 2 + 0.05))
     return D(body, *cuts)
 
 
 def part_knuckle(s):
-    """Ball-joint upright: M5 stub axle, lower/upper ball joints (inserts), Ackermann arm."""
+    """Knuckle: turns on the two kingpin shoulder screws (M3 inserts in its bosses), M5 stub
+    axle (head in a hex pocket inside), steering arm with the tie-rod ball on an M3 screw
+    (nut captured underneath)."""
     y = lambda v: s * v
-    ky0, ky1 = KNUCKLE_Y0, KNUCKLE_Y1
-    body = U(
-        rrect_y(WB, (31.0 + 56.0) / 2, 18.0, 25.0, 4.0, y(ky0) if s > 0 else y(ky1), y(ky1) if s > 0 else y(ky0)),
-        cyl((UBJ[0], y(UBJ[1]), 50.0), (UBJ[0], y(UBJ[1]), UBJ[2] - RODEND_EYE_T / 2 - 0.3), 5.0),
-        box(UBJ[0] - 5, UBJ[0] + 5, y(UBJ[1] - 3), y(ky1 - 2), 50.0, UBJ[2] - RODEND_EYE_T / 2 - 0.3),
-    )
-    tip = steer_arm_tip(s)
-    root = (WB + 7.0, y(48.5), STEER_Z - 5.9)
-    arm_z1 = STEER_Z - RODEND_EYE_T / 2 - 0.3
-    arm = U(bar(root, (tip[0], tip[1], STEER_Z - 5.9), 7.0, 2 * (arm_z1 - (STEER_Z - 5.9)), up=(0, 0, 1)),
-            cyl((tip[0], tip[1], STEER_Z - 9.5), (tip[0], tip[1], arm_z1), 4.5))
+    k0, k1 = kp_at(28.0, s), kp_at(66.0, s)
+    body = I(box(WB - 8, WB + 8, y(KNUCKLE_Y0), y(KNUCKLE_Y1), KNUCKLE_Z0, KNUCKLE_Z1), cyl(k0, k1, 10.0))
+    (pz0, pz1), (qz0, qz1) = F_KP_PLATES
+    body = U(body, cyl(kp_at(pz1 + 0.5, s), kp_at(KNUCKLE_Z0 + 1, s), 5.0),
+             cyl(kp_at(KNUCKLE_Z1 - 1, s), kp_at(qz0 - 0.5, s), 5.0))
+    tip = arm_tip(s)
+    top = arm_z(s) - RE_BALL_W / 2 - ARM_RISER - 0.3
+    zc = top - 4.5
+    root = (WB + 5.0, y(48.0), zc)
+    arm = U(bar(root, (tip[0], tip[1], zc), 8.0, 9.0), cyl((tip[0], tip[1], top - 9.0), (tip[0], tip[1], top), 5.0))
     body = U(body, arm)
-    cuts = [
-        cyl((WB, y(ky0 - 1), AXLE_Z), (WB, y(ky1 + 1), AXLE_Z), M5_CLR / 2),
-        cyl((LBJ[0], y(LBJ[1]), 30.0), (LBJ[0], y(LBJ[1]), 38.0), M3_INS / 2),
-        cyl((UBJ[0], y(UBJ[1]), 50.0), (UBJ[0], y(UBJ[1]), UBJ[2]), M3_INS / 2),
-        cyl((tip[0], tip[1], STEER_Z - 10), (tip[0], tip[1], STEER_Z), M3_INS / 2),
-    ]
-    return D(body, *cuts)
+    cuts = [hole_y(WB, AXLE_Z, y(KNUCKLE_Y0 - 1), y(KNUCKLE_Y1 + 1), M5_CLR),
+            hexprism((WB, y(KNUCKLE_Y0 - 1), AXLE_Z), (WB, y(KNUCKLE_Y0 + M5_HEAD_T + 0.4), AXLE_Z), M5_HEAD_AF),
+            cyl(kp_at(pz1, s), kp_at(pz1 + 7.0, s), M3_INS / 2),
+            cyl(kp_at(qz0 - 7.0, s), kp_at(qz0, s), M3_INS / 2),
+            cyl((tip[0], tip[1], top - 10), (tip[0], tip[1], top + 1), RE_BOLT_CLR / 2),
+            hexprism((tip[0], tip[1], top - 10), (tip[0], tip[1], top - 9.0 + M3_NUT_T + 0.4), M3_NUT_AF)]
+    body = D(body, *cuts)
+    # keep the arm and its rod end inside the rim (barrel starts 1 mm outboard)
+    return D(body, box(WB - 30, WB + 30, y(KNUCKLE_Y1 + 0.01), y(80.0), 0, 90))
 
 
-def part_tie_rod(s):
-    """Tie rod: eye on the servo horn (M2), M4 stud for the rod end at the knuckle."""
-    a = horn_pt(s)
-    b = steer_arm_tip(s)
-    d = vnorm(vsub(b, a))
-    stud_end = vsub(b, vmul(d, RODEND_BALL_TO_END + M4_NUT_T + 0.4))
-    stud_start = vsub(stud_end, vmul(d, 10.0))
-    eye = cyl((a[0], a[1], a[2] - 2), (a[0], a[1], a[2] + 2), 4.0)
-    rod = bar(a, stud_start, 5.0, 4.0)
-    blk = bar(stud_start, stud_end, 9.0, 9.0)
-    body = U(eye, rod, blk)
-    cuts = [cyl((a[0], a[1], a[2] - 3), (a[0], a[1], a[2] + 3), 1.1),
-            cyl(vsub(stud_start, vmul(d, 1)), vadd(stud_end, vmul(d, 1)), M4_CLR / 2),
-            hexprism(vsub(stud_start, vmul(d, 1)), vadd(stud_start, vmul(d, M4_HEAD_T + 0.4)), M4_HEAD_AF)]
+def part_steering_yoke():
+    """Printed yoke under the aluminium disc horn (2 M3 + the spline screw): the M3 screw for both
+    tie-rod ends passes through its top and bottom plates (double shear); the web closes the C
+    in front of the bolt, where the tie rods never point."""
+    hx = SPLINE_X + HORN_X
+    t0, t1 = YOKE_TOP
+    b0, b1 = YOKE_BOT
+    wx0, wx1 = hx + 6.2, hx + 6.2 + YOKE_WEB_T
+    top = U(cyl((SPLINE_X, 0, t0), (SPLINE_X, 0, t1), 8.0), box(SPLINE_X, wx1, -6.5, 6.5, t0, t1))
+    bot = U(cyl((hx, 0, b0), (hx, 0, b1), 6.5), box(hx, wx1, -6.5, 6.5, b0, b1))
+    web = box(wx0, wx1, -YOKE_WEB_W / 2, YOKE_WEB_W / 2, b0, t1)
+    # conical bosses (washer seat r 3.9): the tilted rod-end bodies pass close by at full droop / bump
+    bosses = U(cone((hx, 0, t0 + 0.5), (hx, 0, t0 - YOKE_BOSS), 5.5, 3.9),
+               cone((hx, 0, b1 - 0.5), (hx, 0, b1 + YOKE_BOSS), 5.5, 3.9))
+    body = I(U(top, bot, web, bosses), cyl((SPLINE_X, 0, b0 - 1), (SPLINE_X, 0, t1 + 1), HORN_X + 12.5))
+    cuts = [vhole(hx, 0, b0, t1, RE_BOLT_CLR), vhole(SPLINE_X, 0, t0, t1, 7.0),
+            hexprism((hx, 0, b0 - 1), (hx, 0, b0 + M3_NUT_T + 0.4), M3_NUT_AF)]
+    cuts += [vhole(SPLINE_X + dx, 0, t0, t1, M3_CLR) for dx in (-6.5, 6.5)]
     return D(body, *cuts)
 
 
@@ -809,7 +1378,7 @@ def _fit_plane(pts):
             for j in range(3):
                 s[i][j] += r[i] * r[j]
             s[i][3] += r[i] * z
-    for i in range(3):                      # Gauss-Jordan on the 3 x 3 normal equations
+    for i in range(3):
         piv = max(range(i, 3), key=lambda k: abs(s[k][i]))
         s[i], s[piv] = s[piv], s[i]
         for k in range(3):
@@ -820,7 +1389,6 @@ def _fit_plane(pts):
 
 
 def _shell_column(x0, y0, r, which):
-    """Lowest (underside) or the next-higher (outside) shell point per 2 mm cell in a disc."""
     cells = {}
     for x, y, z in body_verts():
         dx, dy = x - x0, y - y0
@@ -845,59 +1413,173 @@ def body_underside_plane(x0, y0, r):
     return (a, b, c)
 
 
-def body_outside_plane(x0, y0, r):
-    pts = _shell_column(x0, y0, r, "out")
-    a, b, c = _fit_plane(pts)
-    a += max(0.0, max(z - (a + b * dx + c * dy) for dx, dy, z in pts))
-    return (a, b, c)
-
-
 def plane_point(x0, y0, plane, gap):
-    """Point of the plane (moved 'gap' down along its normal) above (x0, y0), and the normal."""
     a, b, c = plane
     n = vnorm((-b, -c, 1.0))
     return vsub((x0, y0, a), vmul(n, gap)), n
 
 
 def above_plane(x0, y0, plane, gap, size=200.0):
-    """Half space above the plane (lowered by gap), as a big box."""
     p0, n = plane_point(x0, y0, plane, gap)
     u = vnorm(vcross((0, 1, 0), n))
     v = vcross(n, u)
     return obox(vadd(p0, vmul(n, size / 2)), u, v, size, size, size)
 
 
-def part_sonar_bracket():
-    """HC-SR04 holder behind the windscreen, on two arms from the rear tower top. The cans push
-    through the plate from behind (snug fit, a drop of hot glue) and the PCB rests on two ledges
-    either side of the pin header; the plug hangs free below. The head is tilted SONAR_TILT_DEG up."""
+def part_sonar_mast():
+    """HC-SR04 holder behind the windscreen on two posts from the battery cradle's front wall
+    (2 M3 into inserts). The cans push through the plate from behind, the PCB rests on two
+    ledges either side of the pin header; the plug hangs free between the posts."""
     px = sonar_pcb_x()
-    hw = SONAR_ARM_Y + 2.5
+    hw = SONAR_ARM_Y + 6.0
     pw, ph = SONAR_PCB[0], SONAR_PCB[1]
     pz0, pz1 = SONAR_Z - ph / 2 - 2, SONAR_Z + ph / 2 + 1
-    head = [box(px, px + 3.0, -hw, hw, pz0, pz1)]                                       # plate
+    head = [box(px, px + 3.0, -hw, hw, pz0, pz1)]
     for s in (-1, 1):
-        head.append(box(px - SONAR_PCB[2] - 2.0, px + 1.0, s * 8.0, s * (pw / 2), pz0, SONAR_Z - ph / 2))  # ledge
+        head.append(box(px - SONAR_PCB[2] - 2.0, px + 1.0, s * 8.0, s * (pw / 2), pz0, SONAR_Z - ph / 2))
     head = U(*head)
     for s in (-1, 1):
         D(head, cyl((px - 1, s * SONAR_CAN_Y, SONAR_Z), (px + 4, s * SONAR_CAN_Y, SONAR_Z), SONAR_CAN_D / 2 + 0.2))
     head = sonar_xf(head)
-    base = box(RT_X0 + 4, RT_X1, -hw, hw, RT_TOP, RT_TOP + 4)
+    bx0, bx1 = CRADLE_X1 - 4.0, CRADLE_X1 + FLANGE_T
+    base = box(bx0, bx1, -hw, hw, CRADLE_TOP, CRADLE_TOP + 4)
     parts = [base, head]
     for s in (-1, 1):
         end = sonar_pt((px + 1.5, s * SONAR_ARM_Y, pz0 + 3))
-        parts.append(bar((RT_X1 - 3, s * SONAR_ARM_Y, RT_TOP + 4), end, 5.0, 6.0, ext=1.0))
+        parts.append(bar(((bx0 + bx1) / 2, s * SONAR_ARM_Y, CRADLE_TOP + 2), end, 6.0, 6.0, up=(1, 0, 0), ext=1.0))
     body = U(*parts)
-    cuts = [vhole(x, y, RT_TOP, RT_TOP + 4, M3_CLR) for x, y in sonar_tower_bolts()]
+    cuts = [vhole(x, y, CRADLE_TOP, CRADLE_TOP + 4, M3_CLR) for x, y in MAST_BOLTS]
     return D(body, *cuts)
 
 
+def part_tyre():
+    """One TPU tyre at the origin, axis along Y, symmetric about y = 0 (the rim's centre ridge)."""
+    R, hw, rs = TYRE_OD / 2, TYRE_W / 2, TYRE_SHOULDER_R
+    body = U(cyl((0, -hw, 0), (0, hw, 0), R - rs),
+             cyl((0, -hw + rs, 0), (0, hw - rs, 0), R),
+             torus((0, -hw + rs, 0), (0, 1, 0), R - rs, rs),
+             torus((0, hw - rs, 0), (0, 1, 0), R - rs, rs))
+    cuts = [cyl((0, -hw - 1, 0), (0, hw + 1, 0), TYRE_BORE_D / 2),
+            cyl((0, -RIM_RIDGE_W / 2 - 0.3, 0), (0, RIM_RIDGE_W / 2 + 0.3, 0), RIM_LIP_D / 2 + 0.3)]
+    for s in (-1, 1):
+        cuts.append(cyl((0, s * RIM_SEAT_W / 2, 0), (0, s * (hw + 1), 0), RIM_LIP_D / 2 + 0.5))
+    pitch = 2 * math.pi / TREAD_PITCHES
+    rc = R - TREAD_DEPTH + 2.0
+    for s in (-1, 1):
+        for i in range(TREAD_PITCHES):
+            a = i * pitch + (pitch / 2 if s < 0 else 0.0)
+            tan = (-math.sin(a), 0.0, math.cos(a))
+            y0, y1 = -2.0 * s, s * (hw + 2.0)
+            cuts.append(obox((rc * math.cos(a), (y0 + y1) / 2, rc * math.sin(a)), (0, 1, 0), tan,
+                             abs(y1 - y0), TREAD_GROOVE_W, 4.0))
+    return D(body, *cuts)
+
+
+def wheel_positions():
+    return [("RL", 0.0, REAR_WHEEL_Y), ("RR", 0.0, -REAR_WHEEL_Y),
+            ("FL", WB, FRONT_WHEEL_Y), ("FR", WB, -FRONT_WHEEL_Y)]
+
+
+def tyre_centre_y(yw):
+    return yw + math.copysign(RIM_CENTRE_OFF, yw)
+
+
+def part_tyres():
+    """The four tyres on the rims (one STL is exported: print four)."""
+    base = part_tyre()
+    out = []
+    for name, x, yw in wheel_positions():
+        t = tbm().copy(base)
+        tbm().transform(t, move_m((x, tyre_centre_y(yw), AXLE_Z)))
+        out.append((name, t))
+    return out
+
+
 # =====================================================================================
-# PURCHASED / REFERENCE PARTS (not printed: for fit, interference and CG)
+# PURCHASED / REFERENCE PARTS (not printed: for fit, interference, movement and CG)
 # =====================================================================================
+def rim_envelope(x, yw):
+    """Solid stand-in for rim.stl (hub, spoke dish, barrel) for the interference checks."""
+    s = 1 if yw > 0 else -1
+    y = lambda v: yw - s * v          # v measured inward from the rim's centre plane
+    return U(cyl((x, y(19.0), AXLE_Z), (x, y(1.0), AXLE_Z), 14.0),
+             cyl((x, y(6.6), AXLE_Z), (x, y(-7.5), AXLE_Z), 24.0),
+             D(cyl((x, y(18.0), AXLE_Z), (x, y(-19.0), AXLE_Z), 31.0),
+               cyl((x, y(19.0), AXLE_Z), (x, y(-20.0), AXLE_Z), 24.0)))
+
+
+def wheel_temp(x, yw, tread=False):
+    yc = tyre_centre_y(yw)
+    tyre = D(cyl((x, yc - TYRE_W / 2, AXLE_Z), (x, yc + TYRE_W / 2, AXLE_Z), TYRE_OD / 2),
+             cyl((x, yc - TYRE_W / 2 - 1, AXLE_Z), (x, yc + TYRE_W / 2 + 1, AXLE_Z), RIM_SEAT_D / 2))
+    return U(tyre, rim_envelope(x, yw))
+
+
+def ref_rod_end(ball, bolt, toward, length=RE_BALL_TO_END):
+    """M4 rod end: ball (on its bolt axis), housing square to the link, threaded body."""
+    d = vnorm(vsub(toward, ball))
+    b = vnorm(bolt)
+    h = vnorm(vsub(b, vmul(d, vdot(b, d))))           # housing axis: bolt made square to the link
+    return U(cyl(vsub(ball, vmul(b, RE_BALL_W / 2)), vadd(ball, vmul(b, RE_BALL_W / 2)), RE_BALL_R),
+             cyl(vsub(ball, vmul(h, RE_HOUSING_T / 2)), vadd(ball, vmul(h, RE_HOUSING_T / 2)), RE_EYE_R),
+             cyl(vadd(ball, vmul(d, RE_EYE_R - 0.5)), vadd(ball, vmul(d, length)), RE_BODY_R))
+
+
+def ref_link(a, bolt_a, b, bolt_b):
+    """Two rod ends joined by a threaded rod (upper links, tie rods)."""
+    L = vlen(vsub(b, a))
+    out = U(ref_rod_end(a, bolt_a, b, min(RE_BALL_TO_END, L / 2)), ref_rod_end(b, bolt_b, a, min(RE_BALL_TO_END, L / 2)))
+    if L > 2 * RE_BALL_TO_END + 1:
+        d = vnorm(vsub(b, a))
+        out = U(out, cyl(vadd(a, vmul(d, RE_BALL_TO_END)), vsub(b, vmul(d, RE_BALL_TO_END)), 2.0))
+    return out
+
+
+def ref_blue_rod(axle_pt, chas_pt, bolt=(0, 1, 0)):
+    """Lower link ("blue rod"): M4 threaded rod with a rod end at each end (M3 bolts along Y),
+    so the link can follow the axle's roll and lateral shift without binding."""
+    return ref_link(axle_pt, bolt, chas_pt, (0, 1, 0))
+
+
+def ref_shock(ball, eye, bolt, d_body, eye_w=6.0):
+    """Shock: ball cup on the stud at the bottom, body with the eye at the top (bolt axis)."""
+    d = vnorm(vsub(eye, ball))
+    L = vlen(vsub(eye, ball))
+    b = vnorm(bolt)
+    body_len = min(42.0, L - 14.0)
+    return U(sph(ball, 4.2),
+             cyl(vadd(ball, vmul(d, 3.0)), vsub(eye, vmul(d, body_len)), 1.6),
+             cyl(vsub(eye, vmul(d, body_len)), vsub(eye, vmul(d, 6.5)), d_body / 2),
+             cyl(vsub(eye, vmul(b, eye_w / 2)), vadd(eye, vmul(b, eye_w / 2)), 4.8))
+
+
+def ref_driveshaft(p0, p1):
+    d = vnorm(vsub(p1, p0))
+    return U(cyl(p0, p1, 4.5), cyl(p0, vadd(p0, vmul(d, 12)), 6.0), cyl(vsub(p1, vmul(d, 12)), p1, 6.0))
+
+
+def ref_servo():
+    sx0, sx1 = SPLINE_X - SERVO_W / 2, SPLINE_X + SERVO_W / 2
+    sy0, sy1 = servo_case_y()
+    return U(box(sx0, sx1, sy0, sy1, SERVO_FACE_Z, SERVO_FACE_Z + SERVO_H),
+             box(sx0, sx1, sy0 - SERVO_EAR_L, sy1 + SERVO_EAR_L, SERVO_EAR_Z0, SERVO_EAR_Z0 + SERVO_EAR_T),
+             cyl((SPLINE_X, 0, HORN_Z[1]), (SPLINE_X, 0, SERVO_FACE_Z), 3.0),
+             cyl((SPLINE_X, 0, HORN_Z[0]), (SPLINE_X, 0, HORN_Z[1]), HORN_R))
+
+
+def front_links(s, pose=None):
+    """Upper link and tie rod of side s (built at a pose)."""
+    if pose is None:
+        uo, tip, H = side_pt(F_UL_OUT, s), arm_tip(s), horn_hole(s)
+    else:
+        uo, tip, H = pose["UL_OUT"], pose["tip"], pose["H"]
+    ul = ref_link(side_pt(F_UL_IN, s), (1, 0, 0), uo, (1, 0, 0))
+    tr = ref_link(H, (0, 0, 1), tip, (0, 0, 1))
+    return ul, tr
+
+
 def ref_parts():
     r = {}
-    # rear axle + crown gear + pinion + bearings
     ax = cyl((0, -AXLE_L / 2 + HEX_L, AXLE_Z), (0, AXLE_L / 2 - HEX_L, AXLE_Z), AXLE_D / 2)
     for s in (-1, 1):
         ax = U(ax, hexprism((0, s * (AXLE_L / 2 - HEX_L), AXLE_Z), (0, s * AXLE_L / 2, AXLE_Z), HEX_AF))
@@ -914,71 +1596,37 @@ def ref_parts():
         brg = U(brg, D(cyl((x, PINION_Y, AXLE_Z), (x + PIN_BRG_T, PINION_Y, AXLE_Z), PIN_BRG_D / 2),
                        cyl((x - 1, PINION_Y, AXLE_Z), (x + 3, PINION_Y, AXLE_Z), 2.0)))
     r["bearings"] = brg
-    # driveline
-    p0 = (DS_REAR_X, PINION_Y, AXLE_Z)
-    p1 = ds_front()
-    r["driveshaft"] = U(cyl(p0, p1, 4.5), cyl(p0, vadd(p0, vmul(vnorm(vsub(p1, p0)), 12)), 6.0),
-                        cyl(vsub(p1, vmul(vnorm(vsub(p1, p0)), 12)), p1, 6.0))
+    r["driveshaft"] = ref_driveshaft((DS_REAR_X, PINION_Y, AXLE_Z), ds_front())
     m0 = (MOTOR_X0, MOTOR_Y, MOTOR_Z)
     r["motor"] = U(cyl(m0, (MOTOR_X0 + MOTOR_L, MOTOR_Y, MOTOR_Z), MOTOR_D / 2),
                    cyl((MOTOR_X0 - MOTOR_SHAFT_L, MOTOR_Y, MOTOR_Z), m0, MOTOR_SHAFT_D / 2),
                    cyl((MOTOR_X0 + MOTOR_L, MOTOR_Y, MOTOR_Z), (MOTOR_X0 + MOTOR_L + 23, MOTOR_Y, MOTOR_Z), MOTOR_SHAFT_D / 2))
-    r["coupler"] = cyl((MOTOR_X0 - COUPLER_L + 2, MOTOR_Y, MOTOR_Z), (MOTOR_X0 + 1 - 1, MOTOR_Y, MOTOR_Z), COUPLER_D / 2)
+    r["coupler"] = cyl((ds_front()[0], MOTOR_Y, MOTOR_Z), (MOTOR_X0 - 0.2, MOTOR_Y, MOTOR_Z), COUPLER_D / 2)
     r["battery"] = battery_envelope(0.0)
-    # servo (upside down) + horn
-    sx0, sx1 = SERVO_SPLINE_X - SERVO_W / 2, SERVO_SPLINE_X + SERVO_W / 2
-    sy0, sy1 = servo_case_y()
-    sv = box(sx0, sx1, sy0, sy1, SERVO_Z0, SERVO_Z0 + SERVO_H)
-    sv = U(sv, box(sx0, sx1, sy0 - SERVO_EAR_L, sy1 + SERVO_EAR_L, SERVO_EAR_Z0, SERVO_EAR_Z0 + SERVO_EAR_T),
-           cyl((SERVO_SPLINE_X, 0, SERVO_Z0), (SERVO_SPLINE_X, 0, SERVO_Z0 - 4), 3.0),
-           box(SERVO_SPLINE_X - 3, SERVO_SPLINE_X + 3, -HORN_R - 1, HORN_R + 1, SERVO_Z0 - 5, SERVO_Z0 - 3))
-    r["servo"] = sv
-    # wheels: tyres (rims are imported meshes)
-    tyres = None
-    for x, yw in ((0.0, REAR_WHEEL_Y), (WB, FRONT_WHEEL_Y)):
-        for s in (-1, 1):
-            t = D(cyl((x, s * (yw - TYRE_W / 2), AXLE_Z), (x, s * (yw + TYRE_W / 2), AXLE_Z), TYRE_OD / 2),
-                  cyl((x, s * (yw - TYRE_W / 2 - 1), AXLE_Z), (x, s * (yw + TYRE_W / 2 + 1), AXLE_Z), 31.6))
-            tyres = t if tyres is None else U(tyres, t)
-    r["tyres"] = tyres
-    # shocks (body + shaft), links
-    def shock(a, b, d_body, eye):
-        dd = vnorm(vsub(b, a))
-        L = vlen(vsub(b, a))
-        return U(cyl(vsub(b, vmul(dd, L * 0.55)), vsub(b, vmul(dd, eye)), d_body / 2),
-                 cyl(vadd(a, vmul(dd, eye)), vsub(b, vmul(dd, L * 0.55)), 1.6),
-                 cyl(vadd(a, vmul(dd, eye)), vadd(a, vmul(dd, eye + 4)), d_body / 2))
+    r["servo"] = ref_servo()
     shk = None
     for s in (-1, 1):
-        for a, b, dbody in ((side_pt(RSH_BOT, s), side_pt(RSH_TOP, s), 16.0), (side_pt(FSH_BOT, s), side_pt(FSH_TOP, s), 14.0)):
-            sh = shock(a, b, dbody, 10.0)
+        for sh in (ref_shock(side_pt(RSH_BOT, s), side_pt(RSH_TOP, s), (0, 1, 0), REAR_SHOCK[2]),
+                   ref_shock(side_pt(F_SB, s), side_pt(F_ST, s), (1, 0, 0), FRONT_SHOCK[2])):
             shk = sh if shk is None else U(shk, sh)
     r["shocks"] = shk
-    links = None
+    re = ref_rod_end(RAF_APEX, (0, 1, 0), (RAF_HX, PINION_Y, RAF_HZ))
     for s in (-1, 1):
-        for a, b, rad in ((side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s), 2.8),      # blue rods
-                          (side_pt(UL_IN, s), side_pt(UBJ, s), 2.2),              # front upper links
-                          (side_pt(LBJ, s), (LBJ[0], s * (LBJ[1] - RODEND_BALL_TO_END), LBJ[2]), 2.2),
-                          (RAF_APEX, (RAF_APEX[0] + RODEND_BALL_TO_END, RAF_APEX[1], RAF_APEX[2]), 2.2),
-                          (steer_arm_tip(s), vadd(steer_arm_tip(s), vmul(vnorm(vsub(horn_pt(s), steer_arm_tip(s))), RODEND_BALL_TO_END)), 2.2)):
-            l = cyl(a, b, rad)
-            links = l if links is None else U(links, l)
-        for c in (side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s), side_pt(UL_IN, s), side_pt(UBJ, s), side_pt(LBJ, s), steer_arm_tip(s)):
-            links = U(links, sph(c, 3.0))
-    links = U(links, sph(RAF_APEX, 3.0))
-    r["links"] = links
-    # electronics boxes
-    el = U(box(88, 138, 14, 60, FZ + DECK_T + 6, FZ + DECK_T + 46),          # HW-039 (BTS7960) + heatsink
-           box(86, 140, -38, -14, FZ + DECK_T + 6, FZ + DECK_T + 20),        # 12V->5V buck converter
-           box(100, 125, -12, 12, 55, 62))                                   # Nano + nRF24 + MPU on the bridge
+        ul, tr = front_links(s)
+        re = U(re, ul, tr)
+    r["rod_ends"] = re
+    r["blue_rods"] = U(*[ref_blue_rod(side_pt(RLL_AXLE, s), side_pt(RLL_CHAS, s)) for s in (-1, 1)])
+    r["rims"] = U(*[rim_envelope(x, yw) for _, x, yw in wheel_positions()])
+    el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
+           box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
+           box(-20, 23, -24, -4, SPINE_Z1, SPINE_Z1 + 16))            # Nano + nRF24 + MPU-6050
     px = sonar_pcb_x()
     sonar = U(box(px - SONAR_PCB[2], px, -SONAR_PCB[0] / 2, SONAR_PCB[0] / 2,
-                  SONAR_Z - SONAR_PCB[1] / 2, SONAR_Z + SONAR_PCB[1] / 2),                  # HC-SR04 PCB
-              box(px - SONAR_PCB[2] - 2.5, px, -6, 6, SONAR_Z - SONAR_PCB[1] / 2 - 16, SONAR_Z - SONAR_PCB[1] / 2),  # pins + plug
+                  SONAR_Z - SONAR_PCB[1] / 2, SONAR_Z + SONAR_PCB[1] / 2),
+              box(px - SONAR_PCB[2] - 2.5, px, -6, 6, SONAR_Z - SONAR_PCB[1] / 2 - 16, SONAR_Z - SONAR_PCB[1] / 2),
               cyl((px, -SONAR_CAN_Y, SONAR_Z), (SONAR_X, -SONAR_CAN_Y, SONAR_Z), SONAR_CAN_D / 2),
               cyl((px, SONAR_CAN_Y, SONAR_Z), (SONAR_X, SONAR_CAN_Y, SONAR_Z), SONAR_CAN_D / 2))
-    el = U(el, sonar_xf(sonar))
-    r["electronics"] = el
+    r["electronics"] = U(el, sonar_xf(sonar))
     return r
 
 
@@ -1009,10 +1657,7 @@ def write_stl(path, tris):
 def map_tris(tris, fn):
     out = []
     for t in tris:
-        a = fn(t[0], t[1], t[2])
-        b = fn(t[3], t[4], t[5])
-        c = fn(t[6], t[7], t[8])
-        out.append(a + b + c)
+        out.append(fn(t[0], t[1], t[2]) + fn(t[3], t[4], t[5]) + fn(t[6], t[7], t[8]))
     return out
 
 
@@ -1020,8 +1665,7 @@ def make_reference_meshes(log):
     os.makedirs(REF_DIR, exist_ok=True)
     rim = read_stl(RIM_SRC)
     files = []
-    for name, x, yw in (("rim_RL", 0.0, REAR_WHEEL_Y), ("rim_RR", 0.0, -REAR_WHEEL_Y),
-                        ("rim_FL", WB, FRONT_WHEEL_Y), ("rim_FR", WB, -FRONT_WHEEL_Y)):
+    for name, x, yw in [("rim_" + n, x, yw) for n, x, yw in wheel_positions()]:
         if yw > 0:   # rim z (inner face +18) -> towards the car centre
             fn = lambda rx, ry, rz, x=x, yw=yw: (x + rx, yw - (rz + 1.0), AXLE_Z + ry)
         else:
@@ -1029,15 +1673,15 @@ def make_reference_meshes(log):
         p = os.path.join(REF_DIR, name + ".stl")
         write_stl(p, map_tris(rim, fn))
         files.append(p)
-    # body shell in car coordinates
     bm = body_map()
     p = os.path.join(REF_DIR, "body_scaled.stl")
     write_stl(p, bm["tris"])
     files.append(p)
     V = bm["verts"]
-    log.append("body: %.0f x %.0f x %.0f mm after scaling x%.2f, lowest point z = %.0f" %
+    log.append("body: %.0f x %.0f x %.0f mm after scaling x%.2f, lowest point z = %.0f, x %.0f .. %.0f" %
                (max(q[0] for q in V) - min(q[0] for q in V), max(q[1] for q in V) - min(q[1] for q in V),
-                max(q[2] for q in V) - min(q[2] for q in V), BODY_SCALE, min(q[2] for q in V)))
+                max(q[2] for q in V) - min(q[2] for q in V), BODY_SCALE, min(q[2] for q in V),
+                min(q[0] for q in V), max(q[0] for q in V)))
     return files
 
 
@@ -1121,43 +1765,53 @@ def find_appearance(words):
 
 
 PRINTED = [
-    ("chassis_rear", lambda: part_chassis("rear")),
-    ("chassis_front", lambda: part_chassis("front")),
-    ("electronics_deck", part_deck),
-    ("electronics_bridge", part_bridge),
-    ("motor_strap_rear", lambda: part_motor_strap(0)),
-    ("motor_strap_front", lambda: part_motor_strap(1)),
-    ("rear_casing_lower", lambda: part_rear_casing("lower")),
-    ("rear_casing_upper", lambda: part_rear_casing("upper")),
+    ("floor_rear", part_floor_rear),
+    ("floor_front", part_floor_front),
     ("rear_tower", part_rear_tower),
-    ("rear_wishbone", part_rear_wishbone),
+    ("rear_spine", part_rear_spine),
+    ("tail", part_tail),
+    ("rear_housing_lower", lambda: part_rear_housing("lower")),
+    ("rear_housing_upper", lambda: part_rear_housing("upper")),
+    ("pinion_carrier", part_pinion_carrier),
+    ("a_frame", part_a_frame),
     ("front_bulkhead", part_front_bulkhead),
     ("lower_arm_L", lambda: part_lower_arm(1)),
     ("lower_arm_R", lambda: part_lower_arm(-1)),
+    ("c_hub_L", lambda: part_c_hub(1)),
+    ("c_hub_R", lambda: part_c_hub(-1)),
     ("knuckle_L", lambda: part_knuckle(1)),
     ("knuckle_R", lambda: part_knuckle(-1)),
-    ("tie_rod_L", lambda: part_tie_rod(1)),
-    ("tie_rod_R", lambda: part_tie_rod(-1)),
-    ("sonar_bracket", part_sonar_bracket),
+    ("steering_yoke", part_steering_yoke),
+    ("motor_strap_rear", lambda: part_motor_strap(0)),
+    ("motor_strap_front", lambda: part_motor_strap(1)),
+    ("sonar_mast", part_sonar_mast),
+    ("tyre", part_tyres),
 ]
 
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
-REF_MASS = {"axle": 25, "pinion": 4, "bearings": 6, "driveshaft": 35, "motor": 300, "coupler": 8,
-            "battery": 330, "servo": 55, "tyres": 4 * 60, "shocks": 2 * 22 + 2 * 28, "links": 60,
-            "electronics": 110}
-RIM_MASS = 45
+REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
+            "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
+            "rims": 4 * 45, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
+def density(name):
+    return TPU_DENSITY if name == "tyre" else PRINT_DENSITY
+
+
 def add_part(root, name, temp, appearance=None):
+    """One component; temp is a temporary body or a list of (label, body) copies."""
     occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     comp = occ.component
     comp.name = name
-    b = comp.bRepBodies.add(temp)
-    b.name = name
-    if appearance:
-        b.appearance = appearance
-    return occ, b
+    first = None
+    for label, t in (temp if isinstance(temp, list) else [(None, temp)]):
+        b = comp.bRepBodies.add(t)
+        b.name = name if label is None else "%s_%s" % (name, label)
+        if appearance:
+            b.appearance = appearance
+        first = first or b
+    return occ, first
 
 
 def build(step="all"):
@@ -1171,10 +1825,10 @@ def build(step="all"):
         ref_app = find_appearance(["aluminum", "satin"]) or find_appearance(["steel"])
         tyre_app = find_appearance(["rubber"])
         for name, fn in PRINTED:
-            add_part(root, name, fn(), printed_app)
+            add_part(root, name, fn(), (tyre_app or printed_app) if name == "tyre" else printed_app)
         refs = ref_parts()
         for name, temp in refs.items():
-            occ, b = add_part(root, "REF_" + name, temp, tyre_app if name == "tyres" else ref_app)
+            add_part(root, "REF_" + name, temp, ref_app)
         files = make_reference_meshes(log)
         ref_occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
         ref_occ.component.name = "REF_meshes"
@@ -1183,9 +1837,13 @@ def build(step="all"):
         log.append("geometry: %d printed parts, %d reference parts" % (len(PRINTED), len(refs)))
     if step in ("all", "check"):
         log += check(des)
-        log += dynamic_checks(des)
         log += body_clearance(des)
         log += sonar_beam_check()
+        log += kinematics_report()
+    if step in ("all", "sweep_front"):
+        log += sweep_front(des)
+    if step in ("all", "sweep_rear"):
+        log += sweep_rear(des)
     if step in ("all", "export"):
         log += export(des)
     log.append("done in %.1f s" % (time.time() - t0))
@@ -1203,30 +1861,42 @@ def bodies_by_prefix(root):
     return printed, refs
 
 
+# pairs that touch by design (press fits, seats) - not reported as interference
+TOUCHING = {frozenset(("tyre", "REF_rims")), frozenset(("REF_bearings", "REF_axle")),
+            frozenset(("REF_pinion", "REF_bearings")), frozenset(("REF_driveshaft", "REF_pinion")),
+            frozenset(("REF_coupler", "REF_motor")), frozenset(("REF_coupler", "REF_driveshaft")),
+            frozenset(("REF_axle", "REF_pinion")), frozenset(("REF_axle", "REF_rims")),
+            frozenset(("REF_driveshaft", "REF_motor"))}
+
+
 def check(des):
     log = []
     root = des.rootComponent
     printed, refs = bodies_by_prefix(root)
-    # mass + CG (body shell not included)
     tot, mx, mz = 0.0, 0.0, 0.0
     for name, b in printed:
-        m = b.volume * PRINT_DENSITY
+        m = b.volume * density(name)
         c = b.physicalProperties.centerOfMass
-        tot += m; mx += m * c.x * 10; mz += m * c.z * 10
+        tot += m
+        mx += m * c.x * 10
+        mz += m * c.z * 10
     for name, b in refs:
-        key = name[4:]
-        m = REF_MASS.get(key, 0)
+        m = REF_MASS.get(name[4:], 0)
         c = b.physicalProperties.centerOfMass
-        tot += m; mx += m * c.x * 10; mz += m * c.z * 10
-    for x in (0.0, 0.0, WB, WB):     # rims
-        tot += RIM_MASS; mx += RIM_MASS * x; mz += RIM_MASS * AXLE_Z
+        tot += m
+        mx += m * c.x * 10
+        mz += m * c.z * 10
     xcg, zcg = mx / tot, mz / tot
     log.append("mass without body: %.0f g" % tot)
     log.append("CG: x = %.1f mm, z = %.1f mm  ->  front/rear = %.0f/%.0f %%" %
                (xcg, zcg, 100 * xcg / WB, 100 - 100 * xcg / WB))
+    listed = set()
     for name, b in printed:
-        log.append("   %-20s %6.1f cm3  %5.0f g" % (name, b.volume, b.volume * PRINT_DENSITY))
-    # interference between all solid bodies
+        if name not in listed:
+            listed.add(name)
+            n = sum(1 for q, _ in printed if q == name)
+            log.append("   %-20s %6.1f cm3  %5.0f g%s" % (name, b.volume, b.volume * density(name),
+                                                        "  (x%d)" % n if n > 1 else ""))
     coll = adsk.core.ObjectCollection.create()
     for name, b in printed + refs:
         coll.add(b)
@@ -1237,12 +1907,14 @@ def check(des):
     for i in range(res.count):
         r = res.item(i)
         vol = r.interferenceBody.volume * 1000.0 if r.interferenceBody else 0.0
-        if vol > 0.5:
+        a, b = r.entityOne.parentComponent.name, r.entityTwo.parentComponent.name
+        if vol > 0.5 and frozenset((a, b)) not in TOUCHING:
             hits.append((vol, r.entityOne.name, r.entityTwo.name))
     hits.sort(reverse=True)
-    log.append("interferences > 0.5 mm3: %d" % len(hits))
+    log.append("static interferences > 0.5 mm3: %d" % len(hits))
     for vol, a, b in hits:
-        log.append("   %-20s x %-20s %9.1f mm3" % (a, b, vol))
+        log.append("   %-22s x %-22s %9.1f mm3" % (a, b, vol))
+    log += strength_report(tot / 1000.0 + 0.25, xcg / WB)
     return log
 
 
@@ -1251,10 +1923,16 @@ def _xform(temp, m):
     return temp
 
 
-def rot_m(p, q, ang_deg):
+def rt_matrix(rt):
+    R, t = rt
     m = adsk.core.Matrix3D.create()
-    m.setToRotation(math.radians(ang_deg), V3(vnorm(vsub(q, p))), P3(*p))
+    m.setWithCoordinateSystem(P3(*t), V3((R[0][0], R[1][0], R[2][0])), V3((R[0][1], R[1][1], R[2][1])),
+                              V3((R[0][2], R[1][2], R[2][2])))
     return m
+
+
+def moved(temp, rt):
+    return _xform(tbm().copy(temp), rt_matrix(rt))
 
 
 def move_m(d):
@@ -1263,101 +1941,169 @@ def move_m(d):
     return m
 
 
+def _bb_overlap(a, b, g=0.0):
+    A, B = a.boundingBox, b.boundingBox
+    return (A.minPoint.x - g < B.maxPoint.x and B.minPoint.x - g < A.maxPoint.x and
+            A.minPoint.y - g < B.maxPoint.y and B.minPoint.y - g < A.maxPoint.y and
+            A.minPoint.z - g < B.maxPoint.z and B.minPoint.z - g < A.maxPoint.z)
+
+
 def overlap_mm3(a, b):
+    if not _bb_overlap(a, b):
+        return 0.0
     t = tbm().copy(a)
-    tbm().booleanOperation(t, tbm().copy(b), INTER)
+    try:
+        tbm().booleanOperation(t, tbm().copy(b), INTER)
+    except Exception:
+        return -1.0
     if t is None or t.faces.count == 0:
         return 0.0
     return t.volume * 1000.0
 
 
-def tyre_temp(x, yw):
-    return D(cyl((x, yw - TYRE_W / 2, AXLE_Z), (x, yw + TYRE_W / 2, AXLE_Z), TYRE_OD / 2),
-             cyl((x, yw - TYRE_W / 2 - 1, AXLE_Z), (x, yw + TYRE_W / 2 + 1, AXLE_Z), 31.6))
+def _clash(cases, fixed, pairs_fixed, pairs_moving, log):
+    """cases: [(label, {name: temp})]; report every overlap > 0.5 mm3."""
+    worst = {}
+    for label, mv in cases:
+        hits = []
+        for a in mv:
+            for fname in pairs_fixed.get(a, ()):
+                if fname in fixed:
+                    v = overlap_mm3(mv[a], fixed[fname])
+                    if v > 0.5 or v < 0:
+                        hits.append("%s x %s %.0f mm3" % (a, fname, v))
+        for a, b in pairs_moving:
+            if a in mv and b in mv:
+                v = overlap_mm3(mv[a], mv[b])
+                if v > 0.5 or v < 0:
+                    hits.append("%s x %s %.0f mm3" % (a, b, v))
+        log.append("   %-30s %s" % (label, "; ".join(hits) if hits else "clear"))
+        for h in hits:
+            worst[h.split(" ")[0] + " x " + h.split(" ")[2]] = label
+    return worst
 
 
-def dynamic_checks(des):
-    """Steering lock, front bump, rear bump and roll against the fixed parts."""
-    log = []
+def front_moving(s, pose, base):
+    """Temporary bodies of the front corner of side s in a pose (base: static temps)."""
+    mv = {"arm": moved(base["arm"], pose["arm"]), "c_hub": moved(base["c_hub"], pose["ch"]),
+          "knuckle": moved(base["knuckle"], pose["kn"]), "wheel": moved(base["wheel"], pose["kn"]),
+          "yoke": moved(base["yoke"], pose["yoke"])}
+    mv["upper_link"], mv["tie_rod"] = front_links(s, pose)
+    mv["shock"] = ref_shock(pose["SB"], side_pt(F_ST, s), (1, 0, 0), FRONT_SHOCK[2])
+    return mv
+
+
+def sweep_front(des, sides=(1, -1)):
+    """Move each front corner through droop / ride / bump and both steering locks with the
+    real parts (solved kinematics) and report every collision."""
     printed, refs = bodies_by_prefix(des.rootComponent)
     fixed = {n: b for n, b in printed + refs}
-    front_fixed = ["chassis_front", "front_bulkhead", "REF_servo", "REF_motor", "REF_electronics", "motor_strap_front"]
-    rear_fixed = ["chassis_rear", "rear_tower", "REF_battery", "electronics_deck", "REF_electronics"]
+    log = ["front movement sweep (tyre centre travel, yoke angle):"]
+    fx = ["front_bulkhead", "floor_front", "REF_servo", "REF_motor", "motor_strap_front"]
+    pairs_fixed = {k: fx for k in ("arm", "c_hub", "knuckle", "wheel", "upper_link", "tie_rod", "shock", "yoke")}
+    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front"]
+    pairs_moving = [("wheel", "arm"), ("wheel", "c_hub"), ("wheel", "upper_link"), ("wheel", "tie_rod"),
+                    ("wheel", "shock"), ("knuckle", "c_hub"), ("knuckle", "arm"), ("knuckle", "upper_link"),
+                    ("knuckle", "shock"), ("c_hub", "arm"), ("c_hub", "tie_rod"), ("c_hub", "shock"),
+                    ("tie_rod", "upper_link"), ("tie_rod", "arm"), ("tie_rod", "shock"), ("tie_rod", "yoke"),
+                    ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"), ("tie_rod", "knuckle")]
+    worst = {}
+    for s in sides:
+        base = {"arm": part_lower_arm(s), "c_hub": part_c_hub(s), "knuckle": part_knuckle(s),
+                "wheel": wheel_temp(WB, s * FRONT_WHEEL_Y), "yoke": part_steering_yoke()}
+        cases = []
+        for dz in (FRONT_HEAVE[0], 0.0, FRONT_HEAVE[1]):
+            for a in (-STEER_MAX, 0.0, STEER_MAX):
+                pose = front_pose(s, dz, math.radians(a))
+                cases.append(("%s dz %+3.0f yoke %+3.0f (steer %+5.1f)" % ("L" if s > 0 else "R", dz, a, pose["steer"]),
+                              front_moving(s, pose, base)))
+        worst.update(_clash(cases, fixed, pairs_fixed, pairs_moving, log))
+    log.append("   -> %s" % ("no collisions" if not worst else "%d colliding pairs" % len(worst)))
+    return log
+
+
+def sweep_rear(des):
+    """Move the rear axle through droop, bump and articulation (solved 4-link) with the real
+    parts and report every collision."""
+    printed, refs = bodies_by_prefix(des.rootComponent)
+    fixed = {n: b for n, b in printed + refs}
+    housing = U(part_rear_housing("lower"), part_rear_housing("upper"), part_pinion_carrier())
+    wheels = U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y))
+    aframe = part_a_frame()
+    fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics"]
+    pairs_fixed = {k: fx for k in ("housing", "wheels", "a_frame", "links", "shocks", "driveshaft", "apex")}
+    pairs_moving = [("wheels", "shocks"), ("wheels", "links"), ("wheels", "a_frame"), ("a_frame", "housing"),
+                    ("a_frame", "driveshaft"), ("a_frame", "shocks"), ("driveshaft", "housing"),
+                    ("shocks", "links"), ("shocks", "housing"), ("links", "housing"), ("apex", "housing"),
+                    ("apex", "driveshaft")]
     cases = []
-    for s in (-1, 1):
-        kp0, kp1 = side_pt(LBJ, s), side_pt(UBJ, s)
-        for ang in (-32.0, 32.0):
-            cases.append(("steer %s %+.0f deg" % ("L" if s > 0 else "R", ang),
-                          _xform(tyre_temp(WB, s * FRONT_WHEEL_Y), rot_m(kp0, kp1, ang)), front_fixed))
-        cases.append(("front bump %s +22 mm" % ("L" if s > 0 else "R"),
-                      _xform(tyre_temp(WB, s * FRONT_WHEEL_Y), move_m((0, 0, 22))), front_fixed))
-    rear_axle = lambda: U(tyre_temp(0, REAR_WHEEL_Y), tyre_temp(0, -REAR_WHEEL_Y),
-                          part_rear_casing("lower"), part_rear_casing("upper"))
-    cases.append(("rear bump +17 mm", _xform(rear_axle(), move_m((0, 0, 17))), rear_fixed))
-    for ang in (-6.0, 6.0):
-        cases.append(("rear roll %+.0f deg" % ang,
-                      _xform(_xform(rear_axle(), rot_m((-50, 0, AXLE_Z), (50, 0, AXLE_Z), ang)), move_m((0, 0, 6))),
-                      rear_fixed))
-    for label, moving, names in cases:
-        hits = []
-        for n in names:
-            if n in fixed:
-                v = overlap_mm3(moving, fixed[n])
-                if v > 0.5:
-                    hits.append("%s %.0f mm3" % (n, v))
-        log.append("   %-22s %s" % (label, ", ".join(hits) if hits else "clear"))
-    return ["dynamic clearance:"] + log
+    for hv, rl in ((REAR_HEAVE[0], 0.0), (REAR_HEAVE[1], 0.0), (5.0, REAR_ROLL), (5.0, -REAR_ROLL),
+                   (REAR_HEAVE[1] - 6, 6.0), (REAR_HEAVE[0] + 4, -6.0)):
+        r = rear_pose(hv, rl)
+        ax = r["axle"]
+        mv = {"housing": moved(housing, ax), "wheels": moved(wheels, ax), "a_frame": moved(aframe, r["aframe"]),
+              "driveshaft": ref_driveshaft(r["pin"], r["mot"])}
+        mv["links"] = U(*[ref_blue_rod(rt_apply(ax, side_pt(RLL_AXLE, s)), side_pt(RLL_CHAS, s), m_vec(ax[0], (0, 1, 0)))
+                          for s in (1, -1)])
+        mv["shocks"] = U(*[ref_shock(rt_apply(ax, side_pt(RSH_BOT, s)), side_pt(RSH_TOP, s), (0, 1, 0), REAR_SHOCK[2])
+                           for s in (1, -1)])
+        mv["apex"] = ref_rod_end(rt_apply(ax, RAF_APEX), m_vec(ax[0], (0, 1, 0)), rt_apply(r["aframe"], (RAF_HX, PINION_Y, RAF_HZ)))
+        cases.append(("heave %+3.0f roll %+5.1f" % (hv, rl), mv))
+    log = ["rear movement sweep (axle heave, roll):"]
+    worst = _clash(cases, fixed, pairs_fixed, pairs_moving, log)
+    log.append("   -> %s" % ("no collisions" if not worst else "%d colliding pairs" % len(worst)))
+    return log
 
 
 def body_clearance(des, margin=2.0):
-    """Body shell vs everything: shell vertices inside a part (grown by 'margin' via a
-    sampled offset test), and inside the tyres at full bump with steering lock / axle roll."""
-    # the shell rests on the post tops (0.5 mm gap by design): leave those spots out
+    """Body shell vs every part (grown by 'margin' via a sampled offset test), and vs the
+    tyres at the extreme kinematic poses (front: bump + full lock, rear: bump, articulation)."""
     zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)] + [(BODY_POST_R[0], BODY_POST_R[1], 12.0)]
     V = [p for p in body_verts()
          if all((p[0] - zx) ** 2 + (p[1] - zy) ** 2 > zr * zr for zx, zy, zr in zones)]
     inside = adsk.fusion.PointContainment.PointInsidePointContainment
     offs = [(0, 0, 0)] + [vmul(d, margin) for d in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))]
 
-    def count(temp_or_body, m=margin):
+    def count(temp_or_body, m=margin, pts=None, o=None):
         bb = temp_or_body.boundingBox
         lo = (bb.minPoint.x * 10 - m, bb.minPoint.y * 10 - m, bb.minPoint.z * 10 - m)
         hi = (bb.maxPoint.x * 10 + m, bb.maxPoint.y * 10 + m, bb.maxPoint.z * 10 + m)
         n = 0
-        for p in V:
+        for p in (V if pts is None else pts):
             if lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1] and lo[2] < p[2] < hi[2]:
-                for o in offs:
-                    if temp_or_body.pointContainment(P3(*vadd(p, o))) == inside:
+                for q in (offs if o is None else o):
+                    if temp_or_body.pointContainment(P3(*vadd(p, q))) == inside:
                         n += 1
                         break
         return n
     log = []
     printed, refs = bodies_by_prefix(des.rootComponent)
     for name, b in printed + refs:
-        if name == "REF_tyres":
+        if name in ("tyre", "REF_rims"):
             continue
         n = count(b)
         if n:
             log.append("   %-22s %d shell points closer than %.0f mm" % (name, n, margin))
     cases = []
     for s in (-1, 1):
-        kp0, kp1 = side_pt(LBJ, s), side_pt(UBJ, s)
-        for ang in (-32.0, 0.0, 32.0):
-            cases.append(("front tyre %s bump +22, steer %+.0f" % ("L" if s > 0 else "R", ang),
-                          _xform(_xform(tyre_temp(WB, s * FRONT_WHEEL_Y), rot_m(kp0, kp1, ang)), move_m((0, 0, 22)))))
-    for ang in (-6.0, 0.0, 6.0):
-        rear = U(tyre_temp(0, REAR_WHEEL_Y), tyre_temp(0, -REAR_WHEEL_Y))
-        cases.append(("rear tyres bump +17, roll %+.0f" % ang,
-                      _xform(_xform(rear, rot_m((-50, 0, AXLE_Z), (50, 0, AXLE_Z), ang)), move_m((0, 0, 17)))))
+        for a in (-STEER_MAX, 0.0, STEER_MAX):
+            pose = front_pose(s, FRONT_HEAVE[1], math.radians(a))
+            cases.append(("front tyre %s bump %+.0f, yoke %+.0f" % ("L" if s > 0 else "R", FRONT_HEAVE[1], a),
+                          moved(wheel_temp(WB, s * FRONT_WHEEL_Y), pose["kn"])))
+    for hv, rl in ((REAR_HEAVE[1], 0.0), (5.0, REAR_ROLL), (5.0, -REAR_ROLL)):
+        r = rear_pose(hv, rl)
+        cases.append(("rear tyres heave %+.0f roll %+.0f" % (hv, rl),
+                      moved(U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y)), r["axle"])))
     for label, t in cases:
         n = count(t)
         if n:
-            log.append("   %-34s %d shell points closer than %.0f mm" % (label, n, margin))
-    # at the post tops: no shell point may be inside a part (no margin)
+            log.append("   %-36s %d shell points closer than %.0f mm" % (label, n, margin))
     away = set(V)
-    V, offs = [p for p in body_verts() if p not in away], [(0, 0, 0)]
+    post_pts = [p for p in body_verts() if p not in away]
     for name, b in printed:
-        n = count(b, 0.0)
+        if name == "tyre":
+            continue
+        n = count(b, 0.0, post_pts, [(0, 0, 0)])
         if n:
             log.append("   %-22s %d shell points inside it at the body posts" % (name, n))
     return ["body shell clearance (%.0f mm margin, post seats exact): %s" %
@@ -1365,9 +2111,7 @@ def body_clearance(des, margin=2.0):
 
 
 def sonar_beam_check(margin_deg=0.0):
-    """Body shell inside the HC-SR04 beam: a cone of SONAR_BEAM_DEG (+margin) half angle from
-    the 16 mm can face. Points are sampled on the shell triangles every ~2 mm. Steep hits
-    (incidence < 60 deg, facing the sensor) would echo back; grazing ones reflect away."""
+    """Body shell inside the HC-SR04 beam: cone of SONAR_BEAM_DEG half angle from the 16 mm can."""
     tris = body_map()["tris"]
     tanh = math.tan(math.radians(SONAR_BEAM_DEG + margin_deg))
     r0 = SONAR_CAN_D / 2
@@ -1377,7 +2121,7 @@ def sonar_beam_check(margin_deg=0.0):
         n_all, steep, near = 0, 0, None
         for t in tris:
             A, B, C = t[0:3], t[3:6], t[6:9]
-            if max(A[0], B[0], C[0]) < o[0] - 5 or max(A[2], B[2], C[2]) < 120:
+            if max(A[0], B[0], C[0]) < o[0] - 5 or max(A[2], B[2], C[2]) < 115:
                 continue
             n = vcross(vsub(B, A), vsub(C, A))
             nl = vlen(n)
@@ -1406,8 +2150,8 @@ def sonar_beam_check(margin_deg=0.0):
     for dist in (250, 500, 1000):
         log.append("   %4d mm ahead of the car the beam reaches down to z = %.0f mm" %
                    (dist, zb + (FRONT_X1 - SONAR_X + dist) * math.tan(t)))
-    return ["sonar beam (%.0f deg half angle + 16 mm aperture, tilt %.0f deg):" %
-            (SONAR_BEAM_DEG + margin_deg, SONAR_TILT_DEG)] + log
+    return ["sonar beam (%.0f deg half angle + 16 mm aperture, tilt %.0f deg, cans %.0f mm above the ground):" %
+            (SONAR_BEAM_DEG + margin_deg, SONAR_TILT_DEG, SONAR_Z)] + log
 
 
 def export(des):
@@ -1415,14 +2159,18 @@ def export(des):
     os.makedirs(STL_DIR, exist_ok=True)
     em = des.exportManager
     printed, refs = bodies_by_prefix(des.rootComponent)
+    done = set()
     for name, b in printed:
+        if name in done:
+            continue
+        done.add(name)
         opt = em.createSTLExportOptions(b, os.path.join(STL_DIR, name + ".stl"))
         opt.meshRefinement = adsk.fusion.MeshRefinementSettings.MeshRefinementHigh
         opt.sendToPrintUtility = False
         em.execute(opt)
     em.execute(em.createSTEPExportOptions(os.path.join(OUT_DIR, "car_chassis_assembly.step")))
     em.execute(em.createFusionArchiveExportOptions(os.path.join(OUT_DIR, "car_chassis.f3d")))
-    log.append("exported %d STLs, STEP and F3D to %s" % (len(printed), OUT_DIR))
+    log.append("exported %d STLs, STEP and F3D to %s" % (len(done), OUT_DIR))
     return log
 
 
