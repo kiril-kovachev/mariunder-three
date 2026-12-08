@@ -43,8 +43,8 @@ Layout
       mast on the battery cradle.
     * Ground clearance 34.7 mm under the floor (unsprung: rear housing 35.2, front C-hub 30.7,
       lower arms 31.7); 103.4 x 40.7 mm TPU tyres (10 % bigger than the first 94 x 37 mm).
-    * Body: two flush countersunk M3 screws into posts on the front shock hoop + a magnet post
-      on the tail. Two screws out, body up, battery out.
+    * Body: two flush countersunk M3 screws into posts on the front shock hoop + two magnet
+      posts on the tail. Two screws out, body up, battery out.
 """
 import adsk.core
 import adsk.fusion
@@ -367,9 +367,11 @@ BRACE_CAP_BOLTS = [(249.5, s * 5.0) for s in (-1, 1)]   # (x, y): M3 x 10 down i
 BRACE_CAP_BOLT_L = 10.0
 BRACE_GUSSET_X = 200.0                # gusset from the bar's top edge here up to the cap
 BODY_POST_F_SEC = (10.0, 10.0, 3.0)
-BODY_POST_R = (-60.0, 0.0)            # magnet post on the tail
-BODY_POST_R_SEC = (12.0, 16.0, 3.0)
+BODY_POSTS_R = [(-57.0, s * 17.0) for s in (-1, 1)]   # (x, y) where the 2 tail posts' magnets meet the
+                                      # engine lid: on its slope, just ahead of its rounded bottom edge
+BODY_POST_R_SEC = (14.0, 3.0, 1.6)    # width (y), corner radius, wall ahead of the magnet pocket
 MAGNET_D, MAGNET_T = 10.0, 3.0
+MAGNET_GAP = MAGNET_T + 0.3           # post top under the lid: room for the glued magnet and its epoxy
 
 # =====================================================================================
 # GEOMETRY HELPERS (temporary B-Rep: fast, no timeline)
@@ -1638,10 +1640,13 @@ def part_rear_spine():
 
 
 def part_tail():
-    """Rear bumper with the body's magnet post, hung from the spine's rear end. A saddle block
+    """Rear bumper with the body's 2 magnet posts, hung from the spine's rear end. A saddle block
     under the deck takes the spine's 2 ribs in slots and bears on the deck's underside; 4 M3
     come down through the deck into inserts in it. A sloping plate and 2 triangular side webs
-    (a channel open underneath) carry the bumper. Clear of the axle housing at full bump."""
+    (a channel open underneath) carry the bumper. Clear of the axle housing at full bump.
+    The posts stand on the bumper over the webs, their back faces flush with its back face (the
+    print bed). Each top follows the engine lid MAGNET_GAP under it, square to the lid, with a
+    magnet pocket in it: the second magnet sits on the first and is glued to the lid."""
     bx0, bx1, bhw, bz0, bz1 = TAIL_BUMPER
     sx0, sx1, sz0 = TAIL_SADDLE
     saddle = box(sx0, sx1, -SPINE_HW, SPINE_HW, sz0, SPINE_Z0)
@@ -1650,13 +1655,21 @@ def part_tail():
                      s * TAIL_WEB_Y[0], s * TAIL_WEB_Y[1]) for s in (-1, 1)]
     bumper = rrect_z(bx0, bx1, -bhw, bhw, bz0, bz1, 4.0)
     body = U(saddle, plate, *webs, bumper)
-    bx, by = BODY_POST_R
-    sx, sy, sr = BODY_POST_R_SEC
-    plane = body_underside_plane(bx, by, math.hypot(sx, sy) / 2 + 1)
-    post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, bz0, plane[0] + 20, sr)
-    body = U(body, D(post, above_plane(bx, by, plane, 0.5)))
-    p0, n = plane_point(bx, by, plane, 0.5)
-    cuts = [cyl(vsub(p0, vmul(n, MAGNET_T + 0.2)), vadd(p0, vmul(n, 1.0)), MAGNET_D / 2 + 0.15)]
+    sy, sr, wall = BODY_POST_R_SEC
+    rm = MAGNET_D / 2 + 0.15
+    posts, cuts = [], []
+    for mx, my in BODY_POSTS_R:
+        plane = body_underside_plane(mx, my, MAGNET_D / 2 + 2)
+        p0, n = plane_point(mx, my, plane, MAGNET_GAP)
+        pb = vsub(p0, vmul(n, MAGNET_T + 0.2))                  # pocket floor: the lid leans back, so the
+        x1 = pb[0] + rm * math.sqrt(1 - n[0] ** 2) + wall       # pocket runs forward and down into the post
+        yc = (p0[1] + pb[1]) / 2
+        post = rrect_z(bx0, x1, yc - sy / 2, yc + sy / 2, bz0, plane[0] + 20, sr)
+        chamfer = prism_xz([(bx1, bz0 - 1), (bx1, bz1), (x1 + 1, bz1 + x1 + 1 - bx1), (x1 + 1, bz0 - 1)],
+                           yc - sy, yc + sy)                    # 45 deg up from the bumper's front edge
+        posts.append(D(post, chamfer, above_plane(mx, my, plane, MAGNET_GAP)))
+        cuts.append(cyl(pb, vadd(p0, vmul(n, 1.0)), rm))
+    body = U(body, *posts)
     cuts += [box(sx0 - 1, sx1 + 1, s * (SPINE_RIB_Y[0] - 0.2), s * (SPINE_RIB_Y[1] + 0.2),
                  SPINE_RIB_Z0 - 0.2, SPINE_Z0 + 1) for s in (-1, 1)]                    # slots for the ribs
     cuts += [insert_down(x, y, SPINE_Z0) for x, y in TAIL_BOLTS]
@@ -2866,7 +2879,7 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
     """Body shell vs every part (grown by 'margin' via a sampled offset test; BODY_NEAR parts by
     their own margin), and vs the tyres at the extreme kinematic poses (front: bump + full lock,
     rear: bump, articulation) - those are the end of the travel, so only real contact counts."""
-    zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)] + [(BODY_POST_R[0], BODY_POST_R[1], 12.0)]
+    zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)]   # the rear posts stay MAGNET_GAP under the lid
     V = [p for p in body_verts()
          if all((p[0] - zx) ** 2 + (p[1] - zy) ** 2 > zr * zr for zx, zy, zr in zones)]
     inside = adsk.fusion.PointContainment.PointInsidePointContainment
@@ -2918,7 +2931,7 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
         if n:
             log.append("   %-22s %d shell points inside it at the body posts" % (name, n))
     return ["body shell clearance (%.0f mm margin, servo cage %.1f mm, tyres at full travel: no contact; "
-            "post seats exact): %s" % (margin, BODY_NEAR["front_bulkhead"],
+            "front post seats exact): %s" % (margin, BODY_NEAR["front_bulkhead"],
                                        "all clear" if not log else "%d problems" % len(log))] + log
 
 
