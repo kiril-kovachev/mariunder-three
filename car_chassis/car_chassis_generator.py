@@ -176,6 +176,8 @@ BAT_Y = (-45.0, 17.0, 36.0, 45.0)   # stem start, collar start, cap start, end
 BAT_COLLAR_D, BAT_CAP_D = 50.0, 56.0
 CRADLE_X0, CRADLE_X1 = 84.0, 148.5
 CRADLE_HALF_W, CRADLE_TOP = 48.5, 80.0
+CR_FRONT_T = 6.5                # cradle front wall (4 before, as thick as the mast's insert holes): 1 mm
+                                # from the battery's end, the inserts down its middle
 TUNNEL_Y = (-6.5, 9.5)          # driveshaft tunnel under the battery
 # battery clamp: a frame over the battery, hinged along the cradle's left wall (the battery's thick
 # cap end) on an M3 x 70 pin, swung up and over to the left to lift the battery out. Two screws
@@ -1110,7 +1112,7 @@ def _fb_rear_rail_y(x):
 FB_SCREWS = [(FB_X[0], s * 20.0) for s in (-1, 1)] + \
             [(STRAP_X[2] + STRAP_W / 2, s * _fb_rail_y(STRAP_X[2] + STRAP_W / 2)) for s in (-1, 1)]
 FB_CRADLE_SCREWS = [(FB_REAR_X[2], s * _fb_rear_rail_y(FB_REAR_X[2])) for s in (-1, 1)]
-MAST_BOLTS = [(CRADLE_X1 - 2.0, s * 10.0) for s in (-1, 1)]
+MAST_BOLTS = [(CRADLE_X1 - CR_FRONT_T / 2, s * 10.0) for s in (-1, 1)]
 
 
 # =====================================================================================
@@ -1131,8 +1133,8 @@ def battery_envelope(grow=0.0):
 
 def part_floor_rear():
     """Rear floor: seat of the rear tower (4 screws up through the floor brace into nuts in the
-    tower feet), battery cradle with the driveshaft tunnel underneath, front wall = flange to the
-    front floor. The cradle floor has a rib along each tunnel wall and an X of ribs in each bay,
+    tower feet), battery cradle with the driveshaft tunnel underneath, a 6.5 mm front wall for the
+    front floor's flange (4 inserts along X) and the sonar mast (2 inserts down). The cradle floor has a rib along each tunnel wall and an X of ribs in each bay,
     and 2 inserts from below in the middle saddle for the floor brace. The battery clamp's hinge
     knuckles sit on the left wall's ends, its latch boss on the right wall."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
@@ -1140,7 +1142,7 @@ def part_floor_rear():
     parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
              box(CRADLE_X0, x1, -hw, hw, FLOOR_Z, FZ),
              box(CRADLE_X0, CRADLE_X0 + 3, -hw, hw, FZ, CRADLE_TOP),                   # rear wall
-             box(x1 - 4, x1, -hw, hw, FZ, CRADLE_TOP)]                                 # front wall / flange
+             box(x1 - CR_FRONT_T, x1, -hw, hw, FZ, CRADLE_TOP)]                        # front wall
     for s in (-1, 1):
         parts.append(box(CRADLE_X0, x1, s * (hw - 3), s * hw, FZ, CRADLE_TOP - 8))     # side walls
         for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
@@ -1149,7 +1151,7 @@ def part_floor_rear():
         # floor ribs: one along each tunnel wall from the rear wall to the front wall, and an X
         # in each bay between the saddles (low: the side-wall windows start above them)
         y_t = TUNNEL_Y[1] if s > 0 else TUNNEL_Y[0]
-        parts.append(box(CRADLE_X0 + 3, x1 - 4, y_t, y_t + s * CR_RIB_W, FZ, FZ + CR_RIB_H))
+        parts.append(box(CRADLE_X0 + 3, x1 - CR_FRONT_T, y_t, y_t + s * CR_RIB_W, FZ, FZ + CR_RIB_H))
         y_in, y_out = y_t + s * CR_RIB_W, s * (hw - 3)
         zc = FZ + CR_RIB_H / 2
         for xa, xb in ((98.0, BAT_X - 4), (BAT_X + 4, 134.0)):
@@ -1173,9 +1175,9 @@ def part_floor_rear():
     body = U(*parts)
     stem_bot = BAT_Z - BAT_STEM[1] / 2
     cuts = [battery_envelope(grow=0.6),
-            box(CRADLE_X0 - 1, x1 - 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),       # tunnel
+            box(CRADLE_X0 - 1, x1 - CR_FRONT_T, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),   # tunnel
             box(CRADLE_X0 - 1, CRADLE_X0 + 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),
-            hole_x(MOTOR_Y, MOTOR_Z, x1 - 5, x1 + 1, 2 * 7.5)]                              # coupler
+            hole_x(MOTOR_Y, MOTOR_Z, x1 - CR_FRONT_T - 1, x1 + 1, 2 * 7.5)]                     # coupler
     # battery clamp: hinge pin through the knuckles, latch screw's insert in the boss
     cuts.append(hole_x(hy, hz, BC_FLOOR_KNUCKLES[0][0] - 1, BC_FLOOR_KNUCKLES[1][1] + 1, M3_FIT))
     cuts.append(insert_down(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], lz))
@@ -1201,7 +1203,7 @@ def part_floor_rear():
         cuts.append(hole_x(y, z, CRADLE_X0 - 1, xi, M3_CLR))
     # flange bolts (along X) into inserts in the front wall, sonar mast inserts on top
     for y, z in FLANGE_BOLTS:
-        cuts.append(cyl((x1 - 4.5, y, z), (x1 + 0.5, y, z), M3_INS / 2))
+        cuts.append(cyl((x1 - CR_FRONT_T - 0.5, y, z), (x1 + 0.5, y, z), M3_INS / 2))
     for x, y in MAST_BOLTS:     # 8 deep: the mast's bolts also pass through the front brace's foot
         cuts.append(insert_down(x, y, CRADLE_TOP, 8.0))
     # lightening windows in the side walls
@@ -1951,12 +1953,12 @@ def part_sonar_mast():
     for s in (-1, 1):
         D(head, cyl((px - 1, s * SONAR_CAN_Y, SONAR_Z), (px + 4, s * SONAR_CAN_Y, SONAR_Z), SONAR_CAN_D / 2 + 0.2))
     head = sonar_xf(head)
-    bx0, bx1 = CRADLE_X1 - 4.0, CRADLE_X1 + FLANGE_T
+    bx0, bx1 = CRADLE_X1 - CR_FRONT_T, CRADLE_X1 + FLANGE_T     # the base: on the front wall and the flange
     base = box(bx0, bx1, -hw, hw, CRADLE_TOP, CRADLE_TOP + 4)
     parts = [base, head]
     for s in (-1, 1):
         end = sonar_pt((px + 1.5, s * SONAR_ARM_Y, pz0 + 3))
-        parts.append(bar(((bx0 + bx1) / 2, s * SONAR_ARM_Y, CRADLE_TOP + 2), end, 6.0, 6.0, up=(1, 0, 0), ext=1.0))
+        parts.append(bar((CRADLE_X1 - 0.5, s * SONAR_ARM_Y, CRADLE_TOP + 2), end, 6.0, 6.0, up=(1, 0, 0), ext=1.0))
     body = U(*parts)
     cuts = [vhole(x, y, CRADLE_TOP, CRADLE_TOP + 4, M3_CLR) for x, y in MAST_BOLTS]
     return D(body, *cuts)
@@ -1969,7 +1971,7 @@ def part_front_brace():
     flange. At the front a plate bears on the hoop's back face (and the column under it), with
     2 M3 bolts along X into inserts in the hoop. With the floor, the hoop column and the cradle
     wall it closes the front of the chassis into a frame."""
-    x0, x1 = CRADLE_X1 - 4.0, CRADLE_X1 + FLANGE_T              # the mast base
+    x0, x1 = CRADLE_X1 - CR_FRONT_T, CRADLE_X1 + FLANGE_T       # the mast base
     zf = CRADLE_TOP + 4.0                                        # top of the mast base
     hw = BRACE_FOOT_HW
     t, phw, pz0 = BRACE_PLATE
@@ -1978,7 +1980,7 @@ def part_front_brace():
              box(x1, x1 + BRACE_LIP[0], -hw, hw, BRACE_LIP[1], zf + BRACE_FOOT_T),  # lip
              box(xp - t, xp, -phw, phw, pz0, HOOP_Z[1]),                        # front plate
              box(xp, HOOP_X[0], -9.0, 9.0, pz0, HOOP_Z[0])]                     # onto the column
-    p = (x0 + 2.5, 0.0, zf + BRACE_FOOT_T + BRACE_H / 2 - 0.5)
+    p = (CRADLE_X1 - 1.5, 0.0, zf + BRACE_FOOT_T + BRACE_H / 2 - 0.5)
     q = (xp - t, 0.0, HOOP_Z[0] + 1.0)
     parts.append(bar(p, q, BRACE_W, BRACE_H, ext=1.0))
     # stiffening web under the bar, as wide as the bar: from the lip, its lower edge BRACE_WEB_GAP
