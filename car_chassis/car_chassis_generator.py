@@ -265,20 +265,25 @@ F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x 
 F_KP_PLATES = ((30.5, 34.5), (59.5, 63.5))   # C-hub lower / upper plate z
 KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 41.0, 55.0, 39.0, 55.0
 # front wheel axle: M5 x 40 socket-head bolt (45 mm overall, 18 mm plain shank) in from the
-# outside of the wheel, through an M5 washer and two 5x14x5 bearings side by side (on the plain
-# shank), an M5 washer and the knuckle's boss, into an M5 nyloc in a pocket in the knuckle.
-# The stack is clamped: head - washer - inner races - washer - boss - knuckle - nyloc.
+# outside of the wheel, through an M5 washer, a 5x14x5 bearing, 2 M5 washers, a second bearing (both
+# on the plain shank), an M5 washer and the knuckle's boss, into an M5 nyloc in a pocket in the
+# knuckle. The stack is clamped: head - washer - inner race - 2 washers - inner race - washer -
+# boss - knuckle - nyloc. In the rim, a ridge between the bearings holds the outer races.
 FW_BOLT_D, FW_BOLT_L, FW_BOLT_SHANK = 5.0, 40.0, 18.0   # length under the head
 FW_HEAD_D, FW_HEAD_H = 8.5, 5.0
-FW_BRG = (5.0, 14.0, 5.0)            # bore, OD, width (two per wheel, side by side)
+FW_BRG = (5.0, 14.0, 5.0)            # bore, OD, width (two per wheel, one each side of the ridge)
 FW_BRG_BORE = 14.1                   # press fit in the printed hub
 FW_WASHER = (5.3, 10.0, 1.0)         # M5 washer (10 mm OD: it must not reach the outer race)
-FW_LIP_D = 11.0                      # lip at the outer end of the bore: holds the outer races,
-                                     # the head and its washer pass through
+FW_SPACER_T = 2 * FW_WASHER[2]       # 2 washers between the inner races
+FW_RIDGE_D, FW_RIDGE_T = 11.0, 1.8   # ridge in the middle of the rim's bore: each bearing is pressed in
+                                     # from its own face against it, so the rim is held both ways. It is
+                                     # thinner than the spacer, so the bolt can't squeeze the bearings
+                                     # against it; the spacer washers pass through its hole
 FW_BOSS_R = 5.5                      # knuckle boss = spacer to the inner bearing
 FW_BOLT_END = KNUCKLE_Y0 - 0.5       # bolt tip just through the nyloc
 FW_HEAD_Y = FW_BOLT_END + FW_BOLT_L  # underside of the head (|y|)
-FW_BRG_Y = (FW_HEAD_Y - FW_WASHER[2] - 2 * FW_BRG[2], FW_HEAD_Y - FW_WASHER[2])   # both bearings
+FW_BRG_Y = (FW_HEAD_Y - FW_WASHER[2] - 2 * FW_BRG[2] - FW_SPACER_T, FW_HEAD_Y - FW_WASHER[2])   # both bearings
+FW_BRGS = ((FW_BRG_Y[0], FW_BRG_Y[0] + FW_BRG[2]), (FW_BRG_Y[1] - FW_BRG[2], FW_BRG_Y[1]))     # inner, outer
 FW_BOSS_Y = FW_BRG_Y[0] - FW_WASHER[2]   # end of the knuckle boss
 FW_BOLT_ALLOW = 225.0                # MPa: stainless A2-70, about half of the yield strength
 KP_PLATE_R = 6.5                     # C-hub lower plate round about the kingpin (rim hub 1 mm away)
@@ -2137,13 +2142,15 @@ def rim_rear_local():
 
 
 def rim_front_local():
-    """rim.stl for the front wheels: the hex socket and centre hole bored out to a 14 mm seat for
-    two 5x14x5 bearings side by side, pressed in from the inner face up to a lip at the outer
-    end. The lip's 11 mm hole lets the M5 head and its washer through. Rim coordinates (z inward,
-    z = FRONT_WHEEL_Y - 1 - |y|)."""
-    z_out = FRONT_WHEEL_Y - 1.0 - FW_BRG_Y[1]      # outer face of the outer bearing
-    return D(rim_solid(), cyl((0, 0, -10.0), (0, 0, z_out + 0.01), FW_LIP_D / 2),
-             cyl((0, 0, z_out), (0, 0, 19.0), FW_BRG_BORE / 2))
+    """rim.stl for the front wheels: the hex socket and centre hole bored out to 14 mm seats for two
+    5x14x5 bearings, one pressed in from each face against a ridge in the middle of the bore, so
+    the rim is held on its bearings both ways. The spacer washers between the bearings' inner
+    races pass through the ridge's 11 mm hole. Rim coordinates (z inward, z = FRONT_WHEEL_Y - 1 - |y|)."""
+    zc = FRONT_WHEEL_Y - 1.0 - (FW_BRGS[0][1] + FW_BRGS[1][0]) / 2     # middle of the gap between them
+    z0, z1 = zc - FW_RIDGE_T / 2, zc + FW_RIDGE_T / 2
+    return D(rim_solid(), cyl((0, 0, -10.0), (0, 0, z0), FW_BRG_BORE / 2),
+             cyl((0, 0, z0 - 0.01), (0, 0, z1 + 0.01), FW_RIDGE_D / 2),
+             cyl((0, 0, z1), (0, 0, 19.0), FW_BRG_BORE / 2))
 
 
 def rim_to_car(temp, x, yw):
@@ -2266,12 +2273,13 @@ def front_links(s, pose=None):
 
 
 def front_axle_hw(s):
-    """One front wheel's M5 bolt, two 5x14x5 bearings, two M5 washers and the nyloc."""
+    """One front wheel's M5 bolt, two 5x14x5 bearings, four M5 washers and the nyloc."""
     c = lambda a, b, r: cyl((WB, s * a, AXLE_Z), (WB, s * b, AXLE_Z), r)
-    b0, b1 = FW_BRG_Y
+    (i0, i1), (o0, o1) = FW_BRGS
     wt, wr = FW_WASHER[2], FW_WASHER[1] / 2
     return U(c(FW_BOLT_END, FW_HEAD_Y, FW_BOLT_D / 2), c(FW_HEAD_Y, FW_HEAD_Y + FW_HEAD_H, FW_HEAD_D / 2),
-             c(b0, b1, FW_BRG[1] / 2), c(b0 - wt, b0, wr), c(b1, b1 + wt, wr),
+             c(i0, i1, FW_BRG[1] / 2), c(o0, o1, FW_BRG[1] / 2),
+             c(i0 - wt, i0, wr), c(i1, o0, wr), c(o1, o1 + wt, wr),
              hexprism((WB, s * KNUCKLE_Y0, AXLE_Z), (WB, s * (KNUCKLE_Y0 + M5_NYLOC_T), AXLE_Z),
                       M5_NYLOC_AF, math.pi / 6))
 

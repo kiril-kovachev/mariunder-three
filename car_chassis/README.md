@@ -27,7 +27,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Articulation, rear view](renders/15_articulation_rear.png) | ![TPU tyre on the rim](renders/10_tyre.png) |
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
-| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
+| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings either side of the rim's centre ridge, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
 | ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear](renders/20_rear_tower_mounts.png) | ![Front bulkhead mounts: upper-link tower with its bolts and the nyloc slot, bridge to the front hinge block, hinge pins](renders/21_front_bulkhead_mounts.png) |
 | ![Front corner mounts: C-hub ears and upper clevis with their bolts and nylocs](renders/22_front_corner_mounts.png) | ![Floor ribs: X ribs and the full-height webs along the driveshaft tunnel in the battery cradle, rails, gussets and X ribs on the front floor](renders/23_floor_ribs.png) |
 | ![Front floor from the side: gusset web from the flange onto the rail, motor in its saddles, cradle X ribs through the windows](renders/24_floor_front_gussets.png) | ![Rear tower tied to the battery cradle: countersunk tie bolts flush in the cradle's rear wall, seen from inside the cradle, the nut slots in the top of the tower's front wall behind it](renders/25_tower_cradle_tie.png) |
@@ -48,7 +48,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
 | Mass without the body | About 2.08 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.2 mm above the ground, 137.9 mm ahead of the rear axle |
+| Centre of gravity | 73.2 mm above the ground, 137.8 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -396,18 +396,28 @@ on nylocs. To take out the rest:
 * If the plastic rod ends wear, aluminium M4 rod ends with a steel ball are the next step.
 * **Front wheel:** the axle is an **M5 x 40 socket-head bolt** (45 mm overall, 18 mm plain
   shank), put in from the outside of the wheel. From the outside in:
-  * The head and an M5 washer sit in an 11 mm hole in the centre of `rim_front.stl`.
-  * Two **5 x 14 x 5 bearings**, side by side on the plain shank. They are pressed into a
-    14 mm bore from the inner side of the hub, up to a lip at its outer end.
-  * A second M5 washer, then a boss on the knuckle (11 mm across, 13.5 mm long) that
+  * The head and an M5 washer sit in the outer end of the bearing bore in the centre of
+    `rim_front.stl`.
+  * A **5 x 14 x 5 bearing** on the plain shank, pressed into the 14 mm bore from the hub's
+    outer face, up to a 1.8 mm ridge in the middle of the bore.
+  * Two M5 washers (2 mm together) between the two bearings' inner races. They sit in the
+    ridge's 11 mm hole.
+  * A second **5 x 14 x 5 bearing**, pressed in from the hub's inner face up to the ridge.
+  * A fourth M5 washer, then a boss on the knuckle (11 mm across, 11.5 mm long) that
     reaches into the bore.
   * The thread runs through the knuckle into an **M5 nyloc** in a pocket on the knuckle's
     inner face. The tip ends 0.5 mm past the nyloc.
 
-  Tightening the bolt clamps the bearings' inner races between the head and the boss, so
-  the bolt is rigid in the knuckle and only the outer races turn with the wheel. The lip
-  takes the push when the wheel is forced inward, which is what the outside wheel of a turn
-  does. The bearings sit on the plain shank; the thread starts 7 mm inside them.
+  Tightening the bolt clamps the inner races and the washers between them, from the head to
+  the boss, so the bolt is rigid in the knuckle and only the outer races turn with the
+  wheel. The ridge sits between the outer races, so a bearing holds the rim each way:
+  * Pushed inward (the outside wheel in a turn): the ridge bears on the inner bearing.
+  * Pulled outward (the inside wheel, or a knock on the tyre's inner side): the ridge bears
+    on the outer bearing. The press fit only centres the bearings.
+
+  The ridge is 0.2 mm thinner than the two washers, so tightening the bolt can't squeeze the
+  bearings against it. The bearings sit on the plain shank; the thread starts 5 mm inside
+  the inner one.
 
 ### Steering
 
@@ -646,8 +656,8 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     steel shoulder screws in ball bearings, in a C-hub pinned in double shear.
   * The lower arm runs on one pin through three hinge blocks.
   * The upper link and the shock eyes are held in double shear at the chassis end.
-  * Each front wheel runs on two 5 x 14 x 5 bearings in a printed rim (`rim_front.stl`), on
-    an M5 socket-head bolt clamped through a boss on the knuckle.
+  * Each front wheel runs on two 5 x 14 x 5 bearings, one each side of a ridge in a printed
+    rim (`rim_front.stl`), on an M5 socket-head bolt clamped through a boss on the knuckle.
   * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, thicker upper-link clevis
     plates (5 and 5.5 mm), taller lower-arm legs and a wider steering-arm root. The upper
     link's chassis end is bolted through to a nyloc instead of an insert, and the front
@@ -755,7 +765,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
 | tyre | **4** | 208 cm3 (about 76 g at the settings below) | **TPU 95A**, lying flat, no supports | 103.4 x 40.7 mm. One STL: print it four times |
-| rim_front | **2** | 58 cm3 | Like `rim.stl` | The two front rims: a 14.1 mm seat for two 5 x 14 x 5 bearings, with a lip at the outer end |
+| rim_front | **2** | 58 cm3 | Like `rim.stl` | The two front rims: 14.1 mm seats for two 5 x 14 x 5 bearings, one pressed in from each face against a 1.8 mm ridge in the middle of the bore |
 | rim_rear | **2** | 62 cm3 | Like `rim.stl` | The two rear rims. The 5 mm hex socket is 6 mm deeper, so the wheel sits 6 mm further out on the axle |
 
 **Tyres (TPU 95A):**
@@ -845,7 +855,7 @@ every screw that passes through a rod-end ball.
 | Thin M4 nut (DIN 439, 2.2 mm) | 2 | Upper links: one between the two rod ends, if it fits |
 | M3 washers | about 30 | Shim each rod-end ball to the middle of its 8 mm clevis gap; under the tie-rod balls on the steering arms |
 | M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
-| M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 4 | Front axles: one under each head, one between each inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
+| M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 8 | Front axles, 4 per wheel: one under the head, two between the bearings, one between the inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
 | Neodymium magnet 10 x 3 mm | 4 | Rear body mount (one in each tail post, one glued in the body over each) |
 | Foam tape, 2 mm thick, 12 mm wide | about 15 cm | Battery clamp: under the centre beam, both rails and the latch, where they press on the battery |
 
@@ -928,13 +938,18 @@ every screw that passes through a rod-end ball.
      sit over the lips. Warming the tyre in hot water makes it easier. If a rear tyre slips
      on the rim under power, put a few drops of CA glue on the seat.
    * Front wheels:
-     * Press two bearings into each `rim_front` from the inner side, until they sit against
-       the lip. If they go in loose, put a drop of CA glue on the outer races.
+     * Press a bearing into the outer face of each `rim_front`, until it sits against the
+       ridge in the middle of the bore. A vise with flat jaws does it.
+     * Turn the rim over and drop two washers into the bore, onto the bearing's inner race.
+       They sit in the ridge's hole.
+     * Press the second bearing in from the inner face, up to the ridge. If the bearings go
+       in loose, put a drop of CA glue on their outer races.
      * Push an M5 nyloc into the pocket on the knuckle's inner face, nylon ring facing the
        car's centre line.
-     * Put a washer on the bolt and push it through the rim from the outside. Put the second
-       washer on the bolt where it comes out of the inner bearing, then slide the bolt
-       through the knuckle boss and screw it into the nyloc.
+     * Put a washer on the bolt and push it through the rim from the outside. If it catches
+       on the two washers inside, wiggle the tip to centre them. Put the fourth washer on the
+       bolt where it comes out of the inner bearing, then slide the bolt through the knuckle
+       boss and screw it into the nyloc.
      * Tighten it firmly: it clamps the bearings' inner races. The wheel should still spin
        freely.
    * Rear wheels: push the `rim_rear` rims onto the axle hexes. If you hold them with a screw
@@ -1014,8 +1029,11 @@ every screw that passes through a rod-end ball.
   longer under the head, add M5 washers under the head until the tip ends just past the
   nyloc; the head has room in the rim's hole. The strength check takes it as stainless
   A2-70. A steel 8.8 or 12.9 bolt is stronger.
-* **Front wheel bearings.** The seat is 14.1 mm for a press fit. If it prints too tight,
-  ream it lightly; if too loose, glue the outer races with CA.
+* **Front wheel bearings.** The seats are 14.1 mm for a press fit. If they print too tight,
+  ream them lightly; if too loose, glue the outer races with CA. The ridge between them is
+  1.8 mm, so the 2 mm of washers between the inner races keeps the bolt from squeezing the
+  bearings against it. If a wheel turns rough once the bolt is tight, the ridge printed
+  thicker than the washers: add a thin M5 shim between them.
 * **Pinion bearings.** Their seats are 7.1 mm for a press fit, the same way.
   * The rear seat is open for 1 mm at its back end, on the crown gear's side: the carrier is
     cut back there to clear the gear. The bearing is 0.5 mm from the crown gear's rim.
@@ -1053,8 +1071,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2079 g
-CG: x = 137.9 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2078 g
+CG: x = 137.8 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):
