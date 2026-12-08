@@ -152,6 +152,9 @@ REAR_SHOCK = (87.0, 70.0, 16.0)             # extended, compressed eye-to-ball, 
 RT_X0, RT_X1 = 50.0, 82.0                   # rear tower pillars
 RT_Y0, RT_Y1 = 22.5, 28.5
 RT_TOP_Z0, RT_TOP = 102.0, 110.0            # top bar (the spine sits on it)
+RT_WIN_X = (RT_X0 + 5.0, RT_X1 - 6.0)       # windows through each pillar's wall: x range,
+RT_WIN_Z = ((50.0, 64.0), (80.0, 96.0))     # z ranges (lower, upper)
+RT_DIAG_W = 5.0                             # a 45 deg diagonal across each window (as deep as the pillar's wall)
 TIE_GAP = 0.2                               # rear tower pads to the cradle's rear wall (the bolts pull it shut)
 TIE_PAD_Z0 = 58.0                           # pads start above the wall's notch for the lower-link clevises
 TIE_BOLTS = [(s * y, 74.0) for s in (-1, 1) for y in (6.0, 16.5)]   # (y, z): M3 x 12 csk along X, from inside
@@ -1500,7 +1503,8 @@ def part_rear_tower():
     battery cradle's rear wall: 4 M3 tie bolts into nuts dropped into slots in its top. Its
     underside is the cradle's tunnel roof, so the driveshaft passes under it.
     At the back, a cross web between the pillars carries 2 triangular gussets under the spine's
-    ribs, so the spine's overhang sits on them (an M3 down through each rib into an insert)."""
+    ribs, so the spine's overhang sits on them (an M3 down through each rib into an insert).
+    Each pillar has 2 windows, each with a 45 deg diagonal across it."""
     parts = []
     for s in (-1, 1):
         parts.append(box(RT_X0, RT_X1, s * RT_Y0, s * RT_Y1, FZ, RT_TOP))
@@ -1556,8 +1560,8 @@ def part_rear_tower():
         cuts.append(box(RSH_TOP[0] - (M3_NUT_REAL_AF + 0.4) / 2, RSH_TOP[0] + (M3_NUT_REAL_AF + 0.4) / 2,
                         s * (ns1 - M3_NUT_REAL_T - 0.4), s * ns1, RT_TOP_Z0 - 1, RSH_TOP[2] + 3.45))
         cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_FIT))
-        cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 50.0, 64.0))   # windows
-        cuts.append(box(RT_X0 + 5, RT_X1 - 6, s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), 80.0, 96.0))
+        for z0, z1 in RT_WIN_Z:                                                               # windows
+            cuts.append(box(RT_WIN_X[0], RT_WIN_X[1], s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), z0, z1))
     # floor screws: up through the floor brace, the floor and the foot into an M3 nut in a hex
     # pocket in the foot's top (dropped in from above, so it can't turn)
     zf = FZ + RT_FOOT_T
@@ -1576,7 +1580,18 @@ def part_rear_tower():
         cuts.append(hole_x(y, z, TIE_WALL_X0 - 1, CRADLE_X0, M3_CLR))
         cuts.append(box(TIE_NUT_X - M3_NUT_REAL_T - 0.4, TIE_NUT_X, y - w, y + w,
                         z - M3_NUT_REAL_AF / math.sqrt(3) - 0.1, CRADLE_TOP + 1))
-    return D(body, *cuts)
+    body = D(body, *cuts)
+    # a 45 deg diagonal across each window, in the pillar's wall (added after the windows are cut):
+    # the lower one from the window's bottom front corner (by the lower-link clevis) up and back,
+    # the upper one from its bottom rear corner up and forward. They meet the rail between the
+    # windows either side of the A-frame hinge boss, and print without supports.
+    (xa, xb), ((l0, l1), (u0, u1)) = RT_WIN_X, RT_WIN_Z
+    yc = (RT_Y0 + RT_Y1) / 2
+    diags = []
+    for s in (-1, 1):
+        for (pa, za), (pb, zb) in (((xb, l0), (xb - (l1 - l0), l1)), ((xa, u0), (xa + (u1 - u0), u1))):
+            diags.append(bar((pa, s * yc, za), (pb, s * yc, zb), RT_Y1 - RT_Y0, RT_DIAG_W, ext=2.0))
+    return U(body, *diags)
 
 
 def part_a_frame():
