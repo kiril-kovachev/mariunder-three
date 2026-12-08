@@ -238,6 +238,7 @@ FB_REAR_HW = 17.0                  # rails at the tower's feet screws (they wide
 FB_KEEL_HW = 6.0                   # strip under the keel between the lower arms (as wide as the keel)
 FB_FRONT_X, FB_FRONT_HW = 286.0, 15.0   # front cross member, on the bulkhead's front floor screws
 CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-wall windows)
+CR_WEB_Z1 = BAT_Z - BAT_STEM[1] / 2 - 0.6   # top of the cradle's tunnel webs: under the battery, as the saddles
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
@@ -1010,9 +1011,9 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
              FF_HOLE[0], [(2 * (hw1 - FF_HOLE[2]), FLOOR_Z, FZ), rails])):
         row(name, 2 * Ff * (WB - x) / W_sec(rects), PETG_ALLOW)
     hw = CRADLE_HALF_W
-    row("battery cradle at the side-wall windows (floor, walls, ribs)", 2 * Ff * (WB - 106.0) /
+    row("battery cradle at the side-wall windows (floor, walls, tunnel webs)", 2 * Ff * (WB - 106.0) /
         W_sec([(2 * hw, FLOOR_Z, FZ), (6.0, FZ, FZ + 8), (6.0, CRADLE_TOP - 16, CRADLE_TOP - 8),
-               (2 * CR_RIB_W, FZ, FZ + CR_RIB_H)]), PETG_ALLOW)
+               (2 * CR_RIB_W, FZ, CR_WEB_Z1)]), PETG_ALLOW)
     # front
     Fsf = Ff / 0.59
     row("front lower arm leg at the shock stud (%.0f x %.0f)" % (F_LEG_W, F_LEG_H),
@@ -1134,8 +1135,10 @@ def battery_envelope(grow=0.0):
 def part_floor_rear():
     """Rear floor: seat of the rear tower (4 screws up through the floor brace into nuts in the
     tower feet), battery cradle with the driveshaft tunnel underneath, a 6.5 mm front wall for the
-    front floor's flange (4 inserts along X) and the sonar mast (2 inserts down). The cradle floor has a rib along each tunnel wall and an X of ribs in each bay,
-    and 2 inserts from below in the middle saddle for the floor brace. The battery clamp's hinge
+    front floor's flange (4 inserts along X) and the sonar mast (2 inserts down). The cradle has a
+    web along each tunnel wall (rear wall to front wall, through the saddles, up to under the
+    battery), an X of floor ribs in each bay, and 2 inserts from below in the middle saddle for
+    the floor brace. The battery clamp's hinge
     knuckles sit on the left wall's ends, its latch boss on the right wall."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
     hw = CRADLE_HALF_W
@@ -1148,10 +1151,11 @@ def part_floor_rear():
         for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
             ya, yb = (TUNNEL_Y[1], hw - 3) if s > 0 else (-hw + 3, TUNNEL_Y[0])
             parts.append(box(xa, xb, ya, yb, FZ, BAT_Z))
-        # floor ribs: one along each tunnel wall from the rear wall to the front wall, and an X
-        # in each bay between the saddles (low: the side-wall windows start above them)
+        # a web along each tunnel wall from the rear wall to the front wall, through the saddles
+        # and as tall as them (up to under the battery), and an X of low floor ribs in each bay
+        # between the saddles (the side-wall windows start above them)
         y_t = TUNNEL_Y[1] if s > 0 else TUNNEL_Y[0]
-        parts.append(box(CRADLE_X0 + 3, x1 - CR_FRONT_T, y_t, y_t + s * CR_RIB_W, FZ, FZ + CR_RIB_H))
+        parts.append(box(CRADLE_X0 + 3, x1 - CR_FRONT_T, y_t, y_t + s * CR_RIB_W, FZ, CR_WEB_Z1))
         y_in, y_out = y_t + s * CR_RIB_W, s * (hw - 3)
         zc = FZ + CR_RIB_H / 2
         for xa, xb in ((98.0, BAT_X - 4), (BAT_X + 4, 134.0)):
