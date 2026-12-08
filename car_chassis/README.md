@@ -36,7 +36,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Rear spine and tail: the tail's saddle under the deck's rear end, plate and side webs down to the bumper, the two magnet posts for the body on the bumper](renders/30_tail_saddle.png) | ![Floor brace from below, from the rear tower's feet to the front bulkhead's front screws: a plate under the tower, an X in each of the battery cradle's two bays, the X under the front floor, a strip under the keel and a front cross member; 16 countersunk screws](renders/31_floor_brace.png) |
 | ![Battery clamp shut: hinged along the top of the cradle's left wall on an M3 x 70 pin, centre beam screwed down onto the rear tower's lug, latch arm down onto the boss on the cradle's right wall](renders/32_battery_clamp.png) | ![Battery clamp swung open to the left on its hinge, battery lifting straight out](renders/33_battery_clamp_open.png) |
 | ![Rear tower's front wall: it joins the pillars over the driveshaft, with a 45 deg gusset at each end and 4 slots in its top for the tie bolts' nuts](renders/34_tower_front_wall.png) | ![Battery cradle's front wall from inside the cradle: 6.5 mm thick, the sonar mast's 2 insert holes down the middle of its top, the flange's insert holes through it. A web along the driveshaft tunnel runs from it back through the saddles to the rear wall](renders/35_cradle_front_wall.png) |
-| ![Front shock bottom on the lower arm: the eye on an M3 bolt from behind, washers either side, the nyloc in the slot in the top of the arm's boss](renders/36_front_shock_bottom.png) | |
+| ![Front shock bottom on the lower arm: the eye on an M3 bolt from behind, washers either side, the nut in the slot in the top of the arm's boss](renders/36_front_shock_bottom.png) | |
 
 ## Key numbers
 
@@ -49,7 +49,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
 | Mass without the body | About 2.08 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.2 mm above the ground, 138.0 mm ahead of the rear axle |
+| Centre of gravity | 73.1 mm above the ground, 138.4 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -311,7 +311,9 @@ them.
   MR74ZZ bearings (4 x 7 x 2.5) for the kingpin.
   * Caster is 4 deg and KPI 6 deg.
   * The lower plate is rounded about the kingpin, so the steered rim never touches it.
-  * The deep block under the ears takes the landing load.
+  * The deep block under the ears takes the landing load. It reaches to 1 mm from the
+    kingpin axis, so the lower kingpin screw's head sits in an 8.6 mm counterbore in it,
+    square to the kingpin and 0.5 mm clear of the head.
   * The back wall joining the two plates is 5.5 mm thick (it was 3.5). That leaves the
     knuckle 1.1 mm to spare at full lock. A 2.5 mm pad on the inner face makes the middle
     of the wall 8 mm thick; it sits above the arm at full droop and below the upper link at
@@ -321,9 +323,18 @@ them.
     upper plate and the wall, inboard of the clevis. A groove there, up to 3.7 mm deep at the
     wall, gives it 0.5 mm of clearance up to full bump at full lock. Without the groove it
     hit the plate and stopped the wheel 4-6 mm short of full bump.
-* **Knuckle:** it turns on two ISO 7379 d4 shoulder screws, one from below and one from
-  above, that thread into inserts in its bosses. It carries the wheel bolt (below) and an
-  18 mm steering arm, 10 mm wide at the root and 8 mm at the tip.
+* **Knuckle:** it turns on two 4 mm kingpins in the C-hub's bearings. It carries the wheel
+  bolt (below) and an 18 mm steering arm, 10 mm wide at the root and 8 mm at the tip.
+  * **Lower kingpin:** an ISO 7379 d4 shoulder screw, from below into an insert in the lower
+    boss.
+  * **Upper kingpin:** a 4 x 10 mm dowel pin pressed into the upper boss. The upper link's
+    rod end passes only 0.5 mm above the plate there, so a screw head would hit it. The
+    pin's top sits 0.6 mm below the plate's top face, about 1 mm under the rod end, which
+    keeps it from creeping out.
+  * A 2.6 mm channel runs along the kingpin axis from the lower insert to the pin, through
+    the axle bolt's hole. A 2 mm punch pushes the pin out through it from below, and it lets
+    the air out when the pin goes in. It takes two small notches out of the M5 nyloc's seat,
+    so don't overtighten the axle bolt.
 * **Upper link:** two M4 rod ends on a short M4 stud, 39.2 mm ball to ball. Both ends sit in
   double shear on M3 x 25 (12.9) bolts along X, with nylocs. Screw the ends in or out to set
   camber, about 1.5 deg per mm.
@@ -331,17 +342,23 @@ them.
     goes in from the front. Its nyloc sits in a slot in the hoop column, pushed in from the
     side. (It used to screw into an insert.)
   * **C-hub end:** between the C-hub's two 5 mm clevis plates, bolt from behind.
-* **Shock:** bolted at both ends with M3 bolts and nylocs, both bolts along X like the arm's
-  hinge pin, so the eyes only turn about their bolts. The 1/14 shocks use 58.6-74.0 mm of
-  their 58-74 mm stroke, at a motion ratio of about 0.55.
+* **Shock:** bolted at both ends with M3 bolts (a nyloc at the top, a nut at the bottom),
+  both bolts along X like the arm's hinge pin, so the eyes only turn about their bolts. The
+  1/14 shocks use 58.6-74.0 mm of their 58-74 mm stroke, at a motion ratio of about 0.55.
   * **Top:** the eye sits in double shear between two 5.5 mm hoop plates, on an M3 x 25
     put in from behind the hoop with a nyloc in front.
   * **Bottom:** the eye sits against the rear face of a boss on the arm's rear leg, where
-    the ball stud was. An M3 x 16 (12.9) goes in from behind through a washer, the eye and
-    a second washer into a nyloc in a slot open at the top of the boss. This joint is in
+    the ball stud was. An M3 x 16 (12.9) goes in from behind through a washer, the eye's
+    pivot ball and a second washer into an M3 nut in a slot open at the top of the boss, with
+    thread locker. The bolt clamps the ball, and the eye swivels on it. This joint is in
     single shear: a second ear behind the eye would sweep through the front floor and the
     bulkhead's floor tab at full droop. With the eye 3.5 mm from the boss, the bolt still has
-    a safety factor of 3.6. The front floor is 1.5 mm narrower beside the bulkhead's rear
+    a safety factor of 3.6.
+    * The boss holds the bolt in a 3.6 mm wall between the eye and the nut. With the 4 mm
+      nyloc that wall was only 2 mm, and the plastic there, not the bolt, was the weak
+      point: 15 MPa of bearing at a 5 g landing (safety factor 1.3). Now it is 9.7 MPa
+      (2.1), taken with the bolt loose in its hole; clamping the ball takes most of that off.
+    * The boss can't be longer: 1 mm more and it cuts into the C-hub's posts at full droop. The front floor is 1.5 mm narrower beside the bulkhead's rear
     tabs, so the bolt heads clear it at full droop with full lock.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws, up through the
   floor brace and the floor into inserts. It
@@ -352,7 +369,9 @@ them.
   the upper-link tower is solid down to the hoop's top, with 2 inserts for the front brace.
 
 Every front suspension bolt and nut is drawn in the model (`REF_front_bolts` on the
-bulkhead, `REF_hub_bolts` on the C-hubs, moving with them in `sweep_front`). The
+bulkhead, `REF_hub_bolts` on the C-hubs, moving with them in `sweep_front`). So are the
+kingpins (with the wheel bolts in `REF_front_axles`, turning with the knuckles) and their
+MR74ZZ bearings (in `REF_hub_bolts`). The
 suspension's bolt holes, front and rear, are 3.2 mm instead of 3.4 mm, so the bolts and
 the hinge pins don't rattle in them.
 
@@ -625,7 +644,7 @@ and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.33 kg).
+* A **5 g landing** on all four wheels with the body on (2.34 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -638,16 +657,17 @@ strength.
 | Rear tower pillar root | 2.9 MPa | 7.0 |
 | A-frame apex M4 stud (1.5 g sideways) | 31.1 MPa | 9.6 |
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 11.0 |
-| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.3 |
-| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.6 MPa | 2.1 |
-| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.0 MPa | 3.4 |
-| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.0 MPa | 6.8 |
-| Front lower arm at the shock boss, 7 x 10 mm | 3.6 MPa | 5.6 |
-| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 137 MPa | 3.6 |
-| Front hinge pin M3, bending between the blocks | 77 MPa | 3.9 |
-| Front shock hoop crossbar | 1.7 MPa | 11.6 |
-| C-hub block under the ears | 1.4 MPa | 14.1 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 121 MPa | 1.9 |
+| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.2 |
+| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.7 MPa | 2.1 |
+| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.0 MPa | 3.3 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.0 MPa | 6.7 |
+| Front lower arm at the shock boss, 7 x 10 mm | 3.6 MPa | 5.5 |
+| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 138 MPa | 3.6 |
+| Front shock boss: bolt bearing in the 3.6 mm wall behind the eye (bolt taken loose) | 9.7 MPa | 2.1 |
+| Front hinge pin M3, bending between the blocks | 78 MPa | 3.9 |
+| Front shock hoop crossbar | 1.7 MPa | 11.5 |
+| C-hub block under the ears | 1.4 MPa | 14.0 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 122 MPa | 1.8 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -684,11 +704,16 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     through the thin ribs. Side webs make it a channel down to the bumper.
 * **Front:**
   * The knuckle used to swivel on two rod-end balls on single-shear studs. It now turns on
-    steel shoulder screws in ball bearings, in a C-hub pinned in double shear.
+    steel kingpins in ball bearings (a shoulder screw below, a dowel pin above), in a C-hub
+    pinned in double shear.
+  * The upper kingpin is a dowel pin, not a second shoulder screw: the screw's head hit the
+    upper link's rod end at every point of the travel. The lower screw's head overlapped the
+    C-hub's deep block and now sits in a counterbore. The kingpins and their bearings are
+    drawn, so `check` and `sweep_front` see them.
   * The lower arm runs on one pin through three hinge blocks.
   * The upper link and the shock eyes are held in double shear at the chassis end. The
-    shocks' bottom eyes are bolted to the arms (M3 12.9 and a nyloc) instead of snapped onto
-    ball studs.
+    shocks' bottom eyes are bolted to the arms (M3 12.9 into a nut, clamping the eye's pivot
+    ball) instead of snapped onto ball studs.
   * Each front wheel runs on two 5 x 14 x 5 bearings, one each side of a ridge in a printed
     rim (`rim_front.stl`), on an M5 socket-head bolt clamped through a boss on the knuckle.
   * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, a thicker C-hub back wall
@@ -739,13 +764,14 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 
 * **The 3 mm rear axle** is the most loaded part (safety factor 1.9, down from 2.4 with the
   wider track, the heavier rear and the bigger tyres). It is purchased and cannot be thicker.
-* **The most loaded printed parts** are the housing tube (safety factor 2.4), the yoke web
-  (2.7) and the steering arm root (2.8, up from 1.8). Print the knuckles, the yoke and the
+* **The most loaded printed parts** are the front shock bosses (safety factor 2.1, with the
+  bolt taken loose in its hole), the housing tube (2.4), the yoke web (2.7) and the steering
+  arm root (2.8, up from 1.8). Print the knuckles, the yoke and the
   housing halves at 100 % infill.
-* **The most loaded bolts** are the front axle bolts (1.9, taken as stainless A2-70) and
+* **The most loaded bolts** are the front axle bolts (1.8, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (73.2 mm). That is the price of the clearance, the travel and the
+* **The CG is higher** (73.1 mm). That is the price of the clearance, the travel and the
   bigger tyres.
 * **Little margin at the front arches.** At full bump and full lock, the front tyre on the
   inside of the turn clears its arch by about 0.5 mm (see the values to confirm).
@@ -793,9 +819,9 @@ Volumes and masses come from the generator (at about 50 % infill).
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
 | tail | 1 | 48 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
 | front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
-| lower_arm_L / _R | 1 + 1 | 5.3 cm3 | Flat side down, small supports under the bushings | A slot in the top of the shock boss for an M3 nyloc |
-| c_hub_L / _R | 1 + 1 | 6.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
-| knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
+| lower_arm_L / _R | 1 + 1 | 5.4 cm3 | Flat side down, small supports under the bushings | A slot in the top of the shock boss for an M3 nut |
+| c_hub_L / _R | 1 + 1 | 6.5 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
+| knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
@@ -838,7 +864,12 @@ glue the halves.
 **New parts:**
 
 * 4 x **MR74ZZ** bearings (4 x 7 x 2.5) for the kingpins.
-* 4 x **ISO 7379 shoulder screws**, d4 with an M3 thread and a shoulder of about 5 mm.
+* 2 x **ISO 7379 shoulder screws**, d4 with an M3 thread and a 5 mm shoulder (head up to
+  8 mm across), for the lower kingpins.
+* 2 x **dowel pins 4 x 10 mm**, ISO 2338 h8, so they slip through the bearings, for the
+  upper kingpins.
+* **Kingpin shims**, 4 mm bore and about 5.5 mm outside, so they touch only the bearings'
+  inner rings: about 1 mm per knuckle, in 0.1-0.3 mm sizes.
 
 **Rod ends.** Every rod end is an M4-thread rod end like the black one in the photos, with
 the ball on an **M3** screw. The design needs **11**; you have 10:
@@ -859,7 +890,7 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 56 | rear floor 9, front floor 4, rear housing 12, rear tower 7, tail 4, front bulkhead 16, knuckles 4 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 54 | rear floor 9, front floor 4, rear housing 12, rear tower 7, tail 4, front bulkhead 16, knuckles 2 |
 | M3 x 12 countersunk | 6 | Up through the floor brace and the floor into the front bulkhead's base |
 | M3 x 12 countersunk + M3 nut | 4 | Rear tower to the battery cradle: from inside the cradle, through its rear wall into the tower's front wall, nut in the slot in the wall's top. Use thread locker |
 | M3 x 14 countersunk + M3 nut | 4 | Rear tower's feet: up through the floor brace and the floor, nut in the pocket in the top of each foot. Use thread locker |
@@ -883,7 +914,7 @@ every screw that passes through a rod-end ball.
 | M3 x 25 (12.9) + nyloc | 2 | Upper links at the bulkhead: from the front, nyloc in the slot in the hoop column |
 | M3 x 25 (12.9) + nyloc | 2 | Upper links at the C-hubs: from behind |
 | M3 x 25 + nyloc | 2 | Front shock tops: through the hoop from behind |
-| M3 x 16 (12.9) + nyloc | 2 | Front shock bottoms: from behind through a washer, the eye and a washer into a nyloc in the slot in the arm's boss |
+| M3 x 16 (12.9) + M3 nut | 2 | Front shock bottoms: from behind through a washer, the eye's pivot ball and a washer into a nut in the slot in the arm's boss. Use thread locker |
 | M3 x 18 (12.9) + nut | 2 | Tie-rod balls on the steering arms: screw down through the ball, nut in the pocket under the arm |
 | M3 x 30 (12.9) + nut | 1 | Both tie-rod balls on the yoke: down through the top plate, nut in the bottom plate |
 | M4 threaded rod | 2 x 18 mm, 2 x 33 mm | Upper-link studs, tie-rod studs |
@@ -949,17 +980,34 @@ every screw that passes through a rod-end ball.
      the bolts sit under the boards.
 5. **Front suspension:**
    * Shock bottoms, on the bench: the bolt head is hard to reach once the arm is on the car.
-     Drop an M3 nyloc into the slot in the top of each arm's shock boss. Bolt the eye on from
-     behind (M3 x 16, 12.9): washer, eye, washer, boss. Tighten it, then back it off until
-     the eye turns freely; the nyloc holds it there.
+     Drop an M3 nut into the slot in the top of each arm's shock boss, flats to the sides.
+     Bolt the eye on from behind (M3 x 16, 12.9, with medium thread locker): washer, eye,
+     washer, boss. Tighten it snug, so the eye's metal pivot ball is clamped and the bolt
+     can't rock in its hole; the eye swivels on the ball. The boss is plastic, so don't
+     crank it. If the eye won't swivel, the washers are pressing on its plastic: use
+     washers that touch only the ball.
    * Lower arms, with the shocks hanging from them: pin them to the bulkhead (M3 x 60
      through the three blocks). They should swing freely without play. Do this before the
      motor goes in: the pins go in from behind, and the motor sits right behind the rear
      hinge block.
    * C-hubs: pin them to the arm tongues (M3 x 25 from behind, nyloc in front).
-   * Knuckles: put the MR74ZZ bearings in the C-hub plates. Fit each knuckle between the
-     plates with the two shoulder screws, one from below and one from above, into its
-     inserts. It should turn freely without play: shim with thin M4 washers if needed.
+   * Knuckles: press the MR74ZZ bearings into the C-hub plates from the knuckle side.
+     * Choose the shims first. The knuckle's bosses stand 0.5 mm off the bearings, so it
+       needs about 1 mm of shims, split between the top and the bottom. Stack them until
+       the knuckle just slides in between the bearings with no up-and-down play. Use the
+       small shims that touch only the inner rings: an M4 washer would also rub the outer
+       ring.
+     * With the knuckle and its shims in place, prop it from below on a 3-3.5 mm rod (a
+       drill shank) through the lower bearing, standing on the bench, so the bearings take
+       no blows. Press the dowel pin in from above, through the upper bearing, until it
+       bottoms out in the boss. Its top ends 0.6 mm below the plate's top face.
+     * Take the rod out and screw the shoulder screw in from below, through the counterbore
+       and the lower bearing, into the insert until the shoulder stops on the boss.
+     * The knuckle should turn freely without play.
+     * To take a knuckle off again, remove the wheel (its M5 bolt and nyloc), the lower
+       shoulder screw and the upper link's bolt at the C-hub, and swing the link clear. Then
+       push the pin up and out with a 2 mm punch from below, through the lower bearing, the
+       insert and the channel.
    * Upper links: two rod ends on an 18 mm M4 stud, 39.2 mm ball to ball. Lock them against
      a thin M4 nut between them if it fits, otherwise with medium thread locker.
      * At the bulkhead, push an M3 nyloc into the slot in the side of the hoop column, flats
@@ -1065,8 +1113,12 @@ every screw that passes through a rod-end ball.
   `sweep_front` and `sweep_rear`.
 * **Servo horn.** The yoke's two M3 holes are 6.5 mm either side of the spline. Check them
   against your aluminium horn.
-* **Kingpin shoulder screws.** The C-hub plates are 4 mm thick, with a 0.5 mm gap to the
-  knuckle bosses. Choose the shoulder length (about 5 mm) to suit.
+* **Kingpins.** The C-hub plates are 4 mm thick, with a 0.5 mm gap to the knuckle bosses.
+  The lower shoulder screw needs a 5 mm shoulder: it stops on the knuckle's boss, and the
+  head then sits 0.5 mm below the plate in the counterbore. The dowel pin's hole is 4.0 mm
+  (`KP_PIN_HOLE`), which prints about 0.1 mm small for a press fit. Print one knuckle and
+  try a pin first. If it's loose, lower `KP_PIN_HOLE`; if it won't go in, open the hole
+  with a 4 mm drill.
 * **Tyre fit.** Print one tyre first. If it won't go on the rim, raise `TYRE_BORE_D`
   (61.4 mm; 62 is no stretch). If it's loose, lower it.
 * **Front axle bolt.** The design takes it as 40 mm under the head (45 mm overall, as in
@@ -1116,8 +1168,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2084 g
-CG: x = 138.0 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2090 g
+CG: x = 138.4 mm, z = 68.4 mm (73.1 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):

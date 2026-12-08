@@ -26,7 +26,8 @@ Layout
       housing (M3 bolt and nut) to the tower (M4 bolt and nut).
     * Front (TT-02 style): printed lower A-arm on a long M3 hinge pin through three blocks of
       the front bulkhead; a C-hub on the arm's tongue (M3 pin, double shear); the knuckle turns
-      on two shoulder screws in MR74 bearings in the C-hub; the upper link is two M4 rod ends;
+      on MR74 bearings in the C-hub, on a shoulder screw below and a dowel pin above;
+      the upper link is two M4 rod ends;
       near-vertical shocks, bolted (M3 and nyloc) to a boss on the arm and to the hoop of the
       bulkhead. Each front wheel (rim_front.stl) turns on two 5x14x5 bearings on an M5
       socket-head bolt from the outside, clamped through a boss on the knuckle into a nyloc in
@@ -104,7 +105,12 @@ RE_BALL_R, RE_BALL_W = 3.6, 7.5     # ball radius, ball width (sits between the 
 RE_BODY_R = 3.5
 CLEVIS_GAP = RE_BALL_W + 0.5        # 8.0 - double-shear clevis for every rod end
 M3_NUT_REAL_AF, M3_NUT_REAL_T, M3_NYLOC_T = 5.5, 2.4, 4.0   # the nuts themselves (drawn)
-KP_SHOULDER_D = 4.0             # ISO 7379 shoulder screw d4 (M3 thread) = kingpin
+KP_SHOULDER_D = 4.0             # lower kingpin: ISO 7379 shoulder screw d4 (M3 thread)
+KP_SCREW = (5.0, 7.0, 3.0, 5.0) # its shoulder length, head diameter and height, thread length
+KP_PIN = (4.0, 10.0)            # upper kingpin: ISO 2338 dowel 4 h8 x 10 (slips through the bearing), pressed
+                                # into the knuckle: no head to hit the upper link's rod end
+KP_PIN_HOLE = 4.0               # its hole in the knuckle: prints ~0.1 small, a press fit
+KP_PIN_TOP = 0.6                # its top below the upper plate's top face
 KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
 
 # ---- rear axle (purchased) -----------------------------------------------------------
@@ -274,7 +280,10 @@ FSH_EYE_W = 6.0                      # shock eye width
 FSH_SEAT = FSH_EYE_W / 2 + 0.5       # bottom eye centre to the arm boss's rear face (an M3 washer between).
                                      # No double-shear clevis: its rear ear would sweep through the front
                                      # floor and the bulkhead's floor tab at droop
-FSH_NUT_IN = 2.0                     # nyloc slot in the boss: this far in front of its rear face
+FSH_BOSS_L = 8.0                     # shock boss length along X (longer and it cuts into the C-hub's posts at droop)
+FSH_NUT_IN = 3.6                     # nut slot in the boss this far in front of its rear face: the wall
+                                     # behind the eye that holds the bolt (a plain nut + thread locker, not a
+                                     # 4 mm nyloc, leaves room for it); 1.6 mm of boss stays ahead of the slot
 F_ARM_Z = (60.5, 51.5)               # tie-rod ball height on the steering arm, left / right
 ARM_RISER = 1.0                      # washer under the ball on the arm (rod-end swivel room)
 F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x the 100 % angle): the R tie-rod
@@ -1058,10 +1067,15 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
     row("front shock top bolt M3 (double shear)", Fsf / (2 * math.pi * 2.4 ** 2 / 4), BOLT_ALLOW)
     row("front shock bottom bolt M3 12.9 (single shear, %.1f mm lever)" % FSH_SEAT,
         Fsf * FSH_SEAT / W_round(RE_BOLT_CORE), BOLT129_ALLOW)
+    # the boss holds that bolt in the wall behind the eye and the wall ahead of the nut slot; taken
+    # unclamped (the bolt rocks in its hole), the wall behind the eye bears the most
+    cr, cf = FSH_NUT_IN / 2, (FSH_NUT_IN + M3_NUT_REAL_T + 0.4 + FSH_BOSS_L) / 2
+    row("front shock boss: bolt bearing in the %.1f mm wall behind the eye" % FSH_NUT_IN,
+        Fsf * (FSH_SEAT + cf) / (cf - cr) / (3.0 * FSH_NUT_IN), PETG_ALLOW)
     row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(HOOP_PLATE_T, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
     kp_span = sum(F_KP_PLATES[1]) / 2 - sum(F_KP_PLATES[0]) / 2
     Fkp = Ff * (AXLE_Z + (F_W[1] - kp_at(0.0)[1])) / kp_span
-    row("kingpin shoulder screw d4 (shear, %.0f N)" % Fkp, Fkp / (math.pi * 4.0 ** 2 / 4), BOLT_ALLOW)
+    row("kingpin d4: shoulder screw / dowel (shear, %.0f N)" % Fkp, Fkp / (math.pi * 4.0 ** 2 / 4), BOLT_ALLOW)
     depth = F_KP_PLATES[0][1] - (F_LO[2] - 5.5)
     blk = 2 * (4.5 + F_EAR_T)
     row("C-hub lower block at the ears (%.0f x %.1f)" % (blk, depth),
@@ -1828,7 +1842,7 @@ def part_front_bulkhead():
 def part_lower_arm(s):
     """Front lower A-arm: two bushings on the hinge pin, legs to the tongue that carries the
     C-hub (M3 pin along X), cross brace, boss for the shock's bottom eye (M3 bolt from behind
-    into a nyloc in a slot open at the top)."""
+    into a nut in a slot open at the top)."""
     y = lambda v: s * v
     la_y, la_z = F_LA
     lo = side_pt(F_LO, s)
@@ -1848,15 +1862,15 @@ def part_lower_arm(s):
     # shock boss on the rear leg: the eye sits against its rear face on an M3 bolt from behind
     sb = side_pt(F_SB, s)
     bf = sb[0] + FSH_SEAT
-    parts.append(cyl((bf, sb[1], sb[2]), (bf + 8.0, sb[1], sb[2]), 5.0))
-    parts.append(box(bf, bf + 8.0, sb[1] - 5.0, sb[1] + 5.0, 32.0, sb[2]))
+    parts.append(cyl((bf, sb[1], sb[2]), (bf + FSH_BOSS_L, sb[1], sb[2]), 5.0))
+    parts.append(box(bf, bf + FSH_BOSS_L, sb[1] - 5.0, sb[1] + 5.0, 32.0, sb[2]))
     body = U(*parts)
     nf, w = bf + FSH_NUT_IN, (M3_NUT_REAL_AF + 0.4) / 2
     cuts = [hole_x(y(la_y), la_z, F_LA_BUSH[0][0] - 1, F_LA_BUSH[1][1] + 1, M3_FIT),
             hole_x(lo[1], lo[2], tx0 - 1, tx1 + 1, M3_FIT),
             hole_x(sb[1], sb[2], bf - 0.5, bf + 10.0, M3_FIT),
-            # its nyloc: a slot open at the top, flats to the sides
-            box(nf, nf + M3_NYLOC_T + 0.4, sb[1] - w, sb[1] + w, sb[2] - 3.4, sb[2] + 8.0)]
+            # its nut: a slot open at the top, flats to the sides
+            box(nf, nf + M3_NUT_REAL_T + 0.4, sb[1] - w, sb[1] + w, sb[2] - 3.4, sb[2] + 8.0)]
     body = D(body, *cuts)
     # nothing of the arm may reach the centre line between the bushings, nor the C-hub's ears
     return D(body, box(F_LA_BUSH[0][1] + 0.3, F_LA_BUSH[1][0] - 0.3, y(-20), y(12.0), 20, 60),
@@ -1868,7 +1882,8 @@ def part_c_hub(s):
     """C-hub: clevis on the arm tongue (M3 pin along X, double shear), lower / upper plates with
     the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X). The
     back wall joining the plates is 5.5 mm (8 mm at the pad), with a gusset under the upper plate;
-    a groove across their tops lets the upper link's rod end tip down at full bump."""
+    a groove across their tops lets the upper link's rod end tip down at full bump. The lower
+    kingpin screw's head sits in a counterbore under the lower plate."""
     y = lambda v: s * v
     lo = side_pt(F_LO, s)
     ex = ((F_LO[0] - 4.5 - F_EAR_T, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 4.5 + F_EAR_T))
@@ -1926,18 +1941,26 @@ def part_c_hub(s):
         cuts.append(cyl(vsub(c, vmul(k, 4)), vadd(c, vmul(k, 4)), KP_SHOULDER_D / 2 + 0.3))
         face = vadd(c, vmul(k, inward * 2.0))
         cuts.append(cyl(vsub(face, vmul(k, inward * KP_BRG[2])), vadd(face, vmul(k, inward * 1.0)), KP_BRG[1] / 2 + 0.05))
+    # counterbore for the lower screw's head (up to 8 mm): the deep lower block reaches to 1 mm
+    # from the kingpin axis; its floor is square to the axis, 0.5 mm above the head
+    b = kp_at(pz1 + 0.5, s)
+    cuts.append(cyl(vsub(b, vmul(k, KP_SCREW[0] + KP_SCREW[2] + 4.0)), vsub(b, vmul(k, KP_SCREW[0] - 0.5)),
+                    KP_SCREW[1] / 2 + 0.8))
     return D(body, *cuts)
 
 
 def part_knuckle(s):
-    """Knuckle: turns on the two kingpin shoulder screws (M3 inserts in its bosses), steering arm
-    with the tie-rod ball on an M3 screw (nut captured underneath). The wheel bolt comes in from
-    the outside through a boss (the spacer to the inner wheel bearing) into an M5 nyloc in a
-    pocket on the inner face (flats top and bottom: clear of the kingpin inserts)."""
+    """Knuckle: turns on the kingpins - a shoulder screw from below into an M3 insert in the lower
+    boss, a dowel pressed into the upper boss (a 2.6 mm channel along the kingpin axis lets a
+    2 mm punch push it out from below) - steering arm with the tie-rod ball on an M3 screw (nut
+    captured underneath). The wheel bolt comes in from the outside through a boss (the spacer to
+    the inner wheel bearing) into an M5 nyloc in a pocket on the inner face (flats top and
+    bottom: clear of the kingpin holes)."""
     y = lambda v: s * v
     k0, k1 = kp_at(28.0, s), kp_at(66.0, s)
     body = I(box(WB - 8, WB + 8, y(KNUCKLE_Y0), y(KNUCKLE_Y1), KNUCKLE_Z0, KNUCKLE_Z1), cyl(k0, k1, 10.0))
     (pz0, pz1), (qz0, qz1) = F_KP_PLATES
+    pin_z0 = qz1 - KP_PIN_TOP - KP_PIN[1] * kp_dir()[2]
     body = U(body, cyl(kp_at(pz1 + 0.5, s), kp_at(KNUCKLE_Z0 + 1, s), 5.0),
              cyl(kp_at(KNUCKLE_Z1 - 1, s), kp_at(qz0 - 0.5, s), 5.0))
     tip = arm_tip(s)
@@ -1953,7 +1976,8 @@ def part_knuckle(s):
             hexprism((WB, y(KNUCKLE_Y0 - 1), AXLE_Z), (WB, y(KNUCKLE_Y0 + M5_NYLOC_T + 0.4), AXLE_Z),
                      M5_NYLOC_AF + 0.2, math.pi / 6),
             cyl(kp_at(pz1, s), kp_at(pz1 + 7.0, s), M3_INS / 2),
-            cyl(kp_at(qz0 - 7.0, s), kp_at(qz0, s), M3_INS / 2),
+            cyl(kp_at(pin_z0 - 0.1, s), kp_at(qz0, s), KP_PIN_HOLE / 2),
+            cyl(kp_at(pz1 + 6.0, s), kp_at(pin_z0, s), 1.3),
             cyl((tip[0], tip[1], top - 10), (tip[0], tip[1], top + 1), RE_BOLT_CLR / 2),
             hexprism((tip[0], tip[1], top - 10), (tip[0], tip[1], top - 9.0 + M3_NUT_T + 0.4), M3_NUT_AF)]
     body = D(body, *cuts)
@@ -2348,15 +2372,25 @@ def front_links(s, pose=None):
 
 
 def front_axle_hw(s):
-    """One front wheel's M5 bolt, two 5x14x5 bearings, four M5 washers and the nyloc."""
+    """One front wheel's M5 bolt, two 5x14x5 bearings, four M5 washers and the nyloc, and the
+    knuckle's kingpins (they turn with it): the shoulder screw below, its shoulder butting the
+    lower boss, and the dowel pressed into the upper boss (both drawn 0.1 thin)."""
     c = lambda a, b, r: cyl((WB, s * a, AXLE_Z), (WB, s * b, AXLE_Z), r)
     (i0, i1), (o0, o1) = FW_BRGS
     wt, wr = FW_WASHER[2], FW_WASHER[1] / 2
+    k = kp_dir() if s > 0 else mirror_pt(kp_dir())
+    (pz0, pz1), (qz0, qz1) = F_KP_PLATES
+    sh, hd, ht, th = KP_SCREW
+    b = kp_at(pz1 + 0.5, s)
+    top = kp_at(qz1 - KP_PIN_TOP, s)
+    kp = U(cyl(vsub(b, vmul(k, sh)), b, KP_SHOULDER_D / 2 - 0.05), cyl(b, vadd(b, vmul(k, th)), 1.45),
+           cyl(vsub(b, vmul(k, sh + ht)), vsub(b, vmul(k, sh)), hd / 2),
+           cyl(vsub(top, vmul(k, KP_PIN[1])), top, KP_PIN[0] / 2 - 0.05))
     return U(c(FW_BOLT_END, FW_HEAD_Y, FW_BOLT_D / 2), c(FW_HEAD_Y, FW_HEAD_Y + FW_HEAD_H, FW_HEAD_D / 2),
              c(i0, i1, FW_BRG[1] / 2), c(o0, o1, FW_BRG[1] / 2),
              c(i0 - wt, i0, wr), c(i1, o0, wr), c(o1, o1 + wt, wr),
              hexprism((WB, s * KNUCKLE_Y0, AXLE_Z), (WB, s * (KNUCKLE_Y0 + M5_NYLOC_T), AXLE_Z),
-                      M5_NYLOC_AF, math.pi / 6))
+                      M5_NYLOC_AF, math.pi / 6), kp)
 
 
 def m3_bolt_y(x, z, y_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0, d=3.0, head=(5.5, 3.0),
@@ -2384,7 +2418,7 @@ def m3_bolt_x(y, z, x_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0):
 FRONT_BOLTS = {   # name: (length, nut) - drawn by front_chassis_bolts / front_hub_bolts / front_arm_bolts
     "lower-arm hinge pin": (60.0, "M3 nut in the front block's pocket"),
     "front shock top": (25.0, "M3 nyloc"),
-    "front shock bottom": (16.0, "M3 nyloc in the arm boss's slot"),
+    "front shock bottom": (16.0, "M3 nut in the arm boss's slot, thread locker"),
     "upper link at the bulkhead": (25.0, "M3 nyloc in the slot in the hoop column"),
     "C-hub pin": (25.0, "M3 nyloc"),
     "upper link at the C-hub": (25.0, "M3 nyloc"),
@@ -2409,9 +2443,16 @@ def front_chassis_bolts():
 
 def front_hub_bolts(s):
     """Bolts on the C-hub of side s (they move with it): the pin on the arm tongue and the
-    upper link's outer end, both from behind with a nyloc in front."""
+    upper link's outer end, both from behind with a nyloc in front; and the two MR74 kingpin
+    bearings, flush with the plates' inner faces."""
     lo, uo, g = side_pt(F_LO, s), side_pt(F_UL_OUT, s), CLEVIS_GAP / 2
-    return U(m3_bolt_x(lo[1], lo[2], F_LO[0] - 4.5 - F_EAR_T, 1, FRONT_BOLTS["C-hub pin"][0],
+    k = kp_dir() if s > 0 else mirror_pt(kp_dir())
+    brgs = []
+    for zc, inward in ((sum(F_KP_PLATES[0]) / 2, 1.0), (sum(F_KP_PLATES[1]) / 2, -1.0)):
+        face = vadd(kp_at(zc, s), vmul(k, inward * 2.0))
+        p, q = vsub(face, vmul(k, inward * KP_BRG[2])), face
+        brgs.append(D(cyl(p, q, KP_BRG[1] / 2), cyl(vsub(p, vmul(k, inward)), vadd(q, vmul(k, inward)), KP_BRG[0] / 2)))
+    return U(*brgs, m3_bolt_x(lo[1], lo[2], F_LO[0] - 4.5 - F_EAR_T, 1, FRONT_BOLTS["C-hub pin"][0],
                        F_LO[0] + 4.5 + F_EAR_T, M3_NYLOC_T, math.pi / 6),
              m3_bolt_x(uo[1], uo[2], uo[0] - g - F_UL_EAR_T, 1, FRONT_BOLTS["upper link at the C-hub"][0],
                        uo[0] + g + F_UL_EAR_T, M3_NYLOC_T, math.pi / 6))
@@ -2419,12 +2460,12 @@ def front_hub_bolts(s):
 
 def front_arm_bolts(s):
     """Shock-bottom bolt on the lower arm of side s (it moves with the arm): from behind through
-    a washer, the eye and a second washer into a nyloc in the boss's slot."""
+    a washer, the eye's pivot ball and a second washer into a nut in the boss's slot."""
     sb = side_pt(F_SB, s)
     xh, bf = sb[0] - FSH_SEAT, sb[0] + FSH_SEAT
     washer = lambda x0: D(cyl((x0, sb[1], sb[2]), (x0 + 0.5, sb[1], sb[2]), 3.5),
                           cyl((x0 - 1, sb[1], sb[2]), (x0 + 1.5, sb[1], sb[2]), 1.6))
-    return U(m3_bolt_x(sb[1], sb[2], xh, 1, FRONT_BOLTS["front shock bottom"][0], bf + FSH_NUT_IN, M3_NYLOC_T),
+    return U(m3_bolt_x(sb[1], sb[2], xh, 1, FRONT_BOLTS["front shock bottom"][0], bf + FSH_NUT_IN, M3_NUT_REAL_T),
              washer(xh), washer(bf - 0.5))
 
 
@@ -2707,7 +2748,7 @@ PRINTED = [
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "front_axles": 2 * 18, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 14,
+            "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 15.5,
             "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
