@@ -154,9 +154,12 @@ RT_Y0, RT_Y1 = 22.5, 28.5
 RT_TOP_Z0, RT_TOP = 102.0, 110.0            # top bar (the spine sits on it)
 TIE_GAP = 0.2                               # rear tower pads to the cradle's rear wall (the bolts pull it shut)
 TIE_PAD_Z0 = 58.0                           # pads start above the wall's notch for the lower-link clevises
-TIE_BOLTS = [(s * 25.5, z) for s in (-1, 1) for z in (68.0, 76.0)]   # (y, z): M3 x 12 csk along X, from
-                                            # inside the cradle through its rear wall into inserts in the pads
+TIE_BOLTS = [(s * y, 74.0) for s in (-1, 1) for y in (6.0, 16.5)]   # (y, z): M3 x 12 csk along X, from inside
+                                            # the cradle through its rear wall into nuts in the tower's front wall
 TIE_BOLT_L = 12.0
+TIE_NUT_X = 79.4                            # tie-bolt nuts' front faces: 4.4 mm of wall in front of each nut
+                                            # (to the wall's face at 83.8) takes the pull
+TIE_WALL_X0 = 74.0                          # back face of the tower's front wall (between the pillars)
 RT_FOOT_T = 5.0                             # tower feet (flanges inside the pillars) on the rear floor
 TOWER_BOLT_L = 14.0                         # floor screws: M3 x 14 csk up through the floor brace, the floor
                                             # and a foot into an M3 nut in a hex pocket in the foot's top
@@ -1127,7 +1130,7 @@ def battery_envelope(grow=0.0):
 
 
 def part_floor_rear():
-    """Rear floor: seat of the rear tower (4 screws up through the floor brace into inserts in the
+    """Rear floor: seat of the rear tower (4 screws up through the floor brace into nuts in the
     tower feet), battery cradle with the driveshaft tunnel underneath, front wall = flange to the
     front floor. The cradle floor has a rib along each tunnel wall and an X of ribs in each bay,
     and 2 inserts from below in the middle saddle for the floor brace. The battery clamp's hinge
@@ -1187,7 +1190,7 @@ def part_floor_rear():
         cuts.append(box(CRADLE_X0 - 0.5, CRADLE_X0 + 1.5, s * (RT_Y0 - M3_NYLOC_T - 0.5), s * RT_Y0,
                         RLL_CHAS[2] - 4.0, RLL_CHAS[2] + 4.0))
     # rear tower: screws from below (through the floor brace) into the tower feet, and tie bolts from inside
-    # the cradle through its rear wall into the pillars' pads (flush, clear of the battery)
+    # the cradle through its rear wall into the tower's front wall (flush, clear of the battery)
     for x, y in TOWER_BOLTS:            # up through the floor brace: its countersinks take the heads
         cuts.append(vhole(x, y, FLOOR_Z - 1, FZ + 1, M3_CLR))
     for x, y in FB_CRADLE_SCREWS:       # floor brace: inserts up into the cradle's middle saddle
@@ -1487,7 +1490,9 @@ def part_rear_tower():
     pin (bosses on the outer faces), the shock eyes (double shear: pillar + outer ear, nut in a
     slot in the top bar) and the lower links' rod ends (box clevis: pad on the pillar, outer ear,
     bridges above and below the eye; nyloc on the pillar's inner face). The spine bolts on top.
-    A pad on each pillar's front face meets the battery cradle's rear wall: 2 M3 tie bolts each.
+    A front wall joins the pillars' front ends (a pad on each pillar beside it) and meets the
+    battery cradle's rear wall: 4 M3 tie bolts into nuts dropped into slots in its top. Its
+    underside is the cradle's tunnel roof, so the driveshaft passes under it.
     At the back, a cross web between the pillars carries 2 triangular gussets under the spine's
     ribs, so the spine's overhang sits on them (an M3 down through each rib into an insert)."""
     parts = []
@@ -1526,6 +1531,15 @@ def part_rear_tower():
     for s in (-1, 1):
         parts.append(box(RT_X1 - 6.0, CRADLE_X0 - TIE_GAP, s * (RT_Y0 - 1.5), s * (RT_Y1 + 1.5),
                          TIE_PAD_Z0, CRADLE_TOP))
+    # front wall between the pillars, against the cradle's rear wall: it closes the tower's front
+    # into a box. Its underside (the cradle's tunnel roof, over the driveshaft at full bump) bridges
+    # the pillars, with a 45 deg gusset at each end down to the pads' bottom.
+    zw, xf = BAT_Z - BAT_STEM[1] / 2 + 0.1, CRADLE_X0 - TIE_GAP
+    parts.append(box(TIE_WALL_X0, xf, -RT_Y0 - 0.5, RT_Y0 + 0.5, zw, CRADLE_TOP))
+    for s in (-1, 1):
+        g = zw + 0.5 - TIE_PAD_Z0
+        parts.append(prism_yz([(s * (RT_Y0 + 0.5), TIE_PAD_Z0), (s * (RT_Y0 + 0.5), zw + 0.5),
+                               (s * (RT_Y0 + 0.5 - g), zw + 0.5)], TIE_WALL_X0, xf))
     body = U(*parts)
     cuts = []
     for s in (-1, 1):
@@ -1549,10 +1563,13 @@ def part_rear_tower():
     cuts.append(insert_down(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP))
     for x, y in SG_BOLTS:
         cuts.append(insert_down(x, y, SPINE_RIB_Z0))
-    x_tip = CRADLE_X0 + 3 - TIE_BOLT_L
+    # tie bolts: through the front wall into an M3 nut dropped into a slot in the wall's top (flats
+    # to the sides, so it can't turn; resting on the slot's floor, it sits on the bolt's axis)
+    w = (M3_NUT_REAL_AF + 0.4) / 2
     for y, z in TIE_BOLTS:
-        cuts.append(hole_x(y, z, CRADLE_X0 - TIE_GAP - 6.0, CRADLE_X0, M3_INS))
-        cuts.append(hole_x(y, z, x_tip - 0.5, CRADLE_X0, M3_CLR))
+        cuts.append(hole_x(y, z, TIE_WALL_X0 - 1, CRADLE_X0, M3_CLR))
+        cuts.append(box(TIE_NUT_X - M3_NUT_REAL_T - 0.4, TIE_NUT_X, y - w, y + w,
+                        z - M3_NUT_REAL_AF / math.sqrt(3) - 0.1, CRADLE_TOP + 1))
     return D(body, *cuts)
 
 
@@ -2306,7 +2323,7 @@ def rear_axle_bolts():
 def rear_tower_bolts():
     """Bolts on the rear tower: lower-link rod ends (nyloc on the pillar's inner face), shock
     eyes (6.5 mm spacer, nut in a slot in the top bar), the A-frame hinge pin (nyloc), the 4
-    countersunk tie bolts from the battery cradle into the pillars' pads and the 4 countersunk
+    countersunk tie bolts from the battery cradle into nuts in the tower's front wall and the 4 countersunk
     floor screws (up through the floor brace into a nut in a pocket in each foot)."""
     out = []
     for s in (-1, 1):
@@ -2318,11 +2335,12 @@ def rear_tower_bolts():
         out.append(cyl((RSH_TOP[0], s * RT_Y1, RSH_TOP[2]), (RSH_TOP[0], s * (RSH_TOP[1] - 3.1), RSH_TOP[2]), 3.0))
     yb = RT_Y1 + RAF_BOSS
     out.append(m3_bolt_y(RAF_HX, RAF_HZ, -yb, 1, REAR_BOLTS["A-frame hinge"][0], yb, M3_NYLOC_T))
-    # tie bolts: countersunk heads flush in the cradle's rear wall, into inserts in the pads
+    # tie bolts: countersunk heads flush in the cradle's rear wall, nuts in the front wall's slots
     xi = CRADLE_X0 + 3 - 0.1
     for y, z in TIE_BOLTS:
         out.append(U(cone((xi, y, z), (xi - 1.4, y, z), 2.95, 1.5),
-                     cyl((xi, y, z), (CRADLE_X0 + 3 - TIE_BOLT_L, y, z), 1.5)))
+                     cyl((xi, y, z), (CRADLE_X0 + 3 - TIE_BOLT_L, y, z), 1.5),
+                     hexprism((TIE_NUT_X - M3_NUT_REAL_T, y, z), (TIE_NUT_X, y, z), M3_NUT_REAL_AF)))
     # floor screws: countersunk heads flush under the floor brace, nuts in the feet's pockets
     zh, zn = FLOOR_Z - FB_T + 0.1, FZ + RT_FOOT_T - M3_NUT_T
     for x, y in TOWER_BOLTS:
