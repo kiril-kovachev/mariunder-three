@@ -280,6 +280,8 @@ ARM_RISER = 1.0                      # washer under the ball on the arm (rod-end
 F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x the 100 % angle): the R tie-rod
                                      # end must stay clear of the rim hub (0.5 mm)
 F_KP_PLATES = ((30.5, 34.5), (59.5, 63.5))   # C-hub lower / upper plate z
+F_CH_WALL = (31.0, 36.5)             # C-hub back wall and posts (|y|): the knuckle sweeps by 1.1 mm outside at full lock
+F_CH_PAD = 2.5                       # pad on the wall's inner face, between the arm (droop) and the upper link (bump)
 KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 41.0, 55.0, 39.0, 55.0
 # front wheel axle: M5 x 40 socket-head bolt (45 mm overall, 18 mm plain shank) in from the
 # outside of the wheel, through an M5 washer, a 5x14x5 bearing, 2 M5 washers, a second bearing (both
@@ -784,12 +786,25 @@ def horn_hole(s, alpha=0.0):
     return (SPLINE_X + HORN_X * math.cos(alpha), HORN_X * math.sin(alpha), eye_z(s))
 
 
+def front_chub(theta):
+    """Left lower arm turned by theta (rad, + = bump): rigid motions of the arm and of the C-hub
+    (held by the upper link), and the C-hub's roll psi."""
+    X = (1.0, 0.0, 0.0)
+    L_ul = vlen(vsub(F_UL_OUT, F_UL_IN))
+    arm = rt_about(X, theta, (0.0, F_LA[0], F_LA[1]))
+    LO = rt_apply(arm, F_LO)
+
+    def chub(psi):
+        R = m_rot(X, psi)
+        return R, vsub(LO, m_vec(R, F_LO))
+    psi = bisect(lambda q: vlen(vsub(rt_apply(chub(q), F_UL_OUT), F_UL_IN)) - L_ul, -1.2, 1.2)
+    return arm, chub(psi), psi
+
+
 def front_pose(s, dz=0.0, alpha=0.0):
     """Front corner of side s with the tyre centre dz above ride height and the yoke at alpha.
     Solved for the left side (the right side is mirrored). Returns the rigid motions of the
     arm, C-hub, knuckle (+ tyre), upper link, tie rod and yoke, and the moved points."""
-    X = (1.0, 0.0, 0.0)
-    L_ul = vlen(vsub(F_UL_OUT, F_UL_IN))
     tip0 = side_pt(arm_tip(s), s)                     # left frame
     H0 = horn_hole(s, 0.0)
     Hs = horn_hole(s, alpha)
@@ -797,14 +812,7 @@ def front_pose(s, dz=0.0, alpha=0.0):
     L_tr = vlen(vsub(tip0, H0))
 
     def solve(theta):
-        arm = rt_about(X, theta, (0.0, F_LA[0], F_LA[1]))
-        LO = rt_apply(arm, F_LO)
-
-        def chub(psi):
-            R = m_rot(X, psi)
-            return R, vsub(LO, m_vec(R, F_LO))
-        psi = bisect(lambda q: vlen(vsub(rt_apply(chub(q), F_UL_OUT), F_UL_IN)) - L_ul, -1.2, 1.2)
-        ch = chub(psi)
+        arm, ch, psi = front_chub(theta)
         KP = rt_apply(ch, F_KP0)
         k = m_vec(ch[0], kp_dir())
 
@@ -1858,7 +1866,9 @@ def part_lower_arm(s):
 
 def part_c_hub(s):
     """C-hub: clevis on the arm tongue (M3 pin along X, double shear), lower / upper plates with
-    the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X)."""
+    the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X). The
+    back wall joining the plates is 5.5 mm (8 mm at the pad), with a gusset under the upper plate;
+    a groove across their tops lets the upper link's rod end tip down at full bump."""
     y = lambda v: s * v
     lo = side_pt(F_LO, s)
     ex = ((F_LO[0] - 4.5 - F_EAR_T, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 4.5 + F_EAR_T))
@@ -1867,11 +1877,18 @@ def part_c_hub(s):
     parts = []
     ear_top = lo[2] + 4.5               # flat-topped pin bosses: the steering arm passes over at full lock
     xw = (F_LO[0] - 8.5, F_LO[0] + 8.5)  # above the pin bosses the C-hub stays 17 mm long (servo at bump)
+    w0, w1 = F_CH_WALL
     for xa, xb in ex:
         parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(30), y(45), 0, ear_top)))
         parts.append(box(xa, xb, y(31.0), y(43.0), lo[2], ear_top))
-        parts.append(box(max(xa, xw[0]), min(xb, xw[1]), y(31.0), y(35.5), ear_top, qz1))
-    parts.append(box(xw[0], xw[1], y(31.0), y(34.5), 42.0, qz1))                               # back wall
+        parts.append(box(max(xa, xw[0]), min(xb, xw[1]), y(w0), y(w1), ear_top, qz1))       # posts
+    parts.append(box(xw[0], xw[1], y(w0), y(w1), 42.0, qz1))                                   # back wall
+    # pad on the wall's inner face: above the arm at full droop (its rear leg rises higher behind
+    # the tongue), below the upper link at full bump; 45 deg undersides print without support
+    pt = 58.5
+    for xa, xb, zb in ((xw[0], ex[0][1], 49.0), (ex[0][1], xw[1], 43.5)):
+        parts.append(prism_yz([(y(w0), zb), (y(w0 - F_CH_PAD), zb + F_CH_PAD), (y(w0 - F_CH_PAD), pt), (y(w0), pt)],
+                              xa, xb))
     k = kp_dir() if s > 0 else mirror_pt(kp_dir())
     # lower plate: its outboard end is round about the kingpin, so the steered rim never meets it
     parts.append(I(U(box(kl[0] - 8.0, kl[0] + 8.0, y(42.5), kl[1], pz0, pz1),
@@ -1879,6 +1896,8 @@ def part_c_hub(s):
                    box(kl[0] - 9, kl[0] + 9, y(42.5), y(60.0), pz0, pz1)))
     parts.append(box(ex[0][0], ex[1][1], y(42.5), kl[1] - s * 1.0, lo[2] - 5.5, pz1))      # deep lower block
     parts.append(rrect_z(ku[0] - 7.5, ku[0] + 6.5, y(31.0), y(51.5), qz0, qz1, 3.0))          # upper plate
+    # 3 mm gusset under the upper plate along the wall (the knuckle's top stays below it)
+    parts.append(prism_yz([(y(w1), qz0 - 3.0), (y(w1), qz0), (y(w1 + 3.0), qz0)], ku[0] - 7.5, ku[0] + 6.5))
     uo = side_pt(F_UL_OUT, s)
     g = CLEVIS_GAP / 2
     for xa, xb in ((uo[0] - g - F_UL_EAR_T, uo[0] - g), (uo[0] + g, uo[0] + g + F_UL_EAR_T)):
@@ -1891,6 +1910,17 @@ def part_c_hub(s):
     for dz in (FRONT_HEAVE[0] - 2.0, FRONT_HEAVE[0] - 0.5, FRONT_HEAVE[0] + 1.0, FRONT_HEAVE[0] + 2.5):
         p = front_pose(s, dz, 0.0)
         cuts.append(moved(arm, rt_compose(rt_inv(p["ch"]), p["arm"])))
+    # groove for the upper link: from about +13 mm of bump its rod-end body tips down across the
+    # top of the upper plate and the wall, inboard of the clevis. The link's angle on the C-hub
+    # depends only on the arm's: 0.5 mm clearance up to 2 deg past full bump on the inside lock
+    th1 = front_pose(s, FRONT_HEAVE[1], math.radians(s * STEER_MAX))["theta"] + 2.0
+    groove = []
+    for i in range(int((th1 - 15.0) / 2.0) + 2):
+        ch = front_chub(math.radians(min(15.0 + 2.0 * i, th1)))[1]
+        d = vnorm(vsub(rt_apply(rt_inv(ch), F_UL_IN), F_UL_OUT))
+        groove.append(cyl(side_pt(vadd(F_UL_OUT, vmul(d, RE_EYE_R - 0.5)), s),
+                          side_pt(vadd(F_UL_OUT, vmul(d, RE_BALL_TO_END + 1.0)), s), RE_BODY_R + 0.5))
+    cuts.append(I(U(*groove), box(uo[0] - 10, uo[0] + 10, y(15.0), y(F_UL_OUT[1] - 5.5), qz0 - 6.0, qz1 + 1.0)))
     # kingpin: shoulder (d4) through each plate, MR74 bearing pressed in from the knuckle side
     for c, inward in ((kl, 1.0), (ku, -1.0)):
         cuts.append(cyl(vsub(c, vmul(k, 4)), vadd(c, vmul(k, 4)), KP_SHOULDER_D / 2 + 0.3))
@@ -2895,8 +2925,9 @@ def sweep_front(des, sides=(1, -1)):
     pairs_moving = [("wheel", "arm"), ("wheel", "c_hub"), ("wheel", "upper_link"), ("wheel", "tie_rod"),
                     ("wheel", "shock"), ("knuckle", "c_hub"), ("knuckle", "arm"), ("knuckle", "upper_link"),
                     ("knuckle", "shock"), ("c_hub", "arm"), ("c_hub", "tie_rod"), ("c_hub", "shock"),
-                    ("tie_rod", "upper_link"), ("tie_rod", "arm"), ("tie_rod", "shock"), ("tie_rod", "yoke"),
-                    ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"), ("tie_rod", "knuckle")]
+                    ("c_hub", "upper_link"), ("tie_rod", "upper_link"), ("tie_rod", "arm"), ("tie_rod", "shock"),
+                    ("tie_rod", "yoke"), ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"),
+                    ("tie_rod", "knuckle")]
     worst = {}
     for s in sides:
         base = {"arm": U(part_lower_arm(s), front_arm_bolts(s)), "c_hub": U(part_c_hub(s), front_hub_bolts(s)),

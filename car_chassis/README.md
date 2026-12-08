@@ -49,7 +49,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
 | Mass without the body | About 2.08 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.2 mm above the ground, 137.9 mm ahead of the rear axle |
+| Centre of gravity | 73.2 mm above the ground, 138.0 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -10 / +18 mm at the wheel. Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -129,7 +129,7 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     and is as tall as them: 33 mm, from the floor to 0.6 mm under the battery. So each side
     of the tunnel is a deep beam tying the rear wall (and the rear tower behind it) to the
     front wall. It was a 3 x 8 mm rib; the stress at the side-wall windows is now half
-    (2.9 MPa instead of 5.8). The driveshaft passes between the webs with 2 mm to spare at
+    (3.0 MPa instead of 5.8). The driveshaft passes between the webs with 2 mm to spare at
     rest and 1.6 mm at full articulation, as at the saddles.
   * **Battery cradle, diagonal:** an X of 3 x 8 mm ribs in each bay between the saddles,
     under the side-wall windows.
@@ -312,6 +312,15 @@ them.
   * Caster is 4 deg and KPI 6 deg.
   * The lower plate is rounded about the kingpin, so the steered rim never touches it.
   * The deep block under the ears takes the landing load.
+  * The back wall joining the two plates is 5.5 mm thick (it was 3.5). That leaves the
+    knuckle 1.1 mm to spare at full lock. A 2.5 mm pad on the inner face makes the middle
+    of the wall 8 mm thick; it sits above the arm at full droop and below the upper link at
+    full bump. A 3 mm gusset ties the wall to the underside of the upper plate, above the
+    knuckle.
+  * From about +13 mm of bump, the upper link's rod end tips down across the top of the
+    upper plate and the wall, inboard of the clevis. A groove there, up to 3.7 mm deep at the
+    wall, gives it 0.5 mm of clearance up to full bump at full lock. Without the groove it
+    hit the plate and stopped the wheel 4-6 mm short of full bump.
 * **Knuckle:** it turns on two ISO 7379 d4 shoulder screws, one from below and one from
   above, that thread into inserts in its bosses. It carries the wheel bolt (below) and an
   18 mm steering arm, 10 mm wide at the root and 8 mm at the tip.
@@ -332,7 +341,7 @@ them.
     a second washer into a nyloc in a slot open at the top of the boss. This joint is in
     single shear: a second ear behind the eye would sweep through the front floor and the
     bulkhead's floor tab at full droop. With the eye 3.5 mm from the boss, the bolt still has
-    a safety factor of 3.7. The front floor is 1.5 mm narrower beside the bulkhead's rear
+    a safety factor of 3.6. The front floor is 1.5 mm narrower beside the bulkhead's rear
     tabs, so the bolt heads clear it at full droop with full lock.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws, up through the
   floor brace and the floor into inserts. It
@@ -631,14 +640,14 @@ strength.
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 11.0 |
 | Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.3 |
 | Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.6 MPa | 2.1 |
-| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 5.9 MPa | 3.4 |
-| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 2.9 MPa | 6.8 |
+| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.0 MPa | 3.4 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.0 MPa | 6.8 |
 | Front lower arm at the shock boss, 7 x 10 mm | 3.6 MPa | 5.6 |
-| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 137 MPa | 3.7 |
+| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 137 MPa | 3.6 |
 | Front hinge pin M3, bending between the blocks | 77 MPa | 3.9 |
 | Front shock hoop crossbar | 1.7 MPa | 11.6 |
-| C-hub block under the ears | 1.4 MPa | 14.2 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 120 MPa | 1.9 |
+| C-hub block under the ears | 1.4 MPa | 14.1 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 121 MPa | 1.9 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -682,7 +691,9 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     ball studs.
   * Each front wheel runs on two 5 x 14 x 5 bearings, one each side of a ridge in a printed
     rim (`rim_front.stl`), on an M5 socket-head bolt clamped through a boss on the knuckle.
-  * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, thicker upper-link clevis
+  * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, a thicker C-hub back wall
+    (5.5 mm, 8 mm at its pad) with a gusset under the upper plate and a groove on top that
+    clears the upper link at full bump, thicker upper-link clevis
     plates (5 and 5.5 mm), taller lower-arm legs and a wider steering-arm root. The upper
     link's chassis end is bolted through to a nyloc instead of an insert, and the front
     hinge block is joined to the tower.
@@ -783,8 +794,8 @@ Volumes and masses come from the generator (at about 50 % infill).
 | tail | 1 | 48 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
 | front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 5.3 cm3 | Flat side down, small supports under the bushings | A slot in the top of the shock boss for an M3 nyloc |
-| c_hub_L / _R | 1 + 1 | 5.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | |
-| knuckle_L / _R | 1 + 1 | 5.6 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
+| c_hub_L / _R | 1 + 1 | 6.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
+| knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 2 inserts for the kingpin screws. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
@@ -1105,8 +1116,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2083 g
-CG: x = 137.9 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2084 g
+CG: x = 138.0 mm, z = 68.5 mm (73.2 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):
