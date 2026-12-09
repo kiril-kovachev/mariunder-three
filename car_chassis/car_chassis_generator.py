@@ -28,16 +28,16 @@ Layout
       the front bulkhead; a C-hub on the arm's tongue (M3 pin, double shear); the knuckle turns
       on MR74 bearings in the C-hub, on a shoulder screw below and a dowel pin above;
       the upper link is two M4 rod ends;
-      near-vertical shocks, bolted (M3 and nyloc) to a boss on the arm and to the hoop of the
-      bulkhead. Each front wheel (rim_front.stl) turns on two 5x14x5 bearings on an M5
+      near-vertical shocks, bolted (M3 and nyloc) to a bridge between the arm's legs and to
+      the hoop of the bulkhead, with a bump stop on each shaft. Each front wheel (rim_front.stl) turns on two 5x14x5 bearings on an M5
       socket-head bolt from the outside, clamped through a boss on the knuckle into a nyloc in
       the knuckle.
     * Steering: MG996R upside down across the car ahead of the axle, hanging in a cage on the
       bulkhead. A printed yoke on its aluminium disc horn holds both tie rods (M4 rod ends) on
       one M3 screw in double shear, on 2 mm bosses so the plates stand clear of the rods.
-      ~80 % Ackermann (the right tie-rod end has to stay clear of the rim hub), bump steer
+      ~75 % Ackermann (the right tie-rod end has to stay clear of the rim hub), bump steer
       under 1 deg except the last few mm of droop. Yoke lock +-30 deg (35 on the 94 mm tyres),
-      turning circle ~1.16 m.
+      turning circle ~1.15 m.
     * Battery (Parkside X12V) across the car between the rear tower and the motor, above the
       driveshaft: lifts straight out when the body is off.
     * Motor lengthwise ahead of the battery; telescopic driveshaft to the pinion.
@@ -263,35 +263,37 @@ CR_WEB_Z1 = BAT_Z - BAT_STEM[1] / 2 - 0.6   # top of the cradle's tunnel webs: u
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
-FRONT_WHEEL_Y = 75.0 + TRACK_ADD     # rim_front.stl on its bearings (see FW_* below)
+FRONT_WHEEL_Y = 75.0 + TRACK_ADD + 5.0   # rim_front.stl on its bearings (see FW_* below); + 5: the lower arms
+                                         # were lengthened (room for the shock bridge at droop)
 F_LA = (5.5, 38.0)                   # lower-arm hinge axis (|y|, z), along X
 F_LA_BUSH = ((WB - 22.0, WB - 14.0), (WB + 12.0, WB + 20.0))   # arm bushings (x ranges)
 F_HINGE_BLOCKS = ((224.0, WB - 22.3), (WB - 13.7, WB + 11.7), (WB + 20.3, 285.0))
-F_LO = (WB, 37.5, 31.5)              # C-hub pivot on the arm tongue (pin along X)
+F_LO = (WB, 42.5, 31.5)              # C-hub pivot on the arm tongue (pin along X)
 F_UL_IN = (WB - 3.0, 6.5, 76.0)      # upper link rod end on the bulkhead (bolt along X)
-F_UL_OUT = (WB, 45.0, 69.5)          # upper link rod end on the C-hub (bolt along X)
-F_KP0 = (WB, 47.0, AXLE_Z)           # kingpin axis through this point
+F_UL_OUT = (WB, 50.0, 69.5)          # upper link rod end on the C-hub (bolt along X)
+F_KP0 = (WB, 52.0, AXLE_Z)           # kingpin axis through this point
 F_KPI, F_CASTER = 6.0, 4.0
 F_W = (WB, FRONT_WHEEL_Y + 0.5, AXLE_Z)   # tyre centre (rim centre offset 0.5)
 F_SB = (WB - 18.0, 24.0, 40.0)       # front shock bottom eye on the arm (M3 bolt along X, single shear)
 F_ST = (WB - 19.0, 20.0, 108.3)      # front shock eye on the hoop (bolt along X)
 FRONT_SHOCK = (74.0, 58.0, 14.0)     # extended, compressed, body diameter
+FSH_BUMP_STOP = 2.5                  # spacer on each front shock's shaft (5 M3 washers): the bump stop. Without
+                                     # it the longer arms let the wheel up to +21.7 mm, and at full lock the
+                                     # inner tyre into the arch from about +15
 FSH_EYE_W = 6.0                      # shock eye width
-FSH_SEAT = FSH_EYE_W / 2 + 0.5       # bottom eye centre to the arm boss's rear face (an M3 washer between).
-                                     # No double-shear clevis: its rear ear would sweep through the front
-                                     # floor and the bulkhead's floor tab at droop
-FSH_BOSS_L = 8.0                     # shock boss length along X (longer and it cuts into the C-hub's posts at droop)
-FSH_NUT_IN = 3.6                     # nut slot in the boss this far in front of its rear face: the wall
-                                     # behind the eye that holds the bolt (a plain nut + thread locker, not a
-                                     # 4 mm nyloc, leaves room for it); 1.6 mm of boss stays ahead of the slot
+FSH_SEAT = FSH_EYE_W / 2 + 0.5       # bottom eye centre to the rear face of the arm's shock bridge (an M3
+                                     # washer between). No double-shear clevis: its rear ear would sweep
+                                     # through the front floor and the bulkhead's floor tab at droop. The
+                                     # bridge runs from the rear leg to the front leg's front face; the bolt
+                                     # goes through it into a nyloc in a slot just behind that face
 F_ARM_Z = (60.5, 51.5)               # tie-rod ball height on the steering arm, left / right
 ARM_RISER = 1.0                      # washer under the ball on the arm (rod-end swivel room)
 F_ARM_L, F_ACK = 18.0, 1.4           # steering arm length, Ackermann factor (x the 100 % angle): the R tie-rod
                                      # end must stay clear of the rim hub (0.5 mm)
 F_KP_PLATES = ((30.5, 34.5), (59.5, 63.5))   # C-hub lower / upper plate z
-F_CH_WALL = (31.0, 36.5)             # C-hub back wall and posts (|y|): the knuckle sweeps by 1.1 mm outside at full lock
+F_CH_WALL = (36.0, 41.5)             # C-hub back wall and posts (|y|): the knuckle sweeps by 1.1 mm outside at full lock
 F_CH_PAD = 2.5                       # pad on the wall's inner face, between the arm (droop) and the upper link (bump)
-KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 41.0, 55.0, 39.0, 55.0
+KNUCKLE_Y0, KNUCKLE_Y1, KNUCKLE_Z0, KNUCKLE_Z1 = 46.0, 60.0, 39.0, 55.0
 # front wheel axle: M5 x 40 socket-head bolt (45 mm overall, 18 mm plain shank) in from the
 # outside of the wheel, through an M5 washer, a 5x14x5 bearing, 2 M5 washers, a second bearing (both
 # on the plain shank), an M5 washer and the knuckle's boss, into an M5 nyloc in a pocket in the
@@ -315,7 +317,8 @@ FW_BRGS = ((FW_BRG_Y[0], FW_BRG_Y[0] + FW_BRG[2]), (FW_BRG_Y[1] - FW_BRG[2], FW_
 FW_BOSS_Y = FW_BRG_Y[0] - FW_WASHER[2]   # end of the knuckle boss
 FW_BOLT_ALLOW = 225.0                # MPa: stainless A2-70, about half of the yield strength
 KP_PLATE_R = 6.5                     # C-hub lower plate round about the kingpin (rim hub 1 mm away)
-FRONT_HEAVE = (-10.0, 18.0)
+FRONT_HEAVE = (-11.5, 16.5)          # tyre-centre travel straight ahead: shock fully extended / on the bump
+                                     # stop. Steered, the inner wheel goes lower and less high (front_travel)
 STEER_MAX = 30.0                     # yoke angle at full lock (deg): 35 with the 94 mm tyres; the
                                      # 10 % bigger ones touch the floor and the front motor strap past 30
 HOOP_X = (229.0, 243.0)              # front shock hoop
@@ -853,6 +856,13 @@ def front_pose(s, dz=0.0, alpha=0.0):
     return out
 
 
+def front_travel(s, alpha=0.0):
+    """Tyre-centre travel (droop, bump) of side s with the yoke at alpha: where the shock is fully
+    extended and where it sits on its bump stop (straight ahead: FRONT_HEAVE)."""
+    f = lambda L: bisect(lambda d: front_pose(s, d, alpha)["shock"] - L, -25.0, 30.0, 30)
+    return f(FRONT_SHOCK[0]), f(FRONT_SHOCK[1] + FSH_BUMP_STOP)
+
+
 # ---- rear -------------------------------------------------------------------------
 REAR_C0 = (0.0, 0.0, AXLE_Z)
 
@@ -943,7 +953,7 @@ def kinematics_report():
             mr = "" if prev is None else "  MR %.2f" % ((prev[1] - r["shock"]) / (dz - prev[0]))
             prev = (dz, r["shock"])
             ul_d = vsub(r["UL_OUT"], side_pt(F_UL_IN, s))
-            rows.append("   %-5s dz %+5.0f  arm %+5.1f deg  camber %+5.2f  track %+5.1f  bump steer %+5.2f deg"
+            rows.append("   %-5s dz %+5.1f  arm %+5.1f deg  camber %+5.2f  track %+5.1f  bump steer %+5.2f deg"
                         "  shock %5.1f%s  UL swivel %4.1f / tie-rod swivel %4.1f deg"
                         % (name, dz, r["theta"], r["camber"], (abs(r["W"][1]) - F_W[1]), r["steer"],
                            r["shock"], mr, _swivel(ul_d, (1, 0, 0)), _swivel(vsub(r["tip"], r["H"]), (0, 0, 1))))
@@ -960,9 +970,11 @@ def kinematics_report():
                    "-> turning circle ~%.0f mm (outer front tyre)" % (label, STEER_MAX, abs(inner), abs(outer), ideal,
                                                                      2 * WB / math.sin(math.radians(abs(outer)))))
     for s in (1, -1):
-        r = front_pose(s, FRONT_HEAVE[1], s * a)
-        log.append("   %s at bump + inner lock: tie-rod swivel %.1f deg" %
-                   ("left" if s > 0 else "right", _swivel(vsub(r["tip"], r["H"]), (0, 0, 1))))
+        for lock, name in ((s * a, "inner"), (-s * a, "outer")):
+            d0, d1 = front_travel(s, lock)
+            sw = [_swivel(vsub(r["tip"], r["H"]), (0, 0, 1)) for r in (front_pose(s, d0, lock), front_pose(s, d1, lock))]
+            log.append("   %s wheel at full lock (%s): travel %+.1f .. %+.1f, tie-rod swivel %.1f / %.1f deg" %
+                       ("left" if s > 0 else "right", name, d0, d1, sw[0], sw[1]))
     log.append("   tie rods (ball to ball): left %.1f, right %.1f mm; upper links %.1f mm" %
                (front_pose(1)["L_tr"], front_pose(-1)["L_tr"], vlen(vsub(F_UL_OUT, F_UL_IN))))
     log.append("rear suspension (heave = axle centre travel):")
@@ -1061,17 +1073,18 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
                (2 * CR_RIB_W, FZ, CR_WEB_Z1)]), PETG_ALLOW)
     # front
     Fsf = Ff / 0.59
-    row("front lower arm leg at the shock boss (%.0f x %.0f)" % (F_LEG_W, F_LEG_H),
+    row("front lower arm leg at the shock bridge (%.0f x %.0f)" % (F_LEG_W, F_LEG_H),
         Ff * (F_LO[1] - F_SB[1]) / W_rect(F_LEG_W, F_LEG_H), PETG_ALLOW)
     row("front hinge pin M3 (bending between blocks)", Fsf / 2 * 4.0 / W_round(2.4), BOLT_ALLOW)
     row("front shock top bolt M3 (double shear)", Fsf / (2 * math.pi * 2.4 ** 2 / 4), BOLT_ALLOW)
     row("front shock bottom bolt M3 12.9 (single shear, %.1f mm lever)" % FSH_SEAT,
         Fsf * FSH_SEAT / W_round(RE_BOLT_CORE), BOLT129_ALLOW)
-    # the boss holds that bolt in the wall behind the eye and the wall ahead of the nut slot; taken
-    # unclamped (the bolt rocks in its hole), the wall behind the eye bears the most
-    cr, cf = FSH_NUT_IN / 2, (FSH_NUT_IN + M3_NUT_REAL_T + 0.4 + FSH_BOSS_L) / 2
-    row("front shock boss: bolt bearing in the %.1f mm wall behind the eye" % FSH_NUT_IN,
-        Fsf * (FSH_SEAT + cf) / (cf - cr) / (3.0 * FSH_NUT_IN), PETG_ALLOW)
+    # the bridge holds that bolt along its hole up to the nyloc's slot; taken unclamped (the bolt
+    # rocks in the hole, the bearing pressure falls off linearly along it), the hole's rear end
+    # bears the most
+    L = fsh_nut_x() - (F_SB[0] + FSH_SEAT)
+    row("front shock bridge: bolt bearing at the rear of its %.1f mm hole" % L,
+        Fsf / L * (1.0 + 6.0 * (FSH_SEAT + L / 2) / L) / 3.0, PETG_ALLOW)
     row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(HOOP_PLATE_T, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
     kp_span = sum(F_KP_PLATES[1]) / 2 - sum(F_KP_PLATES[0]) / 2
     Fkp = Ff * (AXLE_Z + (F_W[1] - kp_at(0.0)[1])) / kp_span
@@ -1839,10 +1852,25 @@ def part_front_bulkhead():
     return body
 
 
+def fsh_bridge_x1():
+    """Front face of the left front leg at the shock bolt's y: where the shock bridge ends."""
+    c0x = (F_LA_BUSH[1][0] + F_LA_BUSH[1][1]) / 2
+    c1x, c1y = F_LO[0] + 4.3 - 2.5, F_LO[1] - 5.5
+    t = (F_SB[1] - F_LA[0]) / (c1y - F_LA[0])
+    phi = math.atan2(c0x - c1x, c1y - F_LA[0])
+    return c0x + (c1x - c0x) * t + F_LEG_W / 2 / math.cos(phi)
+
+
+def fsh_nut_x():
+    """Bearing face of the shock-bottom bolt's nyloc (the bolt's tip 0.5 mm past the nyloc)."""
+    return F_SB[0] - FSH_SEAT + FRONT_BOLTS["front shock bottom"][0] - 0.5 - M3_NYLOC_T
+
+
 def part_lower_arm(s):
     """Front lower A-arm: two bushings on the hinge pin, legs to the tongue that carries the
-    C-hub (M3 pin along X), cross brace, boss for the shock's bottom eye (M3 bolt from behind
-    into a nut in a slot open at the top)."""
+    C-hub (M3 pin along X), cross brace, and a bridge from the rear leg to the front leg for the
+    shock's bottom eye (M3 bolt from behind through the bridge into a nyloc in a slot open at the
+    top, near the front leg's front face)."""
     y = lambda v: s * v
     la_y, la_z = F_LA
     lo = side_pt(F_LO, s)
@@ -1853,29 +1881,35 @@ def part_lower_arm(s):
     rear_c = ((F_LA_BUSH[0][0] + F_LA_BUSH[0][1]) / 2, y(la_y), la_z)
     front_c = ((F_LA_BUSH[1][0] + F_LA_BUSH[1][1]) / 2, y(la_y), la_z)
     # legs: 8 mm tall at the bushings (they swing past the bulkhead there at bump), F_LEG_H from
-    # halfway out to the tongue, over the shock stud (the extra height is on top: ground clearance)
+    # halfway out to the tongue, over the shock bridge (the extra height is on top: ground clearance)
     up = (0.0, 0.0, (F_LEG_H - 8.0) / 2)
-    for c0, c1 in ((rear_c, (tx0 + 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5)), (front_c, (tx1 - 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5))):
+    legs = ((rear_c, (tx0 + 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5)), (front_c, (tx1 - 2.5, y(F_LO[1] - 5.5), lo[2] + 0.5)))
+    for c0, c1 in legs:
         parts.append(bar(c0, c1, F_LEG_W, 8.0))
         parts.append(bar(vadd(vadd(c0, vmul(vsub(c1, c0), 0.5)), up), vadd(c1, up), F_LEG_W, F_LEG_H))
     parts.append(bar((F_LA_BUSH[0][1] + 5.0, y(20.0), 35.0), (F_LA_BUSH[1][0] - 3.5, y(20.0), 35.0), 6.0, 6.0))
-    # shock boss on the rear leg: the eye sits against its rear face on an M3 bolt from behind
+    # shock bridge from the rear leg to the front leg's front face (it ends flush with it): the
+    # eye sits against its rear face on an M3 bolt from behind
     sb = side_pt(F_SB, s)
-    bf = sb[0] + FSH_SEAT
-    parts.append(cyl((bf, sb[1], sb[2]), (bf + FSH_BOSS_L, sb[1], sb[2]), 5.0))
-    parts.append(box(bf, bf + FSH_BOSS_L, sb[1] - 5.0, sb[1] + 5.0, 32.0, sb[2]))
+    bf, fx = sb[0] + FSH_SEAT, fsh_bridge_x1()
+    c0, c1 = legs[1]
+    fwd = vnorm(vcross((0.0, 0.0, 1.0), vsub(c1, c0)))
+    fwd = fwd if fwd[0] > 0 else vmul(fwd, -1.0)
+    ahead = bar(vadd(c0, vmul(fwd, F_LEG_W / 2 + 10.0)), vadd(c1, vmul(fwd, F_LEG_W / 2 + 10.0)), 20.0, 40.0, ext=5.0)
+    parts.append(D(U(cyl((bf, sb[1], sb[2]), (fx + 3.0, sb[1], sb[2]), 5.0),
+                     box(bf, fx + 3.0, sb[1] - 5.0, sb[1] + 5.0, 32.0, sb[2])), ahead))
     body = U(*parts)
-    nf, w = bf + FSH_NUT_IN, (M3_NUT_REAL_AF + 0.4) / 2
+    nf, w = fsh_nut_x(), (M3_NUT_REAL_AF + 0.4) / 2
     cuts = [hole_x(y(la_y), la_z, F_LA_BUSH[0][0] - 1, F_LA_BUSH[1][1] + 1, M3_FIT),
             hole_x(lo[1], lo[2], tx0 - 1, tx1 + 1, M3_FIT),
-            hole_x(sb[1], sb[2], bf - 0.5, bf + 10.0, M3_FIT),
-            # its nut: a slot open at the top, flats to the sides
-            box(nf, nf + M3_NUT_REAL_T + 0.4, sb[1] - w, sb[1] + w, sb[2] - 3.4, sb[2] + 8.0)]
+            hole_x(sb[1], sb[2], bf - 0.5, fx + 3.0, M3_FIT),
+            # its nyloc: a slot open at the top, flats to the sides
+            box(nf, nf + M3_NYLOC_T + 0.4, sb[1] - w, sb[1] + w, sb[2] - 3.4, sb[2] + 8.0)]
     body = D(body, *cuts)
     # nothing of the arm may reach the centre line between the bushings, nor the C-hub's ears
     return D(body, box(F_LA_BUSH[0][1] + 0.3, F_LA_BUSH[1][0] - 0.3, y(-20), y(12.0), 20, 60),
-             box(F_LO[0] - 12.0, F_LO[0] - 4.4, y(29.0), y(46.0), 20, 60),
-             box(F_LO[0] + 4.4, F_LO[0] + 12.0, y(29.0), y(46.0), 20, 60))
+             box(F_LO[0] - 12.0, F_LO[0] - 4.4, y(F_LO[1] - 8.5), y(F_LO[1] + 8.5), 20, 60),
+             box(F_LO[0] + 4.4, F_LO[0] + 12.0, y(F_LO[1] - 8.5), y(F_LO[1] + 8.5), 20, 60))
 
 
 def part_c_hub(s):
@@ -1894,8 +1928,8 @@ def part_c_hub(s):
     xw = (F_LO[0] - 8.5, F_LO[0] + 8.5)  # above the pin bosses the C-hub stays 17 mm long (servo at bump)
     w0, w1 = F_CH_WALL
     for xa, xb in ex:
-        parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(30), y(45), 0, ear_top)))
-        parts.append(box(xa, xb, y(31.0), y(43.0), lo[2], ear_top))
+        parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(35.0), y(50.0), 0, ear_top)))
+        parts.append(box(xa, xb, y(36.0), y(48.0), lo[2], ear_top))
         parts.append(box(max(xa, xw[0]), min(xb, xw[1]), y(w0), y(w1), ear_top, qz1))       # posts
     parts.append(box(xw[0], xw[1], y(w0), y(w1), 42.0, qz1))                                   # back wall
     # pad on the wall's inner face: above the arm at full droop (its rear leg rises higher behind
@@ -1906,11 +1940,11 @@ def part_c_hub(s):
                               xa, xb))
     k = kp_dir() if s > 0 else mirror_pt(kp_dir())
     # lower plate: its outboard end is round about the kingpin, so the steered rim never meets it
-    parts.append(I(U(box(kl[0] - 8.0, kl[0] + 8.0, y(42.5), kl[1], pz0, pz1),
+    parts.append(I(U(box(kl[0] - 8.0, kl[0] + 8.0, y(47.5), kl[1], pz0, pz1),
                      cyl(vsub(kl, vmul(k, 3.0)), vadd(kl, vmul(k, 3.0)), KP_PLATE_R)),
-                   box(kl[0] - 9, kl[0] + 9, y(42.5), y(60.0), pz0, pz1)))
-    parts.append(box(ex[0][0], ex[1][1], y(42.5), kl[1] - s * 1.0, lo[2] - 5.5, pz1))      # deep lower block
-    parts.append(rrect_z(ku[0] - 7.5, ku[0] + 6.5, y(31.0), y(51.5), qz0, qz1, 3.0))          # upper plate
+                   box(kl[0] - 9, kl[0] + 9, y(47.5), y(65.0), pz0, pz1)))
+    parts.append(box(ex[0][0], ex[1][1], y(47.5), kl[1] - s * 1.0, lo[2] - 5.5, pz1))      # deep lower block
+    parts.append(rrect_z(ku[0] - 7.5, ku[0] + 6.5, y(36.0), y(56.5), qz0, qz1, 3.0))          # upper plate
     # 3 mm gusset under the upper plate along the wall (the knuckle's top stays below it)
     parts.append(prism_yz([(y(w1), qz0 - 3.0), (y(w1), qz0), (y(w1 + 3.0), qz0)], ku[0] - 7.5, ku[0] + 6.5))
     uo = side_pt(F_UL_OUT, s)
@@ -1927,8 +1961,8 @@ def part_c_hub(s):
         cuts.append(moved(arm, rt_compose(rt_inv(p["ch"]), p["arm"])))
     # groove for the upper link: from about +13 mm of bump its rod-end body tips down across the
     # top of the upper plate and the wall, inboard of the clevis. The link's angle on the C-hub
-    # depends only on the arm's: 0.5 mm clearance up to 2 deg past full bump on the inside lock
-    th1 = front_pose(s, FRONT_HEAVE[1], math.radians(s * STEER_MAX))["theta"] + 2.0
+    # depends only on the arm's: 0.5 mm clearance up to 2 deg past the bump stop
+    th1 = front_pose(s, front_travel(s)[1])["theta"] + 2.0
     groove = []
     for i in range(int((th1 - 15.0) / 2.0) + 2):
         ch = front_chub(math.radians(min(15.0 + 2.0 * i, th1)))[1]
@@ -1966,7 +2000,7 @@ def part_knuckle(s):
     tip = arm_tip(s)
     top = arm_z(s) - RE_BALL_W / 2 - ARM_RISER - 0.3
     zc = top - 4.5
-    root = (WB + 5.0, y(48.0), zc)
+    root = (WB + 5.0, y(53.0), zc)
     # the arm is F_ARM_W wide at the root, where it bends most, and 8 mm at the tip (tie-rod room)
     tz = (tip[0], tip[1], zc)
     arm = U(bar(root, tz, 8.0, F_ARM_H), bar(root, vadd(root, vmul(vsub(tz, root), 0.45)), F_ARM_W, F_ARM_H),
@@ -2418,7 +2452,7 @@ def m3_bolt_x(y, z, x_head, sgn, L, nut=None, nut_t=M3_NUT_REAL_T, turn=0.0):
 FRONT_BOLTS = {   # name: (length, nut) - drawn by front_chassis_bolts / front_hub_bolts / front_arm_bolts
     "lower-arm hinge pin": (60.0, "M3 nut in the front block's pocket"),
     "front shock top": (25.0, "M3 nyloc"),
-    "front shock bottom": (16.0, "M3 nut in the arm boss's slot, thread locker"),
+    "front shock bottom": (30.0, "M3 nyloc in the slot at the arm's front leg"),
     "upper link at the bulkhead": (25.0, "M3 nyloc in the slot in the hoop column"),
     "C-hub pin": (25.0, "M3 nyloc"),
     "upper link at the C-hub": (25.0, "M3 nyloc"),
@@ -2460,12 +2494,12 @@ def front_hub_bolts(s):
 
 def front_arm_bolts(s):
     """Shock-bottom bolt on the lower arm of side s (it moves with the arm): from behind through
-    a washer, the eye's pivot ball and a second washer into a nut in the boss's slot."""
+    a washer, the eye's pivot ball, a second washer and the bridge into a nyloc in its slot."""
     sb = side_pt(F_SB, s)
     xh, bf = sb[0] - FSH_SEAT, sb[0] + FSH_SEAT
     washer = lambda x0: D(cyl((x0, sb[1], sb[2]), (x0 + 0.5, sb[1], sb[2]), 3.5),
                           cyl((x0 - 1, sb[1], sb[2]), (x0 + 1.5, sb[1], sb[2]), 1.6))
-    return U(m3_bolt_x(sb[1], sb[2], xh, 1, FRONT_BOLTS["front shock bottom"][0], bf + FSH_NUT_IN, M3_NUT_REAL_T),
+    return U(m3_bolt_x(sb[1], sb[2], xh, 1, FRONT_BOLTS["front shock bottom"][0], fsh_nut_x(), M3_NYLOC_T),
              washer(xh), washer(bf - 0.5))
 
 
@@ -2748,7 +2782,7 @@ PRINTED = [
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
-            "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 15.5,
+            "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 17.5,
             "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
@@ -2975,10 +3009,11 @@ def sweep_front(des, sides=(1, -1)):
                 "knuckle": U(part_knuckle(s), front_axle_hw(s)),
                 "wheel": wheel_temp(WB, s * FRONT_WHEEL_Y), "yoke": part_steering_yoke()}
         cases = []
-        for dz in (FRONT_HEAVE[0], 0.0, FRONT_HEAVE[1]):
-            for a in (-STEER_MAX, 0.0, STEER_MAX):
+        for a in (-STEER_MAX, 0.0, STEER_MAX):
+            d0, d1 = front_travel(s, math.radians(a))      # the shock's ends at this lock
+            for dz in (d0, 0.0, d1):
                 pose = front_pose(s, dz, math.radians(a))
-                cases.append(("%s dz %+3.0f yoke %+3.0f (steer %+5.1f)" % ("L" if s > 0 else "R", dz, a, pose["steer"]),
+                cases.append(("%s dz %+5.1f yoke %+3.0f (steer %+5.1f)" % ("L" if s > 0 else "R", dz, a, pose["steer"]),
                               front_moving(s, pose, base)))
         worst.update(_clash(cases, fixed, pairs_fixed, pairs_moving, log))
     log.append("   -> %s" % ("no collisions" if not worst else "%d colliding pairs" % len(worst)))
@@ -3060,8 +3095,9 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
     cases = []
     for s in (-1, 1):
         for a in (-STEER_MAX, 0.0, STEER_MAX):
-            pose = front_pose(s, FRONT_HEAVE[1], math.radians(a))
-            cases.append(("front tyre %s bump %+.0f, yoke %+.0f" % ("L" if s > 0 else "R", FRONT_HEAVE[1], a),
+            dz = front_travel(s, math.radians(a))[1]        # on the bump stop
+            pose = front_pose(s, dz, math.radians(a))
+            cases.append(("front tyre %s bump %+.1f, yoke %+.0f" % ("L" if s > 0 else "R", dz, a),
                           moved(wheel_temp(WB, s * FRONT_WHEEL_Y), pose["kn"])))
     for hv, rl in ((REAR_HEAVE[1], 0.0), (5.0, REAR_ROLL), (5.0, -REAR_ROLL)):
         r = rear_pose(hv, rl)
