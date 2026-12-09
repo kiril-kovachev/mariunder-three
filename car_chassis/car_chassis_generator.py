@@ -17,7 +17,7 @@ Every dimension below is a parameter: change it and run again.
 
 Layout
     * Wheelbase 255 mm: both axles sit under the wheel arches of car_upper_body.stl (165 %),
-      the body as low as the servo cage allows.
+      the body as low as the rear arches allow, with bump stops on the rear shocks.
     * Rear: rigid axle in a 3-part housing - upper half, lower half (split on the axle plane,
       8 bolts) and a pinion carrier with both pinion bearings (4 screws, shims set the mesh).
       4-link: the two blue rods are the lower links (rod ends at both ends, parallel, clevises
@@ -186,8 +186,12 @@ TOWER_BOLT_L = 14.0                         # floor screws: M3 x 14 csk up throu
 RL_EAR_T = 5.5                              # rear suspension mount ears (housing and tower clevises, shock ear)
 RH_IN_EAR_T = 7.0                           # housing lower-link inner ear: the M3 nut sits in a slot in it
 RAF_BOSS = 1.5                              # bosses round the A-frame hinge pin on the pillars' outer faces
-REAR_HEAVE = (-13.0, 20.0)                  # droop / bump at the wheel used for the checks
-REAR_ROLL = 12.0                            # axle articulation (deg) at +5 mm heave
+RSH_BUMP_STOP = 5.0                         # spacer on each rear shock's shaft (10 M3 washers): the bump stop.
+                                            # Without it the rear tyres reached the body (then 2 mm higher)
+                                            # from about +7.5 mm heave at 12 deg roll, inside the shocks' stroke
+REAR_HEAVE = (-13.0, 11.3)                  # axle-centre heave straight: droop used for the checks / on the
+                                            # bump stop (rear_travel)
+REAR_ROLL = 12.0                            # axle articulation (deg), checked on the bump stop (heave ~ +4.5)
 
 # ---- battery (Parkside X12V PAPK 12, approx.) ------------------------------------------
 BAT_X, BAT_Z = 116.0, 88.0      # battery axis (across the car): stem bottom 67 clears the driveshaft
@@ -387,9 +391,10 @@ BODY_ROT_DEG = -42.0                  # undoes the print tilt
 BODY_SCALE = 1.65                     # 201 mm -> 343 mm long (print the STL at 165 %)
 BODY_FLIP = False
 BODY_X_REAR = -68.0                   # body tail position (arches over both axles)
-BODY_LOW_Z = 89.0                     # lowest point of the shell: 7.5 mm higher on the chassis than with
-                                     # the 94 mm tyres: 4.7 for the taller tyre, 2.8 so the front tyres
-                                     # clear the arches by about 0.5 mm at full bump and full lock
+BODY_LOW_Z = 87.0                     # lowest point of the shell: 5.5 mm higher on the chassis than with
+                                     # the 94 mm tyres (4.7 for the taller tyre). The posts and the sonar
+                                     # follow it. The rear tyres on their bump stops (RSH_BUMP_STOP) at full
+                                     # roll set it; the hood over the brace cap would allow about 5 mm less
 SONAR_Z = BODY_LOW_Z + 78.0           # transducer axis at the can faces: fixed place in the windscreen
 BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop: M3 insert, countersunk M3 x 10
 # front brace: from the back of the shock hoop over the motor to the sonar mast's base, where the
@@ -868,6 +873,13 @@ def front_travel(s, alpha=0.0):
     return f(FRONT_SHOCK[0]), f(FRONT_SHOCK[1] + FSH_BUMP_STOP)
 
 
+def rear_travel(roll_deg=0.0):
+    """Axle-centre heave (droop, bump) at this roll: where the longer rear shock is fully extended
+    and where the shorter one sits on its bump stop (straight: about REAR_HEAVE)."""
+    f = lambda L, pick: bisect(lambda h: pick(rear_pose(h, roll_deg)["shock"].values()) - L, -30.0, 40.0, 30)
+    return f(REAR_SHOCK[0], max), f(REAR_SHOCK[1] + RSH_BUMP_STOP, min)
+
+
 # ---- rear -------------------------------------------------------------------------
 REAR_C0 = (0.0, 0.0, AXLE_Z)
 
@@ -984,25 +996,31 @@ def kinematics_report():
                (front_pose(1)["L_tr"], front_pose(-1)["L_tr"], vlen(vsub(F_UL_OUT, F_UL_IN))))
     log.append("rear suspension (heave = axle centre travel):")
     st = rear_pose(0.0)
-    for hv in (REAR_HEAVE[0], -5.0, 0.0, 5.0, 10.0, 15.0, REAR_HEAVE[1]):
+    for hv in (REAR_HEAVE[0], -5.0, 0.0, 5.0, 10.0, REAR_HEAVE[1]):
         r = rear_pose(hv)
-        log.append("   heave %+5.0f  shock %5.1f  driveshaft %5.1f (joints %4.1f / %4.1f deg)  pinion pitch %+5.2f"
+        log.append("   heave %+5.1f  shock %5.1f  driveshaft %5.1f (joints %4.1f / %4.1f deg)  pinion pitch %+5.2f"
                    "  axle x %+5.2f" % (hv, r["shock"][1], r["ds_len"], r["ds_joints"][0], r["ds_joints"][1],
                                         r["pitch"], r["x"]))
-    for hv, rl in ((5.0, REAR_ROLL), (5.0, -REAR_ROLL), (0.0, 8.0)):
+    h_roll = rear_travel(REAR_ROLL)[1]
+    for hv, rl in ((h_roll, REAR_ROLL), (h_roll, -REAR_ROLL), (0.0, 8.0)):
         r = rear_pose(hv, rl)
         # lower-link rod ends: swivel on the tower bolt and on the housing bolt (turns with the axle)
         eye = 0.0
         for s in (1, -1):
             d = vsub(rt_apply(r["axle"], side_pt(RLL_AXLE, s)), side_pt(RLL_CHAS, s))
             eye = max(eye, _swivel(d, (0, 1, 0)), _swivel(d, m_vec(r["axle"][0], (0, 1, 0))))
-        log.append("   roll %+5.1f at heave %+.0f: wheels %+5.1f / %+5.1f  shocks L %5.1f R %5.1f  axle steer %+5.2f deg"
+        log.append("   roll %+5.1f at heave %+.1f: wheels %+5.1f / %+5.1f  shocks L %5.1f R %5.1f  axle steer %+5.2f deg"
                    "  y shift %+5.2f  apex rod-end swivel %.1f  lower-link rod-end swivel %.1f deg"
                    % (rl, hv, r["wheel_z"][0], r["wheel_z"][1], r["shock"][1], r["shock"][-1], r["yaw"], r["y"],
                       abs(rl), eye))
     lo, hi = rear_pose(REAR_HEAVE[1])["shock"][1], rear_pose(REAR_HEAVE[0])["shock"][1]
-    log.append("   rear shock %.1f .. %.1f mm in use (shock %.0f extended / %.0f compressed)" %
-               (lo, hi, REAR_SHOCK[0], REAR_SHOCK[1]))
+    log.append("   rear shock %.1f .. %.1f mm in use (shock %.0f extended / %.0f compressed, %.1f mm bump stop)" %
+               (lo, hi, REAR_SHOCK[0], REAR_SHOCK[1], RSH_BUMP_STOP))
+    for rl in (0.0, 6.0, REAR_ROLL):
+        h0, h1 = rear_travel(rl)
+        r = rear_pose(h1, rl)
+        log.append("   roll %4.1f: heave %+5.1f .. %+5.1f (shock fully extended / on the bump stop), highest wheel %+5.1f"
+                   % (rl, h0, h1, max(r["wheel_z"])))
     return log
 
 
@@ -3046,8 +3064,9 @@ def sweep_rear(des):
                     ("shocks", "links"), ("shocks", "housing"), ("links", "housing"), ("apex", "housing"),
                     ("apex", "driveshaft")]
     cases = []
-    for hv, rl in ((REAR_HEAVE[0], 0.0), (REAR_HEAVE[1], 0.0), (5.0, REAR_ROLL), (5.0, -REAR_ROLL),
-                   (REAR_HEAVE[1] - 6, 6.0), (REAR_HEAVE[0] + 4, -6.0)):
+    h_roll, h_mid = rear_travel(REAR_ROLL)[1], rear_travel(REAR_ROLL / 2)[1]   # on the bump stop
+    for hv, rl in ((REAR_HEAVE[0], 0.0), (REAR_HEAVE[1], 0.0), (h_roll, REAR_ROLL), (h_roll, -REAR_ROLL),
+                   (h_mid, REAR_ROLL / 2), (REAR_HEAVE[0] + 4, -REAR_ROLL / 2)):
         r = rear_pose(hv, rl)
         ax = r["axle"]
         mv = {"housing": moved(housing, ax), "wheels": moved(wheels, ax), "a_frame": moved(aframe, r["aframe"]),
@@ -3058,7 +3077,7 @@ def sweep_rear(des):
                                      bot_bolt=m_vec(ax[0], (0, 1, 0)), top_hole=M4_FIT)
                            for s in (1, -1)])
         mv["apex"] = ref_rod_end(rt_apply(ax, RAF_APEX), m_vec(ax[0], (0, 1, 0)), rt_apply(r["aframe"], (RAF_HX, PINION_Y, RAF_HZ)))
-        cases.append(("heave %+3.0f roll %+5.1f" % (hv, rl), mv))
+        cases.append(("heave %+5.1f roll %+5.1f" % (hv, rl), mv))
     log = ["rear movement sweep (axle heave, roll):"]
     worst = _clash(cases, fixed, pairs_fixed, pairs_moving, log)
     log.append("   -> %s" % ("no collisions" if not worst else "%d colliding pairs" % len(worst)))
@@ -3066,13 +3085,14 @@ def sweep_rear(des):
 
 
 BODY_NEAR = {"front_bulkhead": 0.5}     # the hood may come this close to the servo cage (it sat 0.7 mm
-                                        # above it on the 94 mm tyres; 8.2 mm now)
+                                        # above it on the 94 mm tyres; about 6 mm now)
 
 
 def body_clearance(des, margin=2.0, tyre_margin=0.01):
     """Body shell vs every part (grown by 'margin' via a sampled offset test; BODY_NEAR parts by
-    their own margin), and vs the tyres at the extreme kinematic poses (front: bump + full lock,
-    rear: bump, articulation) - those are the end of the travel, so only real contact counts."""
+    their own margin), and vs the tyres at the extreme kinematic poses (front: on the bump stop at
+    full lock; rear: on the bump stop at 0, 6 and 12 deg roll) - those are the end of the travel, so
+    only real contact counts."""
     zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)]   # the rear posts stay MAGNET_GAP under the lid
     V = [p for p in body_verts()
          if all((p[0] - zx) ** 2 + (p[1] - zy) ** 2 > zr * zr for zx, zy, zr in zones)]
@@ -3109,9 +3129,10 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
             pose = front_pose(s, dz, math.radians(a))
             cases.append(("front tyre %s bump %+.1f, yoke %+.0f" % ("L" if s > 0 else "R", dz, a),
                           moved(wheel_temp(WB, s * FRONT_WHEEL_Y), pose["kn"])))
-    for hv, rl in ((REAR_HEAVE[1], 0.0), (5.0, REAR_ROLL), (5.0, -REAR_ROLL)):
+    for rl in (-REAR_ROLL, -REAR_ROLL / 2, 0.0, REAR_ROLL / 2, REAR_ROLL):   # on the bump stop: the highest
+        hv = rear_travel(rl)[1]                                              # the axle gets at that roll
         r = rear_pose(hv, rl)
-        cases.append(("rear tyres heave %+.0f roll %+.0f" % (hv, rl),
+        cases.append(("rear tyres heave %+.1f roll %+.0f" % (hv, rl),
                       moved(U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y)), r["axle"])))
     for label, t in cases:
         n = count(t, tyre_margin, None, mk_offs(tyre_margin))

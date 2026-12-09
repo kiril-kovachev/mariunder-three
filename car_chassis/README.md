@@ -47,12 +47,12 @@ take the loads were sized by hand calculation. Both results are below.
 | Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
-| Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
+| Body | Lowest point 91.7 mm above the ground, as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 6.2 mm above the servo cage |
 | Mass without the body | About 2.1 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.0 mm above the ground, 138.3 mm ahead of the rear axle |
+| Centre of gravity | 73.0 mm above the ground, 138.4 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -11.5 / +16.5 mm at the wheel, set by the shocks (with a 2.5 mm bump stop). Caster 4 deg, KPI 6 deg |
-| Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
+| Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +11.3 mm at the axle centre, set by the shocks (with a 5 mm bump stop). +-12 deg axle roll, on the stops at +4.5 mm heave |
 | Steering | Yoke +-30 deg (35 with the first tyres). Inner wheel 30 deg, outer 26 deg (about 75 % Ackermann). Turning circle about 1.15 m |
 
 ## Layout and why
@@ -65,15 +65,16 @@ the axles under the body's wheel arches, and the battery out by lifting the body
   165 %) fixes where its wheel arches are. The wheelbase was increased from 230 to 255 mm
   so both axles sit under them. On the first 94 mm tyres the body then came down 12.5 mm,
   until the hood sat 0.7 mm above the servo cage and the rear tyres just cleared the rear
-  arches. The 10 % bigger tyres put it back up 7.5 mm on the chassis (93.7 mm above the
+  arches. The 10 % bigger tyres put it back up 5.5 mm on the chassis (91.7 mm above the
   ground):
   * 4.7 mm because the tyres reach 4.7 mm higher above the axles.
-  * 2.8 mm more, so a front tyre at full bump and full lock clears the inside of its arch
-    (now by about 2 mm, on the shock's bump stop, with the front track at 164 mm). The rear
-    tyres, at full bump (+20 mm) or full axle roll (12 deg), clear theirs by about 1.8 mm.
-    That is now the limit.
+  * 0.8 mm more, so the rear tyres clear their arches by about 0.8 mm with the axle rolled
+    12 deg on the rear shocks' bump stops (see the rear suspension, below). That is now the
+    limit. It was 2 mm higher before those stops: without them the axle could rise further
+    while rolled. A front tyre at full bump and full lock, on its shock's bump stop, clears
+    the inside of its arch by about 1.6 mm.
 
-  The hood now sits 8.2 mm above the servo cage. Everything else keeps at least 2 mm.
+  The hood now sits about 6.2 mm above the servo cage. Everything else keeps at least 2 mm.
 * **Track wider, 164 mm front and rear:**
   * **Rear:** `rim_rear.stl` is `rim.stl` with its hex socket 10 mm deeper and its hub 7 mm
     longer on the inside, so the same axle hex holds the wheel 10 mm further out. The
@@ -209,15 +210,20 @@ The housing is located by a **4-link**:
   pillars, with a boss round the pin on each pillar's outer face. Its apex carries an M4
   rod end, bolted into a clevis on top of the housing (M3 x 25, 12.9, with a nyloc). The
   clevis ears are 5.5 mm thick, on an 18 mm wide foot, with a 3 mm buttress outboard of
-  each ear. Unlike a Panhard rod, the A-frame barely steers the axle in roll: 0.26 deg at
-  12 deg roll.
+  each ear. Unlike a Panhard rod, the A-frame barely steers the axle in roll: 0.33 deg at
+  12 deg roll on the bump stops, 0.8 deg at 8 deg roll at ride height.
   * **No extra diagonal rods are needed.** A classic 4-link has two upper links set
     diagonally, so that together they hold the axle sideways. The A-frame is those two
     diagonal links, joined at one rod end on top of the housing.
   * The 4 mm sideways shift at full roll is the axle swinging about the apex, not play.
 * **Laid-down shocks** are bolted at both ends, as the shocks are made to be: M3 at the
   bottom, M4 at the top. The mounting points are where the ball studs were, so the travel
-  is the same. The shocks use 70.2-86.7 mm of their 70-87 mm stroke.
+  is the same. The shocks could use 70.2-86.7 mm of their 70-87 mm stroke.
+  * **Bump stop:** a 5 mm spacer on each shaft (10 M3 washers) stops the shocks at
+    75.0 mm. The axle then rises up to +11.3 mm straight, +7.7 mm at 6 deg of roll and
+    +4.5 mm at 12 deg (the high wheel at +21.5 mm). Without the stops, a rear tyre reached
+    its arch whenever the axle was both compressed and rolled, from about +7.5 mm of heave
+    at 12 deg, even with the body 2 mm higher than now.
   * **Bottom:** a double-shear clevis on the upper half's tube, 8 mm gap. The inner ear is
     8 mm thick; on the left it is part of the gear chamber's wall. The outer ear is 5 mm
     and runs into the tube end's screw boss. The M3 x 20 goes in from outside. Its nut
@@ -557,15 +563,15 @@ The clamp clears the body and the spine, and its pin and screws are drawn in the
 
 The sensor looks out through the open windscreen from a holder on two posts. The posts are
 bolted to the top of the battery cradle's front wall, and the same 2 bolts clamp the front
-brace's foot on the mast's base. The can faces are 172 mm above the
+brace's foot on the mast's base. The can faces are 170 mm above the
 ground and 155 mm behind the front bumper. The holder tilts the sensor **10 deg up**, so the
 beam passes over the hood.
 
 * **Beam check:** the beam is 15 deg half angle from the 16 mm can face. Only a few hood
   points are in the beam, all at grazing angles, which reflect the sound away. Being high
   up, the sensor does not see the floor either.
-* **Low obstacles up close are missed.** The lowest point the beam reaches is about 128 mm
-  at 25 cm in front of the car, 106 mm at 50 cm and 63 mm at 1 m.
+* **Low obstacles up close are missed.** The lowest point the beam reaches is about 126 mm
+  at 25 cm in front of the car, 104 mm at 50 cm and 61 mm at 1 m.
 
 The firmware subtracts the 16 cm setback (`SONAR_SETBACK_CM` in
 [car_firmware/rc_car/config.h](../car_firmware/rc_car/config.h)), so its distances count from
@@ -595,8 +601,8 @@ ridge in the middle.
 axles sit where they did on the chassis.
 
 * The car stands 4.7 mm higher: 34.7 mm under the floor instead of 30.
-* The body sits 7.5 mm higher on the chassis (see the layout, above). The front body posts,
-  the tail's body post and the sonar mast are 7.5 mm taller to match.
+* The body sits 5.5 mm higher on the chassis (see the layout, above). The front body posts,
+  the tail's body post and the sonar mast are 5.5 mm taller to match.
 * The steering lock is 30 deg instead of 35. Past 30 deg, the front tyre on the inside of
   the turn touches the front floor beside the motor (at full droop) and the front motor
   strap (at full bump). At 30 deg they kept 0.8 and 1.6 mm, and now, with the kingpins 5 mm
@@ -605,14 +611,14 @@ axles sit where they did on the chassis.
 * Each tyre is about 27 g heavier (76 g), so the car is about 1.99 kg without the body.
   The rear axle and the front axle bolts go from a safety factor of 2.0 to 1.9.
 * The CG is 72.8 mm above the ground instead of 69.1.
-* The sonar sits 12 mm higher, so the lowest point its beam reaches ahead of the car is
-  about 12 mm higher too.
+* The sonar sits 10 mm higher, so the lowest point its beam reaches ahead of the car is
+  about 10 mm higher too.
 
 ### The body
 
 `car_upper_body.stl` (201 mm long as supplied) is scaled to **165 %**. It is turned upright:
-the belt line is level and the nose rakes down. The shell's lowest point is 93.7 mm above the
-ground, and the hood sits 8.2 mm above the servo cage.
+the belt line is level and the nose rakes down. The shell's lowest point is 91.7 mm above the
+ground, and the hood sits about 6.2 mm above the servo cage.
 
 **Mounting (no clips):**
 
@@ -637,8 +643,8 @@ hand-calculated stresses (`check`).
 * **Front:** the yoke at -30, 0 and +30 deg, each with the wheel at ride height and at the
   shock's two ends, both sides. Straight ahead the ends are at -11.5 and +16.5 mm. At full
   lock the inner wheel reaches -12.9 / +15.1 mm and the outer -10.7 / +17.1 mm.
-* **Rear:** heave -13 and +20 mm, roll +-12 deg at +5 mm heave, and two mixed poses: (+14 mm,
-  +6 deg) and (-9 mm, -6 deg).
+* **Rear:** heave -13 and +11.3 mm, roll +-12 deg on the bump stops (+4.5 mm heave), and two
+  mixed poses: (+7.7 mm, +6 deg, on the stops) and (-9 mm, -6 deg).
 * **Static:** no interference in the assembled car.
 
 **Front kinematics** (wheel travel from ride height):
@@ -662,14 +668,14 @@ preload or fit stiffer springs.
 
 **Rear kinematics:**
 
-| | -13 (droop) | 0 | +10 | +20 (bump) |
+| | -13 (droop) | 0 | +10 | +11.3 (bump stop) |
 |---|---|---|---|---|
-| Shock length (mm) | 86.7 | 80.7 | 75.7 | 70.2 |
-| Driveshaft joints (deg) | 9.3 / 9.6 | 3.3 / 3.3 | 0.7 / 1.3 | 4.1 / 6.0 |
-| Axle moves forward (mm) | 2.6 | 0 | -0.2 | 1.0 |
+| Shock length (mm) | 86.7 | 80.7 | 75.7 | 75.0 |
+| Driveshaft joints (deg) | 9.3 / 9.6 | 3.3 / 3.3 | 0.7 / 1.3 | 1.1 / 1.9 |
+| Axle moves forward (mm) | 2.6 | 0 | -0.2 | -0.2 |
 
-At 12 deg of axle roll (+5 mm heave, wheels at +21.9 and -11.9 mm), the shocks are at 74.8
-and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
+At 12 deg of axle roll, on the bump stop (+4.5 mm heave, wheels at +21.5 and -12.4 mm), the
+shocks are at 75.0 and 82.6 mm. The axle steers 0.33 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
 
@@ -716,7 +722,8 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
   * The floor is 34.7 mm up instead of 16 mm (30 mm from the chassis, 4.7 mm from the
     bigger tyres).
   * The front has -11.5 / +16.5 mm of wheel travel.
-  * The rear has -13 / +20 mm, and the axle rolls +-12 deg instead of +-6 deg.
+  * The rear has -13 / +11.3 mm (on 5 mm bump stops), and the axle rolls +-12 deg instead
+    of +-6 deg.
 * **Rear axle:**
   * The pinion bearings sit in their own carrier (5 mm flange, 3.2 mm wall round the
     bearings), and shims set the mesh.
@@ -786,7 +793,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     longer housing tube each side, the front bearings 6 mm further out on the axle bolt and
     front lower arms 5 mm longer, less 4.5 mm in the front rims.
   * The body sat 12.5 mm lower, just over the servo cage. The bigger tyres then put it
-    back up 7.5 mm.
+    back up 7.5 mm, and the rear shocks' bump stops let it come 2 mm back down.
 * **Tyres:** 10 % bigger, 103.4 x 40.7 mm instead of 94 x 37 mm. The car stands 4.7 mm
   higher, and the steering lock is 30 deg instead of 35.
 
@@ -804,10 +811,10 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
   axle bolts' margin.
 * **The CG is higher** (73.0 mm). That is the price of the clearance, the travel and the
   bigger tyres.
-* **Little margin at the arches.** The rear tyres clear theirs by about 1.8 mm at full bump
-  or full axle roll. On its bump stop at full lock, the front tyre on the inside of the turn
-  clears its arch by about 2 mm; without the bump stops it would rub (see the values to
-  confirm).
+* **Little margin at the arches.** On their bump stops at full axle roll, the rear tyres
+  clear theirs by about 0.8 mm (about 9 mm straight). On its bump stop at full lock, the
+  front tyre on the inside of the turn clears its arch by about 1.6 mm. Without the bump
+  stops they would rub (see the values to confirm).
 * **Less steering lock.** 30 deg instead of 35, so the turning circle is about 1.15 m
   instead of 1.02 m. At 30 deg the front tyre now leaves 2.8 mm to the front floor
   and 5.1 mm to the front motor strap, so a little more lock may fit. That hasn't been
@@ -851,8 +858,8 @@ Volumes and masses come from the generator (at about 50 % infill).
 | rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
-| tail | 1 | 48 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
-| front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
+| tail | 1 | 47 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
+| front_bulkhead | 1 | 96 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
 | c_hub_L / _R | 1 + 1 | 6.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
@@ -954,7 +961,7 @@ every screw that passes through a rod-end ball.
 | M4 threaded rod | 2 x 23 mm, 2 x 38 mm | Upper-link studs, tie-rod studs |
 | M4 nuts | 5 | Tie rods 2 each, A-frame 1 |
 | Thin M4 nut (DIN 439, 2.2 mm) | 2 | Upper links: one between the two rod ends |
-| M3 washers | about 44 | Shim each rod-end ball and each rear shock's bottom eye to the middle of its 8 mm clevis gap; either side of each front shock's bottom eye; under the tie-rod balls on the steering arms; 5 on each front shock's shaft as its bump stop |
+| M3 washers | about 64 | Shim each rod-end ball and each rear shock's bottom eye to the middle of its 8 mm clevis gap; either side of each front shock's bottom eye; under the tie-rod balls on the steering arms; 5 on each front shock's shaft and 10 on each rear shock's shaft as the bump stops |
 | M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
 | M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 8 | Front axles, 4 per wheel: one under the head, two between the bearings, one between the inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
 | Neodymium magnet 10 x 3 mm | 4 | Rear body mount (one in each tail post, one glued in the body over each) |
@@ -1002,6 +1009,9 @@ every screw that passes through a rod-end ball.
      end onto its stud and bolt it into the clevis on top of the housing (M3 x 25 + nyloc).
      Shim the ball tight in the gap: any play here lets the axle move sideways.
    * Shocks, before the rear wheels go on:
+     * Bump stops first: unscrew each rear shock's bottom eye from its shaft, slide 10 M3
+       washers (5 mm) onto the shaft and screw the eye back on. Any 5 mm spacer that fits
+       the shaft does the same.
      * Bottom: drop an M3 nut into the slot in the top of each inner ear on the upper half.
        Set the eye in the gap with M3 washers either side to centre it, then bolt it in from
        outside (M3 x 20, thread locker).
@@ -1176,10 +1186,10 @@ every screw that passes through a rod-end ball.
     washer that touches only the inner ring (4 mm hole, under 6 mm across) between them.
     There is 0.5 mm of room.
 * **Wheel arches.** With the front shocks on their 2.5 mm bump stops at full lock, the
-  front tyre on the inside of the turn clears its arch by about 2 mm. Without the stops it
-  would rub. The rear tyres, at full bump (+20 mm) or full axle roll (12 deg), clear theirs
-  by about 1.8 mm. If a tyre rubs, trim the arch lip, or add a washer to that shock's bump
-  stop.
+  front tyre on the inside of the turn clears its arch by about 1.6 mm. With the rear
+  shocks on their 5 mm stops at full axle roll (12 deg), the rear tyres clear theirs by
+  about 0.8 mm. Without the stops they would rub. If a tyre rubs, trim the arch lip, or add
+  a washer to that shock's bump stop.
 * **Battery.** The Parkside X12V shape (`BAT_*`) is approximate: measure yours.
 * **Driveshaft.** It is fitted at about 120 mm (the TF2 range is 96-143 mm).
 * **Sonar echoes off the hood.** With the body on and nothing in front, the serial monitor
@@ -1206,23 +1216,25 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2095 g
-CG: x = 138.3 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2094 g
+CG: x = 138.4 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
-sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):
-   right transducer: 38 shell points in the beam, 0 of them steep, nearest 60 mm at (218, -11, 154)
-   left transducer: 31 shell points in the beam, 0 of them steep, nearest 60 mm at (218, 11, 154)
-    250 mm ahead of the car the beam reaches down to 128 mm above the ground
-    500 mm ahead of the car the beam reaches down to 106 mm above the ground
-   1000 mm ahead of the car the beam reaches down to 63 mm above the ground
+sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):
+   right transducer: 38 shell points in the beam, 0 of them steep, nearest 60 mm at (218, -11, 152)
+   left transducer: 31 shell points in the beam, 0 of them steep, nearest 60 mm at (218, 11, 152)
+    250 mm ahead of the car the beam reaches down to 126 mm above the ground
+    500 mm ahead of the car the beam reaches down to 104 mm above the ground
+   1000 mm ahead of the car the beam reaches down to 61 mm above the ground
    front shock 60.5 .. 74.1 mm in use (shock 74 extended / 58 compressed)
    full lock left (yoke 30 deg): inner wheel 30.0, outer 26.3 deg (100 % Ackermann: 25.1) -> turning circle ~1152 mm
    left wheel at full lock (inner): travel -12.9 .. +15.1, tie-rod swivel 16.1 / 10.8 deg
    left wheel at full lock (outer): travel -10.7 .. +17.1, tie-rod swivel 17.1 / 9.6 deg
    tie rods (ball to ball): left 59.5, right 60.2 mm; upper links 44.1 mm
-   roll +12.0 at heave +5: ... axle steer +0.26 deg  y shift +4.18 ... lower-link rod-end swivel 5.9 deg
-   rear shock 70.2 .. 86.7 mm in use (shock 87 extended / 70 compressed)
+   roll +12.0 at heave +4.5: ... axle steer +0.33 deg  y shift +4.18 ... lower-link rod-end swivel 5.9 deg
+   rear shock 75.0 .. 86.7 mm in use (shock 87 extended / 70 compressed, 5.0 mm bump stop)
+   roll  0.0: heave -13.6 .. +11.3 (shock fully extended / on the bump stop), highest wheel +11.3
+   roll 12.0: heave  -4.8 ..  +4.5 (shock fully extended / on the bump stop), highest wheel +21.5
 ```
 
 `sweep_front` and `sweep_rear` found no collisions in any of the poses listed above.
