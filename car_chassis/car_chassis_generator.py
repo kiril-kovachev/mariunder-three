@@ -117,10 +117,11 @@ KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
 AXLE_L, AXLE_D, HEX_AF, HEX_L = 131.0, 3.0, 5.0, 10.0
 CROWN_Y, CROWN_D, CROWN_T = 7.0, 14.0, 4.0  # crown gear centre on the axle (teeth face the car centre)
 CROWN_HUB = (9.0, 19.0, 6.0)                # hub collar y0, y1, diameter
-TRACK_ADD = 6.0                             # each wheel 6 mm further out than on rim.stl / the bare M5
-REAR_RIM_SHIFT = TRACK_ADD                  # rim_rear.stl: hex socket this much deeper than in rim.stl
-REAR_RIM_HUB_EXT = 5.0 + REAR_RIM_SHIFT + HEX_L - 18.0   # 3: hub extended inward (socket flush with its face)
-REAR_WHEEL_Y = AXLE_L / 2 + 6.0 + REAR_RIM_SHIFT          # 77.5: rim centre plane
+TRACK_ADD = 6.0                             # front wheel bearings this much further out on the M5 than at first
+REAR_RIM_SHIFT = 10.0                       # rim_rear.stl: hex socket this much deeper than in rim.stl
+REAR_RIM_HUB_EXT = 5.0 + REAR_RIM_SHIFT + HEX_L - 18.0   # 7: hub extended inward (socket flush with its face)
+REAR_WHEEL_Y = AXLE_L / 2 + 6.0 + REAR_RIM_SHIFT          # 81.5: rim centre plane (track 164, as the front).
+                                            # Any further out bends the 3 mm axle too much (SF under 1.5)
 CASE_END_Y = 54.5                           # housing end (rim hub face at 55.5, where the hex starts)
 AXLE_BRG_D, AXLE_BRG_T = 6.0, 2.0           # 3 x 6 x 2
 AXLE_BRG_LIP, AXLE_LIP_D = 1.0, 4.8         # lip at each tube end outboard of the outer bearing, so it can't
@@ -263,8 +264,12 @@ CR_WEB_Z1 = BAT_Z - BAT_STEM[1] / 2 - 0.6   # top of the cradle's tunnel webs: u
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
-FRONT_WHEEL_Y = 75.0 + TRACK_ADD + 5.0   # rim_front.stl on its bearings (see FW_* below); + 5: the lower arms
-                                         # were lengthened (room for the shock bridge at droop)
+FRONT_RIM_SHIFT = 4.5                    # rim_front.stl: the bearing bore sits this much further out in the
+                                         # rim (and the hub's inner stub is this much shorter), so the wheel
+                                         # sits this much further in on the same bearings: track 164, as the rear
+FRONT_WHEEL_Y = 75.0 + TRACK_ADD + 5.0 - FRONT_RIM_SHIFT   # 81.5: rim_front.stl on its bearings (see FW_*
+                                         # below); + 5: the lower arms were lengthened (room for the shock
+                                         # bridge at droop)
 F_LA = (5.5, 38.0)                   # lower-arm hinge axis (|y|, z), along X
 F_LA_BUSH = ((WB - 22.0, WB - 14.0), (WB + 12.0, WB + 20.0))   # arm bushings (x ranges)
 F_HINGE_BLOCKS = ((224.0, WB - 22.3), (WB - 13.7, WB + 11.7), (WB + 20.3, 285.0))
@@ -2259,9 +2264,9 @@ def rim_solid():
 
 
 def rim_rear_local():
-    """rim.stl with the 5 mm hex socket moved 6 mm deeper (old socket filled, hub 3 mm longer on
+    """rim.stl with the 5 mm hex socket moved 10 mm deeper (old socket filled, hub 7 mm longer on
     the inside, socket flush with the new hub face, centre screw hole lengthened): on the same
-    axle hex the wheel sits 6 mm further out. Rim coordinates (z inward)."""
+    axle hex the wheel sits 10 mm further out. Rim coordinates (z inward)."""
     z_floor = 5.0 + REAR_RIM_SHIFT
     z_face = z_floor + HEX_L
     body = U(rim_solid(), cyl((0, 0, 4.9), (0, 0, 18.05), 3.4), cyl((0, 0, 17.95), (0, 0, z_face), 13.0))
@@ -2273,12 +2278,16 @@ def rim_front_local():
     """rim.stl for the front wheels: the hex socket and centre hole bored out to 14 mm seats for two
     5x14x5 bearings, one pressed in from each face against a ridge in the middle of the bore, so
     the rim is held on its bearings both ways. The spacer washers between the bearings' inner
-    races pass through the ridge's 11 mm hole. Rim coordinates (z inward, z = FRONT_WHEEL_Y - 1 - |y|)."""
+    races pass through the ridge's 11 mm hole. The bore sits FRONT_RIM_SHIFT (4.5 mm) further out
+    in the rim than it did at first (the outer bearing ends 1 mm inside the hub's outer face), and
+    the hub's inner stub is as much shorter, so its face stays 1 mm from the C-hub's lower plate at
+    full lock: the wheel sits 4.5 mm further in. Rim coordinates (z inward, z = FRONT_WHEEL_Y - 1 - |y|)."""
     zc = FRONT_WHEEL_Y - 1.0 - (FW_BRGS[0][1] + FW_BRGS[1][0]) / 2     # middle of the gap between them
     z0, z1 = zc - FW_RIDGE_T / 2, zc + FW_RIDGE_T / 2
     return D(rim_solid(), cyl((0, 0, -10.0), (0, 0, z0), FW_BRG_BORE / 2),
              cyl((0, 0, z0 - 0.01), (0, 0, z1 + 0.01), FW_RIDGE_D / 2),
-             cyl((0, 0, z1), (0, 0, 19.0), FW_BRG_BORE / 2))
+             cyl((0, 0, z1), (0, 0, 19.0), FW_BRG_BORE / 2),
+             cyl((0, 0, 18.0 - FRONT_RIM_SHIFT), (0, 0, 19.0), 14.0))
 
 
 def rim_to_car(temp, x, yw):
@@ -2318,10 +2327,11 @@ def part_tyres():
 # =====================================================================================
 def rim_envelope(x, yw):
     """Solid stand-in for the rims (hub, spoke dish, barrel) for the movement sweeps and the body
-    check. The rear rims (rim_rear.stl) have a hub 3 mm longer inside."""
+    check. The rear rims (rim_rear.stl) have a hub 7 mm longer inside, the front ones
+    (rim_front.stl) 4.5 mm shorter."""
     s = 1 if yw > 0 else -1
     y = lambda v: yw - s * v          # v measured inward from the rim's centre plane
-    hub = 19.0 + (REAR_RIM_HUB_EXT if abs(x) < 1.0 else 0.0)
+    hub = 19.0 + (REAR_RIM_HUB_EXT if abs(x) < 1.0 else -FRONT_RIM_SHIFT)
     return U(cyl((x, y(hub), AXLE_Z), (x, y(1.0), AXLE_Z), 14.0),
              cyl((x, y(6.6), AXLE_Z), (x, y(-7.5), AXLE_Z), 24.0),
              D(cyl((x, y(18.0), AXLE_Z), (x, y(-19.0), AXLE_Z), 31.0),

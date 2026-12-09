@@ -23,7 +23,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Top](renders/04_chassis_top.png) | ![Chassis side](renders/07_chassis_side.png) |
 | ![Rear: housing, 4-link, tower, spine](renders/05_rear_detail.png) | ![Front: bulkhead, arms, C-hubs, servo](renders/06_front_detail.png) |
 | ![Rear axle housing and links, wheels off](renders/11_rear_axle_no_wheels.png) | ![Front corner, wheel off](renders/12_front_corner_no_wheels.png) |
-| ![Articulation: front L on its bump stop (+15.2 mm) / R -10 mm, steered 25 deg, rear axle rolled 12 deg](renders/13_articulation_iso.png) | ![Articulation, front view](renders/14_articulation_front.png) |
+| ![Articulation: front L on its bump stop (+15.4 mm) / R -10 mm, steered 25 deg, rear axle rolled 12 deg](renders/13_articulation_iso.png) | ![Articulation, front view](renders/14_articulation_front.png) |
 | ![Articulation, rear view](renders/15_articulation_rear.png) | ![TPU tyre on the rim](renders/10_tyre.png) |
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
@@ -43,13 +43,13 @@ take the loads were sized by hand calculation. Both results are below.
 | | |
 |---|---|
 | Wheelbase | **255 mm**: both axles sit centred under the body's wheel arches |
-| Track front / rear | **173 / 156 mm**, 22 / 12 mm wider than on the plain rims (214 mm over the front tyres) |
+| Track front / rear | **164 / 164 mm**, 13 / 20 mm wider than on the plain rims (205 mm over the tyres) |
 | Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 93.7 mm above the ground, as low as the front tyres allow at full bump and full lock. The hood sits 8.2 mm above the servo cage |
 | Mass without the body | About 2.1 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.0 mm above the ground, 138.6 mm ahead of the rear axle |
+| Centre of gravity | 73.0 mm above the ground, 138.3 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -11.5 / +16.5 mm at the wheel, set by the shocks (with a 2.5 mm bump stop). Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +20 mm, +-12 deg axle roll |
@@ -69,20 +69,23 @@ the axles under the body's wheel arches, and the battery out by lifting the body
   ground):
   * 4.7 mm because the tyres reach 4.7 mm higher above the axles.
   * 2.8 mm more, so a front tyre at full bump and full lock clears the inside of its arch
-    (now by about 1 mm, on the shock's bump stop). That is now the limit. The rear tyres,
-    at full bump (+20 mm) or full axle roll (12 deg), clear theirs by about 1.8 mm.
+    (now by about 2 mm, on the shock's bump stop, with the front track at 164 mm). The rear
+    tyres, at full bump (+20 mm) or full axle roll (12 deg), clear theirs by about 1.8 mm.
+    That is now the limit.
 
   The hood now sits 8.2 mm above the servo cage. Everything else keeps at least 2 mm.
-* **Track wider** (173 / 156 mm):
-  * **Rear:** `rim_rear.stl` is `rim.stl` with its hex socket 6 mm deeper and its hub 3 mm
-    longer on the inside, so the same axle hex holds the wheel 6 mm further out. The
+* **Track wider, 164 mm front and rear:**
+  * **Rear:** `rim_rear.stl` is `rim.stl` with its hex socket 10 mm deeper and its hub 7 mm
+    longer on the inside, so the same axle hex holds the wheel 10 mm further out. The
     housing tube is 3 mm longer at each end, and the outer axle bearings moved out 2 mm with
-    it (they sit behind a 1 mm lip at the tube end). The 3 mm axle then has only 4 mm more
-    lever to the wheel, not 6.
+    it (they sit behind a 1 mm lip at the tube end). The 3 mm axle then has 8 mm more lever
+    to the wheel, not 10. That leaves it a safety factor of 1.5, the least the strength
+    check accepts, so the rear can't go any wider on this axle.
   * **Front:** the wheel bearings sit 6 mm further out on the axle bolt, and a boss on the
     knuckle fills the gap (see the front wheel, below). The lower arms are also 5 mm longer
-    than at first, which moves each front wheel out another 5 mm (see the shock's bottom
-    mount, below).
+    than at first (see the shock's bottom mount, below). `rim_front.stl` takes 4.5 mm of
+    that back, so the front track matches the rear: its bearing bore sits further out in
+    the rim.
 * **Battery ahead of the rear axle**, across the car between the rear tower and the motor,
   above the driveshaft. That leaves the space behind the axle to the 4-link and the
   housing's travel, and keeps the heaviest part inside the wheelbase. It lifts straight up
@@ -95,7 +98,7 @@ the axles under the body's wheel arches, and the battery out by lifting the body
   only 1.2 mm, and its joints stay under 10 deg.
   * Each strap is 10 mm wide (up from 6 mm) and has a solid block at each side. The front
     strap ends where the old front one did, clear of the front tyres at full lock (at least
-    6.3 mm over the whole travel).
+    5.1 mm over the whole travel).
   * Each block takes an **M3 x 16** socket-head bolt, 25 mm off the motor axis. Its head
     sits in a pocket that is open at the top and the outer side, so it clears the strap's
     ring and a hex key goes straight down. The head is 2.4 mm from the motor can.
@@ -159,7 +162,7 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     * **Clearance:** it costs 4 mm under the floor from the rear tower to the front of the
       bulkhead (30.7 mm, the same as the front C-hubs). Now that it reaches the middle of
       the wheelbase, the breakover angle drops from about 30.5 to 28.5 deg. The front tyres
-      keep at least 9.8 mm from it at full lock and full droop, and the rear links 12.6 mm
+      keep at least 7.0 mm from it at full lock and full droop, and the rear links 12.6 mm
       at full axle roll. The lower arms pass 2.4 mm from the keel strip's edge at full droop.
   * **No ribs on the floor under the motor:** the motor sits 1 mm above it.
 
@@ -456,8 +459,8 @@ on nylocs. To take out the rest:
 * If the plastic rod ends wear, aluminium M4 rod ends with a steel ball are the next step.
 * **Front wheel:** the axle is an **M5 x 40 socket-head bolt** (45 mm overall, 18 mm plain
   shank), put in from the outside of the wheel. From the outside in:
-  * The head and an M5 washer sit in the outer end of the bearing bore in the centre of
-    `rim_front.stl`.
+  * The head, on an M5 washer, sits just outside the bearing bore in the centre of
+    `rim_front.stl`, in the wheel's outer recess.
   * A **5 x 14 x 5 bearing** on the plain shank, pressed into the 14 mm bore from the hub's
     outer face, up to a 1.8 mm ridge in the middle of the bore.
   * Two M5 washers (2 mm together) between the two bearings' inner races. They sit in the
@@ -467,6 +470,12 @@ on nylocs. To take out the rest:
     reaches into the bore.
   * The thread runs through the knuckle into an **M5 nyloc** in a pocket on the knuckle's
     inner face. The tip ends 0.5 mm past the nyloc.
+  * The bore sits 4.5 mm further out in the rim than at first, and the hub's inner stub is
+    4.5 mm shorter, so the wheel sits 4.5 mm further in on the same bearings and the front
+    track matches the rear (164 mm). The outer bearing ends 1 mm inside the hub's outer
+    face. The tyre's centre now falls between the two bearings instead of outside them,
+    and the scrub radius at the ground drops from about 29 to 25 mm: less kick through the
+    steering and less load on the servo.
 
   Tightening the bolt clamps the inner races and the washers between them, from the head to
   the boss, so the bolt is rigid in the knuckle and only the outer races turn with the
@@ -590,8 +599,8 @@ axles sit where they did on the chassis.
   the tail's body post and the sonar mast are 7.5 mm taller to match.
 * The steering lock is 30 deg instead of 35. Past 30 deg, the front tyre on the inside of
   the turn touches the front floor beside the motor (at full droop) and the front motor
-  strap (at full bump). At 30 deg they kept 0.8 and 1.6 mm, and now, with the front track
-  10 mm wider (see the shock's bottom mount), 2.7 and 6.3 mm. The turning circle grows from
+  strap (at full bump). At 30 deg they kept 0.8 and 1.6 mm, and now, with the kingpins 5 mm
+  further out (see the shock's bottom mount), 2.8 and 5.1 mm. The turning circle grows from
   about 1.02 to 1.15 m.
 * Each tyre is about 27 g heavier (76 g), so the car is about 1.99 kg without the body.
   The rear axle and the front axle bolts go from a safety factor of 2.0 to 1.9.
@@ -627,7 +636,7 @@ hand-calculated stresses (`check`).
 
 * **Front:** the yoke at -30, 0 and +30 deg, each with the wheel at ride height and at the
   shock's two ends, both sides. Straight ahead the ends are at -11.5 and +16.5 mm. At full
-  lock the inner wheel reaches -13.2 / +14.9 mm and the outer -10.7 / +17.2 mm.
+  lock the inner wheel reaches -12.9 / +15.1 mm and the outer -10.7 / +17.1 mm.
 * **Rear:** heave -13 and +20 mm, roll +-12 deg at +5 mm heave, and two mixed poses: (+14 mm,
   +6 deg) and (-9 mm, -6 deg).
 * **Static:** no interference in the assembled car.
@@ -659,7 +668,7 @@ preload or fit stiffer springs.
 | Driveshaft joints (deg) | 9.3 / 9.6 | 3.3 / 3.3 | 0.7 / 1.3 | 4.1 / 6.0 |
 | Axle moves forward (mm) | 2.6 | 0 | -0.2 | 1.0 |
 
-At 12 deg of axle roll (+5 mm heave, wheels at +21.1 and -11.1 mm), the shocks are at 74.8
+At 12 deg of axle roll (+5 mm heave, wheels at +21.9 and -11.9 mm), the shocks are at 74.8
 and 82.4 mm. The axle steers 0.26 deg and moves 4.2 mm sideways.
 
 **Strength** is checked for two cases:
@@ -672,22 +681,22 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 252 MPa | 1.8 |
-| Housing tube at the chamber | 8.4 MPa | 2.4 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 293 MPa | 1.5 |
+| Housing tube at the chamber | 9.0 MPa | 2.2 |
 | Rear tower pillar root | 2.9 MPa | 7.0 |
-| A-frame apex M4 stud (1.5 g sideways) | 31.1 MPa | 9.6 |
-| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 11.0 |
+| A-frame apex M4 stud (1.5 g sideways) | 31.2 MPa | 9.6 |
+| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 10.9 |
 | Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.2 |
 | Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.7 MPa | 2.1 |
 | Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.0 MPa | 3.3 |
 | Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.0 MPa | 6.7 |
-| Front lower arm leg at the shock bridge, 7 x 10 mm | 5.0 MPa | 4.0 |
+| Front lower arm leg at the shock bridge, 7 x 10 mm | 4.9 MPa | 4.0 |
 | Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 138 MPa | 3.6 |
 | Front shock bridge: bolt bearing at the rear of its 18.5 mm hole (bolt taken loose) | 4.9 MPa | 4.1 |
-| Front hinge pin M3, bending between the blocks | 78 MPa | 3.9 |
+| Front hinge pin M3, bending between the blocks | 78 MPa | 3.8 |
 | Front shock hoop crossbar | 1.7 MPa | 11.5 |
 | C-hub block under the ears | 1.4 MPa | 14.0 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 122 MPa | 1.8 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 101 MPa | 2.2 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -773,9 +782,9 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 * **Battery:** a hinged clamp over it instead of two hook-and-loop straps. It screws to the
   rear tower's top bar and the cradle's right wall, and closes the cradle's open top.
 * **Track and body:**
-  * The track is wider, 173 / 156 mm: deeper hex sockets in the rear rims, a 3 mm longer
-    housing tube each side, the front bearings 6 mm further out on the axle bolt, and front
-    lower arms 5 mm longer.
+  * The track is wider, 164 mm front and rear: deeper hex sockets in the rear rims, a 3 mm
+    longer housing tube each side, the front bearings 6 mm further out on the axle bolt and
+    front lower arms 5 mm longer, less 4.5 mm in the front rims.
   * The body sat 12.5 mm lower, just over the servo cage. The bigger tyres then put it
     back up 7.5 mm.
 * **Tyres:** 10 % bigger, 103.4 x 40.7 mm instead of 94 x 37 mm. The car stands 4.7 mm
@@ -783,23 +792,25 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 
 **What is left:**
 
-* **The 3 mm rear axle** is the most loaded part (safety factor 1.9, down from 2.4 with the
-  wider track, the heavier rear and the bigger tyres). It is purchased and cannot be thicker.
-* **The most loaded printed parts** are the housing tube (safety factor 2.4), the yoke web
+* **The 3 mm rear axle** is the most loaded part (safety factor 1.5, down from 2.4 with the
+  wider track, the heavier rear and the bigger tyres). It is purchased and cannot be
+  thicker, and it is why the track stops at 164 mm.
+* **The most loaded printed parts** are the housing tube (safety factor 2.2), the yoke web
   (2.7) and the steering arm root (2.8, up from 1.8). The front shock mounts went from 2.1
   to 4.1 with the bridge. Print the knuckles, the yoke and the housing halves at 100 %
   infill.
-* **The most loaded bolts** are the front axle bolts (1.8, taken as stainless A2-70) and
+* **The most loaded bolts** are the front axle bolts (2.2, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
 * **The CG is higher** (73.0 mm). That is the price of the clearance, the travel and the
   bigger tyres.
-* **Little margin at the front arches.** On its bump stop at full lock, the front tyre on
-  the inside of the turn clears its arch by about 1 mm. Without the bump stops it would rub
-  (see the values to confirm).
+* **Little margin at the arches.** The rear tyres clear theirs by about 1.8 mm at full bump
+  or full axle roll. On its bump stop at full lock, the front tyre on the inside of the turn
+  clears its arch by about 2 mm; without the bump stops it would rub (see the values to
+  confirm).
 * **Less steering lock.** 30 deg instead of 35, so the turning circle is about 1.15 m
-  instead of 1.02 m. At 30 deg the wider front track now leaves 2.7 mm to the front floor
-  and 6.3 mm to the front motor strap, so a little more lock may fit. That hasn't been
+  instead of 1.02 m. At 30 deg the front tyre now leaves 2.8 mm to the front floor
+  and 5.1 mm to the front motor strap, so a little more lock may fit. That hasn't been
   checked.
 
 ## Files
@@ -849,8 +860,8 @@ Volumes and masses come from the generator (at about 50 % infill).
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
 | tyre | **4** | 208 cm3 (about 76 g at the settings below) | **TPU 95A**, lying flat, no supports | 103.4 x 40.7 mm. One STL: print it four times |
-| rim_front | **2** | 58 cm3 | Like `rim.stl` | The two front rims: 14.1 mm seats for two 5 x 14 x 5 bearings, one pressed in from each face against a 1.8 mm ridge in the middle of the bore |
-| rim_rear | **2** | 62 cm3 | Like `rim.stl` | The two rear rims. The 5 mm hex socket is 6 mm deeper, so the wheel sits 6 mm further out on the axle |
+| rim_front | **2** | 56 cm3 | Like `rim.stl` | The two front rims: 14.1 mm seats for two 5 x 14 x 5 bearings, one pressed in from each face against a 1.8 mm ridge in the middle of the bore. The bore sits 4.5 mm further out in the rim, so the wheel sits 4.5 mm further in |
+| rim_rear | **2** | 65 cm3 | Like `rim.stl` | The two rear rims. The 5 mm hex socket is 10 mm deeper, so the wheel sits 10 mm further out on the axle |
 
 **Tyres (TPU 95A):**
 
@@ -1061,7 +1072,7 @@ every screw that passes through a rod-end ball.
      * Tighten it firmly: it clamps the bearings' inner races. The wheel should still spin
        freely.
    * Rear wheels: push the `rim_rear` rims onto the axle hexes. If you hold them with a screw
-     into the axle end, it must be 6 mm longer than with `rim.stl`.
+     into the axle end, it must be 10 mm longer than with `rim.stl`.
 6. **Driveline:**
    * Push an M3 nyloc into each of the 6 slots in the saddles' sides, flats facing front and
      back, until it stops. Lay the motor in the saddles and fit the 3 straps, 2 x M3 x 16 each.
@@ -1150,8 +1161,8 @@ every screw that passes through a rod-end ball.
 * **Front axle bolt.** The design takes it as 40 mm under the head (45 mm overall, as in
   the photo) with an 18 mm plain shank. Its tip ends 0.5 mm past the nyloc. If yours is
   longer under the head, add M5 washers under the head until the tip ends just past the
-  nyloc; the head has room in the rim's hole. The strength check takes it as stainless
-  A2-70. A steel 8.8 or 12.9 bolt is stronger.
+  nyloc; the head has room in the wheel's outer recess. The strength check takes it as
+  stainless A2-70. A steel 8.8 or 12.9 bolt is stronger.
 * **Front wheel bearings.** The seats are 14.1 mm for a press fit. If they print too tight,
   ream them lightly; if too loose, glue the outer races with CA. The ridge between them is
   1.8 mm, so the 2 mm of washers between the inner races keeps the bolt from squeezing the
@@ -1165,7 +1176,7 @@ every screw that passes through a rod-end ball.
     washer that touches only the inner ring (4 mm hole, under 6 mm across) between them.
     There is 0.5 mm of room.
 * **Wheel arches.** With the front shocks on their 2.5 mm bump stops at full lock, the
-  front tyre on the inside of the turn clears its arch by about 1 mm. Without the stops it
+  front tyre on the inside of the turn clears its arch by about 2 mm. Without the stops it
   would rub. The rear tyres, at full bump (+20 mm) or full axle roll (12 deg), clear theirs
   by about 1.8 mm. If a tyre rubs, trim the arch lip, or add a washer to that shock's bump
   stop.
@@ -1196,7 +1207,7 @@ Latest `check` results (abridged):
 
 ```
 mass without body: 2095 g
-CG: x = 138.6 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
+CG: x = 138.3 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above the ground):
@@ -1205,10 +1216,10 @@ sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 172 mm above t
     250 mm ahead of the car the beam reaches down to 128 mm above the ground
     500 mm ahead of the car the beam reaches down to 106 mm above the ground
    1000 mm ahead of the car the beam reaches down to 63 mm above the ground
-   front shock 60.5 .. 74.0 mm in use (shock 74 extended / 58 compressed)
-   full lock left (yoke 30 deg): inner wheel 30.0, outer 26.3 deg (100 % Ackermann: 25.0) -> turning circle ~1152 mm
-   left wheel at full lock (inner): travel -13.2 .. +14.9, tie-rod swivel 16.1 / 10.8 deg
-   left wheel at full lock (outer): travel -10.6 .. +17.2, tie-rod swivel 17.1 / 9.6 deg
+   front shock 60.5 .. 74.1 mm in use (shock 74 extended / 58 compressed)
+   full lock left (yoke 30 deg): inner wheel 30.0, outer 26.3 deg (100 % Ackermann: 25.1) -> turning circle ~1152 mm
+   left wheel at full lock (inner): travel -12.9 .. +15.1, tie-rod swivel 16.1 / 10.8 deg
+   left wheel at full lock (outer): travel -10.7 .. +17.1, tie-rod swivel 17.1 / 9.6 deg
    tie rods (ball to ball): left 59.5, right 60.2 mm; upper links 44.1 mm
    roll +12.0 at heave +5: ... axle steer +0.26 deg  y shift +4.18 ... lower-link rod-end swivel 5.9 deg
    rear shock 70.2 .. 86.7 mm in use (shock 87 extended / 70 compressed)
