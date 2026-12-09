@@ -158,14 +158,16 @@ CASE_BOSS_R = (HOUSING_POCKET_R + 2.0, M3_INS / 2 + 2.0)   # bosses round the ch
                                             # the head pockets, upper half round the inserts (2 mm walls). The
                                             # pockets broke out of the chamber's end faces and bottom edges, and
                                             # the inserts had 0.5 mm walls to the end faces
-TUBE_HEAD_Z = CASE_SPLIT_Z - 4.0            # tube-end screws' head faces: 4 mm of plastic under the heads (3 before,
-                                            # when the M3 x 10 reached 1 mm past the inserts' holes)
+TUBE_HEAD_Z = CASE_SPLIT_Z - 4.0            # tube-end screws' head faces: 4 mm of plastic under the heads
 TUBE_BLOCK = (HOUSING_POCKET_R + 12.0, 44.5, CASE_SPLIT_Z - 7.0, CASE_SPLIT_Z + 7.5)   # one block at each tube
                                             # end round both screws (half width, inner y, bottom z, top z), tied
-                                            # through the tube: 2 mm walls round the head pockets, 3 mm round the
-                                            # inserts, 1.5 mm over them. Before, 7 x 6 mm pads with 0.35 mm walls
-                                            # round the heads and 1 mm round the inserts, the inserts' holes open
-                                            # at the top. 0.75 mm clear of the lower-link and shock bolt heads
+                                            # through the tube: 2 mm walls round the head pockets, 1.7 mm round the
+                                            # nut pockets, 3.5 mm under the nuts. Before, 7 x 6 mm pads with
+                                            # 0.35 mm walls round the heads and 1 mm round inserts. 0.75 mm clear
+                                            # of the lower-link and shock bolt heads
+TUBE_BOLT_L = 14.0                          # tube-end screws: M3 x 14 up through both halves into a nyloc in a hex
+                                            # pocket in the block's top (flush), 2.5 mm out of it. They went into
+                                            # inserts; a nut bears on 3.5 mm of plastic instead of knurls
 
 # ---- rear suspension (points: x, |y|, z) --------------------------------------------
 RLL_AXLE = (11.5, 36.0, 36.5)               # lower link (blue rod) rod end on the housing, bolt along Y
@@ -1520,9 +1522,10 @@ def part_rear_housing(which):
     in a slot in the inner ear). Upper half: double-shear clevises for the shocks' bottom eyes
     (M3 bolt from outside, nut in a slot open at the top of the inner ear) and the clevis for the
     A-frame rod end (M3 bolt + nyloc), with a wide foot and side buttresses.
-    The halves are held by 8 M3 screws from below into inserts in the upper half. Their head pockets
-    (lower half) and inserts (upper half) sit in a boss round each chamber screw and in a block at
-    each tube end round both of its screws, tied through the tube."""
+    The halves are held by 8 M3 screws from below: round the chamber into inserts in the upper half,
+    at the tube ends through both halves into nylocs in hex pockets in the upper half's top. They
+    sit in a boss round each chamber screw and in a block at each tube end round both of its
+    screws, tied through the tube."""
     zc = CASE_SPLIT_Z
     solid = U(cyl((0, -CASE_END_Y, AXLE_Z), (0, CASE_END_Y, AXLE_Z), TUBE_R),
               rrect_y(0, (CH_Z0 + CH_Z1) / 2, CH_X1 - CH_X0, CH_Z1 - CH_Z0, 5, CH_Y0, CH_Y1))
@@ -1587,9 +1590,10 @@ def part_rear_housing(which):
     for x, y in CASE_BOLTS:
         cuts += [vhole(x, y, CH_Z0 - 1, zc, M3_CLR), insert_up(x, y, zc),
                  cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), HOUSING_POCKET_R)]
-    for x, y in TUBE_BOLTS:
-        cuts += [vhole(x, y, TUBE_BLOCK[2] - 1, zc, M3_CLR), insert_up(x, y, zc),
-                 cyl((x, y, TUBE_BLOCK[2] - 1), (x, y, TUBE_HEAD_Z), HOUSING_POCKET_R)]
+    for x, y in TUBE_BOLTS:                 # through both halves, nyloc in a hex pocket in the block's top
+        cuts += [vhole(x, y, TUBE_BLOCK[2] - 1, TUBE_BLOCK[3], M3_CLR),
+                 cyl((x, y, TUBE_BLOCK[2] - 1), (x, y, TUBE_HEAD_Z), HOUSING_POCKET_R),
+                 hexprism((x, y, TUBE_BLOCK[3] - M3_NYLOC_T), (x, y, TUBE_BLOCK[3] + 1.0), M3_NUT_AF)]
     solid = D(solid, *cuts)
     half = box(-40, 40, -60, 60, zc, 90) if which == "upper" else box(-40, 40, -60, 60, 0, zc)
     return I(solid, half)
@@ -2567,9 +2571,15 @@ REAR_BOLTS = {   # name: (length, nut) - drawn by rear_axle_bolts / rear_tower_b
 
 def rear_axle_bolts():
     """Bolts on the axle housing (they move with the axle): lower-link rod ends and the shocks'
-    bottom eyes (from outside, nut in the inner ear's slot) and the A-frame apex rod end (nyloc)."""
+    bottom eyes (from outside, nut in the inner ear's slot), the A-frame apex rod end (nyloc) and
+    the 4 tube-end screws (up through both halves into nylocs in the upper half's pockets)."""
     g = CLEVIS_GAP / 2
     out = []
+    zn = TUBE_BLOCK[3] - M3_NYLOC_T
+    for x, y in TUBE_BOLTS:
+        out.append(U(cyl((x, y, TUBE_HEAD_Z - M3_HEAD_T), (x, y, TUBE_HEAD_Z), 2.75),
+                     cyl((x, y, TUBE_HEAD_Z), (x, y, TUBE_HEAD_Z + TUBE_BOLT_L), 1.5),
+                     hexprism((x, y, zn), (x, y, zn + M3_NYLOC_T), M3_NUT_REAL_AF)))
     for s in (-1, 1):
         ly = RLL_AXLE[1]
         out.append(m3_bolt_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly + g + RL_EAR_T), -s, REAR_BOLTS["lower link at the housing"][0],

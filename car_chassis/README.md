@@ -174,17 +174,20 @@ of **three parts**:
 
 * **Lower half and upper half**, split on the axle plane. Each half has seats for the four
   3 x 6 x 2 axle bearings and the cavities for the crown gear and the pinion head. Eight M3
-  screws come up from below into inserts in the upper half: 4 around the gear chamber and 2
-  at each tube end. The axle tube is 15 mm in diameter. For the wider track its ends reach
-  3 mm further out, and the outer bearings moved out 2 mm with them.
+  screws come up from below: 4 around the gear chamber into inserts in the upper half, and
+  2 at each tube end through both halves into nylocs. The axle tube is 15 mm in diameter.
+  For the wider track its ends reach 3 mm further out, and the outer bearings moved out
+  2 mm with them.
   * **Tube-end screws:** both screws at each tube end sit in one solid block, 30 mm across
-    the tube, in both halves. The heads sit 4 mm under the joint in pockets with 2 mm
-    walls, and the inserts have 3 mm walls with 1.5 mm of plastic over them. Before, each
-    screw had its own 7 x 6 mm pad, joined to the tube by a sliver. Those pads left 0.35 mm
-    round the head and 1 mm round the insert, and the insert's hole came out through the
-    pad's top. The heads also sat only 3 mm under the joint, so the M3 x 10 would have run
-    1 mm past the insert's hole. The block stops 0.75 mm short of the lower-link and shock
-    bolt heads.
+    the tube, in both halves. Each M3 x 14 goes up through both halves into a nyloc in a
+    hex pocket in the block's top, flush with it, and comes 2.5 mm out of the nut. The
+    heads sit 4 mm under the joint in pockets with 2 mm walls; the nuts bear on 3.5 mm of
+    plastic over the joint, with 1.7 mm walls round them. A nut can't pull out of the
+    plastic the way an insert's knurls can, and the tube ends are where the wheel loads try
+    to open the joint. Before, each screw went into an insert in its own 7 x 6 mm pad,
+    joined to the tube by a sliver, with 0.35 mm of wall round the head and 1 mm round the
+    insert. The block and the nuts stop 0.75 mm short of the lower-link and shock bolt
+    heads.
   * **Chamber screws:** each has a boss in both halves, with 2 mm of wall round its head
     pocket and its insert. Before, the head pockets broke out of the chamber's end faces and
     bottom edges, and the inserts had 0.5 mm walls to the end faces. The two front screws
@@ -747,7 +750,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
   * Every link is in a double-shear clevis, and so is each end of the shocks.
   * The parallel lower links have rod ends at both ends.
   * The housing halves are bolted around the gear chamber and at both tube ends, the
-    screws in solid blocks and bosses.
+    screws in solid blocks and bosses. The tube-end screws go through to nylocs.
   * The mounts are thicker: 5.5 mm ears (7 mm for the lower links' inner ears at the
     housing), box clevises for the lower links, a buttressed apex clevis and bosses round
     the A-frame hinge. Where there is no room for a spanner, the nut sits in a slot.
@@ -872,7 +875,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | battery_clamp | 1 | 32 cm3 | **Flip**: top on the bed, supports under the hinge tube and the latch flange | Frame over the battery: hinge tube, 2 arms, 2 cross bars, 2 rails and a centre beam with a tongue onto the rear tower's lug. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
 | rear_housing_lower | 1 | 23 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
-| rear_housing_upper | 1 | 23 cm3 | Split face on the bed | 8 inserts for the housing screws. A slot for an M3 nut in the top of each inner shock ear |
+| rear_housing_upper | 1 | 22 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
 | pinion_carrier | 1 | 2.7 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
 | rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
@@ -950,16 +953,17 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 54 | rear floor 9, front floor 4, rear housing 12, rear tower 7, tail 4, front bulkhead 16, knuckles 2 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 50 | rear floor 9, front floor 4, rear housing 8, rear tower 7, tail 4, front bulkhead 16, knuckles 2 |
 | M3 x 12 countersunk | 6 | Up through the floor brace and the floor into the front bulkhead's base |
 | M3 x 12 countersunk + M3 nut | 4 | Rear tower to the battery cradle: from inside the cradle, through its rear wall into the tower's front wall, nut in the slot in the wall's top. Use thread locker |
 | M3 x 14 countersunk + M3 nut | 4 | Rear tower's feet: up through the floor brace and the floor, nut in the pocket in the top of each foot. Use thread locker |
 | M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
-| M3 x 10 | 23 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), rear housing tube ends 4 (from below), pinion carrier 4 (with shim washers under the flange), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the cradle's right wall) |
+| M3 x 10 | 19 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), pinion carrier 4 (with shim washers under the flange), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the cradle's right wall) |
 | M3 x 12 | 2 | Front brace to the back of the shock hoop, from behind |
 | M3 x 14 | 2 | Sonar mast and the front brace's foot, down into the cradle's front wall |
 | M3 x 8 | 6 | Servo ears 4, yoke to the aluminium horn 2 |
 | M3 x 16 | 5 | Rear housing, around the gear chamber 4 (from below); battery clamp down into the rear tower's lug 1 |
+| M3 x 14 + nyloc | 4 | Rear housing tube ends: up from below through both halves into a nyloc in the pocket in the top of each block |
 | M3 x 16 + nyloc | 6 | Motor straps: down through each side block into a nyloc in the slot in the saddle's side |
 | M3 x 20 | 2 | Spine's ribs onto the tower's gussets: down through the deck and the rib bosses |
 | M3 x 20 + M3 nut | 4 | Lower links at the housing clevises 2, rear shock bottoms 2: in from outside, nut in the slot in the inner ear. Use thread locker |
@@ -993,7 +997,12 @@ every screw that passes through a rod-end ball.
    * Put the 4 axle bearings on the axle and lay it, with the crown gear, into the lower
      housing half so each bearing drops into its seat. The outer two sit inside the lips at
      the tube ends.
-   * Put the upper half on and fit the 8 screws from below. Check that the axle turns freely.
+   * Drop an M3 nyloc into each of the 4 hex pockets in the tops of the upper half's tube
+     ends, nylon ring up. A strip of tape over them keeps them in if you turn the housing
+     over.
+   * Put the upper half on and fit the 8 screws from below: M3 x 16 into the inserts round
+     the chamber, M3 x 14 through the tube ends into the nylocs. Check that the axle turns
+     freely.
    * Press the 2 pinion bearings into the carrier, both against the ledge between them: the
      rear one from the spigot end, the front one from the flange side. Push the pinion
      through.
