@@ -13,6 +13,38 @@ firmware for the transmitter, plus a reference receiver for the model side.
 
 ![Mariunder 3 case with joysticks](renders/case_iso_joysticks.png)
 
+## RC car
+
+The RC car is a rear-wheel-drive, 3D-printed car driven by the transmitter over its nRF24
+link. An Arduino Nano receives the packets, drives a 12 V motor through an HW-039 (BTS7960)
+driver and steers with a metal-gear MG995/MG996R servo. An MPU-6050 holds the heading while the
+steering stick is centred, and an HC-SR04 behind the windscreen slows and then stops the car in
+front of obstacles. It runs on a Parkside X12V battery and reports its voltage back to the
+transmitter.
+
+One parametric Autodesk Fusion script generates the whole chassis: a rigid rear axle in a split
+printed housing on a 4-link, independent front suspension (lower A-arm, C-hub and rod-end upper
+link), printed TPU tyres and a Beetle body on top. The car is 382 mm long on a 255 mm wheelbase
+and weighs about 2.1 kg without the body.
+
+![Mariunder 3 RC car with its body](car_chassis/renders/01_car_iso.png)
+
+## Contents
+
+| | ESP32 RC Transmitter | RC car |
+|---|---|---|
+| Overview | [Highlights](#highlights) | [Key numbers](car_chassis/README.md#key-numbers), [layout and why](car_chassis/README.md#layout-and-why) |
+| Electronics | [Hardware](#hardware), [schematic](docs/rc-controller-schematic.md) | [Schematic and parts](docs/rc-car-schematic.md) |
+| 3D-printed parts | [Case](#cad-3d-printed-case) | [Chassis](car_chassis/README.md), [printed parts](car_chassis/README.md#printed-parts), [suspension check](car_chassis/README.md#suspension-check-travel-clashes-and-weak-points) |
+| Hardware and assembly | [Design and assembly notes](#design-and-assembly-notes) | [Purchased parts and hardware](car_chassis/README.md#purchased-parts-and-hardware), [assembly](car_chassis/README.md#assembly) |
+| Firmware | [Firmware](#firmware-arduino), [building and flashing](#building-and-flashing), [manual](controller_firmware/README.md) | [Firmware](car_firmware/README.md), [building and uploading](car_firmware/README.md#building-and-uploading) |
+| Getting started | [Getting started](#getting-started) | [First-time setup](car_firmware/README.md#first-time-setup), [controls](car_firmware/README.md#controls-default-mapping) |
+
+The sections below cover the transmitter. The car is documented in
+[car_chassis/README.md](car_chassis/README.md), [car_firmware/README.md](car_firmware/README.md)
+and [docs/rc-car-schematic.md](docs/rc-car-schematic.md); the
+[repository layout](#repository-layout) lists both.
+
 ## Highlights
 
 - **Ergonomic two-part case**, rounded gamepad style. The halves are joined with M4 screws into
@@ -48,7 +80,8 @@ firmware for the transmitter, plus a reference receiver for the model side.
 | [cad_joystick/](cad_joystick/) | All CAD files: the parametric [case generator](cad_joystick/rc_case_generator.py), the generated case and knob files (`rc_case_*`, `rc_knob*`), and the `joystick.f3d` design with its exports |
 | [renders/](renders/) | Rendered views of the case, inside and out |
 | [images_rc_controller_parts/](images_rc_controller_parts/) | Reference photos of the PCBs on mm grid paper, used for the CAD measurements |
-| [mariunder3_notes.txt](mariunder3_notes.txt) | Original design notes and measured component dimensions |
+| [rc_notes.txt](rc_notes.txt) | Original transmitter design notes and measured component dimensions |
+| [car_notes.txt](car_notes.txt) | RC car chassis brief and measured dimensions of the axle, bearings, pinion, rims and body |
 
 ## Hardware
 
