@@ -148,9 +148,24 @@ CARRIER_POCKET = (15.5, 7.5)                # pocket in the flange's front for t
 CARRIER_PAD_L = 6.5                         # square pad on the chamber's front wall under the flange: the
                                             # 4 inserts sat half in the wall's rounded edges
 CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-8.0, 8.0) for dz in (-8.0, 8.0)]   # (y, z)
-CASE_BOLTS = [(-9.5, -7.5), (5.0, -7.5), (-9.5, 23.0), (5.0, 23.0)]   # chamber bolts (x, y), from below
+CASE_BOLTS = [(-9.5, -7.5), (5.0, -8.5), (-9.5, 23.0), (5.0, 24.5)]   # chamber bolts (x, y), from below. The
+                                            # two at x 5 moved 1 / 1.5 mm out: their inserts touched the axle
+                                            # bearings' seats and came 0.24 mm from the pinion carrier's insert
 TUBE_BOLTS = [(x, s * 49.5) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y), clear of the
                                                                       # lower-link bolt heads
+HOUSING_POCKET_R = M3_HEAD_D / 2 + 0.3      # head pockets of the 8 housing screws (from below)
+CASE_BOSS_R = (HOUSING_POCKET_R + 2.0, M3_INS / 2 + 2.0)   # bosses round the chamber screws: lower half round
+                                            # the head pockets, upper half round the inserts (2 mm walls). The
+                                            # pockets broke out of the chamber's end faces and bottom edges, and
+                                            # the inserts had 0.5 mm walls to the end faces
+TUBE_HEAD_Z = CASE_SPLIT_Z - 4.0            # tube-end screws' head faces: 4 mm of plastic under the heads (3 before,
+                                            # when the M3 x 10 reached 1 mm past the inserts' holes)
+TUBE_BLOCK = (HOUSING_POCKET_R + 12.0, 44.5, CASE_SPLIT_Z - 7.0, CASE_SPLIT_Z + 7.5)   # one block at each tube
+                                            # end round both screws (half width, inner y, bottom z, top z), tied
+                                            # through the tube: 2 mm walls round the head pockets, 3 mm round the
+                                            # inserts, 1.5 mm over them. Before, 7 x 6 mm pads with 0.35 mm walls
+                                            # round the heads and 1 mm round the inserts, the inserts' holes open
+                                            # at the top. 0.75 mm clear of the lower-link and shock bolt heads
 
 # ---- rear suspension (points: x, |y|, z) --------------------------------------------
 RLL_AXLE = (11.5, 36.0, 36.5)               # lower link (blue rod) rod end on the housing, bolt along Y
@@ -1505,7 +1520,9 @@ def part_rear_housing(which):
     in a slot in the inner ear). Upper half: double-shear clevises for the shocks' bottom eyes
     (M3 bolt from outside, nut in a slot open at the top of the inner ear) and the clevis for the
     A-frame rod end (M3 bolt + nyloc), with a wide foot and side buttresses.
-    The halves are held by 8 M3 screws from below into inserts in the upper half."""
+    The halves are held by 8 M3 screws from below into inserts in the upper half. Their head pockets
+    (lower half) and inserts (upper half) sit in a boss round each chamber screw and in a block at
+    each tube end round both of its screws, tied through the tube."""
     zc = CASE_SPLIT_Z
     solid = U(cyl((0, -CASE_END_Y, AXLE_Z), (0, CASE_END_Y, AXLE_Z), TUBE_R),
               rrect_y(0, (CH_Z0 + CH_Z1) / 2, CH_X1 - CH_X0, CH_Z1 - CH_Z0, 5, CH_Y0, CH_Y1))
@@ -1519,9 +1536,12 @@ def part_rear_housing(which):
         sx, sy, sz = RSH_BOT
         for ya, yb in ((RSH_EAR_Y0, sy - RSH_GAP / 2), (sy + RSH_GAP / 2, sy + RSH_GAP / 2 + RSH_OUT_EAR_T)):
             solid = U(solid, ear_y(sx, sz, s * ya, s * yb, 6.0), box(sx - 6, sx + 6, s * ya, s * yb, zc, sz))
-        for x, y in TUBE_BOLTS:
-            if y * s > 0:
-                solid = U(solid, box(x - 3.5, x + 3.5, y - 3.0, y + 3.0, zc - 6, zc + 6))
+        # one block at the tube end round both screws (head pockets below, inserts above), through the tube
+        bw, by0, bz0, bz1 = TUBE_BLOCK
+        solid = U(solid, box(-bw, bw, s * by0, s * CASE_END_Y, bz0, bz1))
+    for x, y in CASE_BOLTS:                 # bosses round the chamber screws' head pockets and inserts
+        solid = U(solid, cyl((x, y, CH_Z0), (x, y, zc), CASE_BOSS_R[0]),
+                  cyl((x, y, zc), (x, y, TUBE_BLOCK[3]), CASE_BOSS_R[1]))
     g = CLEVIS_GAP / 2
     for ya, yb in ((-g - RL_EAR_T, -g), (g, g + RL_EAR_T)):
         solid = U(solid, ear_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] + ya, RAF_APEX[1] + yb, 6.0))
@@ -1566,10 +1586,10 @@ def part_rear_housing(which):
     cuts.append(hole_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - 11, RAF_APEX[1] + 11, RE_BOLT_CLR))
     for x, y in CASE_BOLTS:
         cuts += [vhole(x, y, CH_Z0 - 1, zc, M3_CLR), insert_up(x, y, zc),
-                 cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), M3_HEAD_D / 2 + 0.3)]
+                 cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), HOUSING_POCKET_R)]
     for x, y in TUBE_BOLTS:
-        cuts += [vhole(x, y, zc - 7, zc, M3_CLR), insert_up(x, y, zc),
-                 cyl((x, y, zc - 7), (x, y, zc - 3), M3_HEAD_D / 2 + 0.3)]
+        cuts += [vhole(x, y, TUBE_BLOCK[2] - 1, zc, M3_CLR), insert_up(x, y, zc),
+                 cyl((x, y, TUBE_BLOCK[2] - 1), (x, y, TUBE_HEAD_Z), HOUSING_POCKET_R)]
     solid = D(solid, *cuts)
     half = box(-40, 40, -60, 60, zc, 90) if which == "upper" else box(-40, 40, -60, 60, 0, zc)
     return I(solid, half)
@@ -1974,6 +1994,10 @@ def part_c_hub(s):
     g = CLEVIS_GAP / 2
     for xa, xb in ((uo[0] - g - F_UL_EAR_T, uo[0] - g), (uo[0] + g, uo[0] + g + F_UL_EAR_T)):
         parts.append(rrect_x(xa, xb, uo[1] - 5.5, uo[1] + 5.5, qz1 - 0.5, uo[2] + 5.5, 4.0))
+        parts.append(box(xa, xb, uo[1] - 5.5, uo[1] + 5.5, qz1 - 0.5, uo[2]))     # square foot, full width
+    # the upper plate runs on under the front clevis plate: it stood on the plate's front edge by
+    # 1.5 mm (the left tie-rod end passes 1.4 mm in front of the extension at worst)
+    parts.append(box(ku[0] + 3.5, uo[0] + g + F_UL_EAR_T, uo[1] - 5.5, uo[1] + 5.5, qz0, qz1))
     body = U(*parts)
     cuts = [hole_x(lo[1], lo[2], ex[0][0] - 1, ex[1][1] + 1, M3_FIT),
             hole_x(uo[1], uo[2], uo[0] - g - F_UL_EAR_T - 1, uo[0] + g + F_UL_EAR_T + 1, RE_BOLT_CLR)]

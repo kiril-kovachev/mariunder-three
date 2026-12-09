@@ -49,7 +49,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 91.7 mm above the ground, as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 6.2 mm above the servo cage |
 | Mass without the body | About 2.1 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.0 mm above the ground, 138.4 mm ahead of the rear axle |
+| Centre of gravity | 73.0 mm above the ground, 138.2 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -11.5 / +16.5 mm at the wheel, set by the shocks (with a 2.5 mm bump stop). Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +11.3 mm at the axle centre, set by the shocks (with a 5 mm bump stop). +-12 deg axle roll, on the stops at +4.5 mm heave |
@@ -177,6 +177,19 @@ of **three parts**:
   screws come up from below into inserts in the upper half: 4 around the gear chamber and 2
   at each tube end. The axle tube is 15 mm in diameter. For the wider track its ends reach
   3 mm further out, and the outer bearings moved out 2 mm with them.
+  * **Tube-end screws:** both screws at each tube end sit in one solid block, 30 mm across
+    the tube, in both halves. The heads sit 4 mm under the joint in pockets with 2 mm
+    walls, and the inserts have 3 mm walls with 1.5 mm of plastic over them. Before, each
+    screw had its own 7 x 6 mm pad, joined to the tube by a sliver. Those pads left 0.35 mm
+    round the head and 1 mm round the insert, and the insert's hole came out through the
+    pad's top. The heads also sat only 3 mm under the joint, so the M3 x 10 would have run
+    1 mm past the insert's hole. The block stops 0.75 mm short of the lower-link and shock
+    bolt heads.
+  * **Chamber screws:** each has a boss in both halves, with 2 mm of wall round its head
+    pocket and its insert. Before, the head pockets broke out of the chamber's end faces and
+    bottom edges, and the inserts had 0.5 mm walls to the end faces. The two front screws
+    moved 1 and 1.5 mm outwards: their inserts touched the axle bearings' seats and came
+    within 0.24 mm of the pinion carrier's inserts.
   * The outer bearings sit 1 mm in from the tube ends, behind a 1 mm lip in both halves, so
     they can't walk out of their seats. The lip's hole is 4.8 mm, so it bears on the outer
     ring only and clears the turning inner ring (about 4 mm across).
@@ -353,7 +366,11 @@ them.
   * **Bulkhead end:** between the tower's 5 mm rear plate and 5.5 mm front plate. The bolt
     goes in from the front. Its nyloc sits in a slot in the hoop column, pushed in from the
     side. (It used to screw into an insert.)
-  * **C-hub end:** between the C-hub's two 5 mm clevis plates, bolt from behind.
+  * **C-hub end:** between the C-hub's two 5 mm clevis plates, bolt from behind. Both
+    plates stand on square feet, full width, on the C-hub's upper plate, which runs on
+    under the front one. Before, the front plate stood on the upper plate's front edge by
+    only 1.5 mm, and its rounded bottom corners narrowed that joint further. At worst the
+    left tie-rod end passes 1.4 mm in front of the extension.
 * **Shock:** bolted at both ends with M3 bolts and nylocs, both bolts along X like the arm's
   hinge pin, so the eyes only turn about their bolts. The 1/14 shocks work at a motion ratio
   of about 0.48 and set the wheel travel: fully extended at -11.5 mm, and at +16.5 mm on a
@@ -679,7 +696,7 @@ shocks are at 75.0 and 82.6 mm. The axle steers 0.33 deg and moves 4.2 mm sidewa
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.34 kg).
+* A **5 g landing** on all four wheels with the body on (2.35 kg).
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -688,7 +705,7 @@ strength.
 | Part | Stress | Safety factor |
 |---|---|---|
 | Rear axle, 3 mm, at the outer bearing (purchased) | 293 MPa | 1.5 |
-| Housing tube at the chamber | 9.0 MPa | 2.2 |
+| Housing tube at the chamber | 9.1 MPa | 2.2 |
 | Rear tower pillar root | 2.9 MPa | 7.0 |
 | A-frame apex M4 stud (1.5 g sideways) | 31.2 MPa | 9.6 |
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 10.9 |
@@ -729,7 +746,8 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     bearings), and shims set the mesh.
   * Every link is in a double-shear clevis, and so is each end of the shocks.
   * The parallel lower links have rod ends at both ends.
-  * The housing halves are bolted around the gear chamber and at both tube ends.
+  * The housing halves are bolted around the gear chamber and at both tube ends, the
+    screws in solid blocks and bosses.
   * The mounts are thicker: 5.5 mm ears (7 mm for the lower links' inner ears at the
     housing), box clevises for the lower links, a buttressed apex clevis and bosses round
     the A-frame hinge. Where there is no room for a spanner, the nut sits in a slot.
@@ -754,8 +772,9 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     rim (`rim_front.stl`), on an M5 socket-head bolt clamped through a boss on the knuckle.
   * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, a thicker C-hub back wall
     (5.5 mm, 8 mm at its pad) with a gusset under the upper plate and a groove on top that
-    clears the upper link at full bump, thicker upper-link clevis
-    plates (5 and 5.5 mm), taller lower-arm legs and a wider steering-arm root. The upper
+    clears the upper link at full bump, the C-hub's upper clevis plates on square feet over
+    a longer upper plate, thicker upper-link clevis plates at the bulkhead (5 and 5.5 mm),
+    taller lower-arm legs and a wider steering-arm root. The upper
     link's chassis end is bolted through to a nyloc instead of an insert, and the front
     hinge block is joined to the tower.
   * A brace ties the shock hoop and the upper-link tower back over the motor to the battery
@@ -852,8 +871,8 @@ Volumes and masses come from the generator (at about 50 % infill).
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 32 cm3 | **Flip**: top on the bed, supports under the hinge tube and the latch flange | Frame over the battery: hinge tube, 2 arms, 2 cross bars, 2 rails and a centre beam with a tongue onto the rear tower's lug. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
-| rear_housing_lower | 1 | 21 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
-| rear_housing_upper | 1 | 21 cm3 | Split face on the bed | 8 inserts for the housing screws. A slot for an M3 nut in the top of each inner shock ear |
+| rear_housing_lower | 1 | 23 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
+| rear_housing_upper | 1 | 23 cm3 | Split face on the bed | 8 inserts for the housing screws. A slot for an M3 nut in the top of each inner shock ear |
 | pinion_carrier | 1 | 2.7 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
 | rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
@@ -861,7 +880,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | tail | 1 | 47 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
 | front_bulkhead | 1 | 96 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
-| c_hub_L / _R | 1 + 1 | 6.6 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
+| c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
@@ -1216,8 +1235,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2094 g
-CG: x = 138.4 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
+mass without body: 2097 g
+CG: x = 138.2 mm, z = 68.3 mm (73.0 mm above the ground)  ->  front/rear = 54/46 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):
