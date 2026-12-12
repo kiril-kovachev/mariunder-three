@@ -1813,6 +1813,11 @@ def part_front_bulkhead():
     # onto the front block (narrow: the yoke's bottom plate passes in front of it at lock)
     parts.append(box(F_UL_IN[0] + CLEVIS_GAP / 2, F_HINGE_BLOCKS[2][0] + 3.0, -9, 9, F_LA[1] + 8.5, F_LA[1] + 12.5))
     parts.append(box(F_HINGE_BLOCKS[2][0], F_HINGE_BLOCKS[2][0] + 5.2, -4, 4, zb - 0.5, F_LA[1] + 12.5))
+    # the bridge stands on the middle and front blocks over its full width. It is 3 mm higher than the
+    # blocks only for the bushings' swing between them; over the blocks that left two slits, and only
+    # the rib tied the bridge to the front block
+    parts.append(box(F_UL_IN[0] + CLEVIS_GAP / 2, F_HINGE_BLOCKS[1][1], -9, 9, zb - 0.5, F_LA[1] + 9.0))
+    parts.append(box(F_HINGE_BLOCKS[2][0], F_HINGE_BLOCKS[2][0] + 3.0, -9, 9, zb - 0.5, F_LA[1] + 9.0))
     for s in (-1, 1):
         parts.append(box(222.0, F_HINGE_BLOCKS[0][1], s * 10, s * 20, FZ, FZ + 5))      # rear tabs
         parts.append(box(F_HINGE_BLOCKS[2][0] + 4, 292.0, s * 10, s * 20, FZ, FZ + 5))   # front tabs
@@ -1953,8 +1958,9 @@ def part_lower_arm(s):
             # its nyloc: a slot open at the top, flats to the sides
             box(nf, nf + M3_NYLOC_T + 0.4, sb[1] - w, sb[1] + w, sb[2] - 3.4, sb[2] + 8.0)]
     body = D(body, *cuts)
-    # nothing of the arm may reach the centre line between the bushings, nor the C-hub's ears
-    return D(body, box(F_LA_BUSH[0][1] + 0.3, F_LA_BUSH[1][0] - 0.3, y(-20), y(12.0), 20, 60),
+    # nothing of the arm may reach the centre line between the bushings (the legs' roots end with the
+    # bushings, 0.3 mm from the middle hinge block), nor the C-hub's ears
+    return D(body, box(F_LA_BUSH[0][1], F_LA_BUSH[1][0], y(-20), y(12.0), 20, 60),
              box(F_LO[0] - 12.0, F_LO[0] - 4.4, y(F_LO[1] - 8.5), y(F_LO[1] + 8.5), 20, 60),
              box(F_LO[0] + 4.4, F_LO[0] + 12.0, y(F_LO[1] - 8.5), y(F_LO[1] + 8.5), 20, 60))
 
@@ -1963,8 +1969,9 @@ def part_c_hub(s):
     """C-hub: clevis on the arm tongue (M3 pin along X, double shear), lower / upper plates with
     the MR74 kingpin bearings, upper clevis for the rod end of the upper link (M3 along X). The
     back wall joining the plates is 5.5 mm (8 mm at the pad), with a gusset under the upper plate;
-    a groove across their tops lets the upper link's rod end tip down at full bump. The lower
-    kingpin screw's head sits in a counterbore under the lower plate."""
+    a groove across their tops lets the upper link's rod end tip down at full bump. Below the pin
+    the ears are square on the outboard side, down to the deep lower block, so clevis and block
+    are one piece. The lower kingpin screw's head sits in a counterbore under the lower plate."""
     y = lambda v: s * v
     lo = side_pt(F_LO, s)
     ex = ((F_LO[0] - 4.5 - F_EAR_T, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 4.5 + F_EAR_T))
@@ -1977,6 +1984,10 @@ def part_c_hub(s):
     for xa, xb in ex:
         parts.append(I(cyl((xa, lo[1], lo[2]), (xb, lo[1], lo[2]), 5.5), box(xa, xb, y(35.0), y(50.0), 0, ear_top)))
         parts.append(box(xa, xb, y(36.0), y(48.0), lo[2], ear_top))
+        # square below the pin on the outboard side, out to the deep lower block: the round boss left a
+        # notch between ear and block. The arm's tongue stays between the ears, so it never reaches the
+        # ears' own width there
+        parts.append(box(xa, xb, y(F_LO[1]), y(48.0), lo[2] - 5.5, lo[2]))
         parts.append(box(max(xa, xw[0]), min(xb, xw[1]), y(w0), y(w1), ear_top, qz1))       # posts
     parts.append(box(xw[0], xw[1], y(w0), y(w1), 42.0, qz1))                                   # back wall
     # pad on the wall's inner face: above the arm at full droop (its rear leg rises higher behind

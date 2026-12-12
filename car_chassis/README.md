@@ -329,11 +329,13 @@ them.
 ### Front: TT-02 style lower arm and C-hub
 
 * **Lower A-arm:** two bushings on one long M3 hinge pin, which runs through three hinge
-  blocks of the front bulkhead (x 224-285 mm, axis 5.5 mm off the centre line, 38 mm up). The
-  arm's tongue carries the C-hub, 37 mm out from the hinge axis (5 mm more than at first:
-  room for the shock bridge, below). The legs are 10 mm tall from halfway out to the tongue,
-  over the shock bridge where they bend most. Near the bushings they stay 8 mm, because they
-  swing past the bulkhead there at full bump.
+  blocks of the front bulkhead (x 224-285 mm, axis 5.5 mm off the centre line, 38 mm up).
+  The arm's tongue carries the C-hub, 37 mm out from the hinge axis (5 mm more than at
+  first: room for the shock bridge, below). The legs are 10 mm tall from halfway out to the
+  tongue, over the shock bridge where they bend most. Near the bushings they stay 8 mm,
+  because they swing past the bulkhead there at full bump. Beside the middle hinge block the
+  legs' roots end with the bushings, 0.3 mm clear of the block's faces. They used to run
+  flush up to them and would have rubbed there.
 * **C-hub:** a clevis on the arm tongue, on an M3 pin along X in double shear (M3 x 25 from
   behind, nyloc in front). Its ears are 5.5 mm thick. Its lower and upper plates hold two
   MR74ZZ bearings (4 x 7 x 2.5) for the kingpin.
@@ -341,7 +343,9 @@ them.
   * The lower plate is rounded about the kingpin, so the steered rim never touches it.
   * The deep block under the ears takes the landing load. It reaches to 1 mm from the
     kingpin axis, so the lower kingpin screw's head sits in an 8.6 mm counterbore in it,
-    square to the kingpin and 0.5 mm clear of the head.
+    square to the kingpin and 0.5 mm clear of the head. Below the pin the ears are square on
+    their outboard side and run flat into the block; their round bosses left a notch there.
+    The arm's tongue stays between the ears, so it never reaches their width there.
   * The back wall joining the two plates is 5.5 mm thick (it was 3.5). That leaves the
     knuckle 1.1 mm to spare at full lock. A 2.5 mm pad on the inner face makes the middle
     of the wall 8 mm thick; it sits above the arm at full droop and below the upper link at
@@ -402,12 +406,15 @@ them.
     * The front floor is 1.5 mm narrower beside the bulkhead's rear tabs, so the bolt heads
       clear it at full droop with full lock.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws, up through the
-  floor brace and the floor into inserts. It
-  carries the hinge blocks, the shock hoop with the two body posts, the upper-link tower and
-  the servo cage. A bridge over the front bushings ties the front hinge block to the
-  upper-link tower. Before, the front block stood on its own, held only by its 2 floor
-  screws, and a short piece of that bridge floated loose in the STL. The cage's roof over
-  the upper-link tower is solid down to the hoop's top, with 2 inserts for the front brace.
+  floor brace and the floor into inserts. It carries the hinge blocks, the shock hoop with
+  the two body posts, the upper-link tower and the servo cage. A bridge over the front
+  bushings ties the front hinge block to the upper-link tower. It stands on the middle and
+  front blocks over its full 18 mm width. It has to clear the bushings' swing between the
+  blocks, 3 mm above their tops; over the blocks that height used to leave two 3 mm slits,
+  and only an 8 mm rib tied the bridge to the front block. Before, the front block stood on
+  its own, held only by its 2 floor screws, and a short piece of that bridge floated loose
+  in the STL. The cage's roof over the upper-link tower is solid down to the hoop's top,
+  with 2 inserts for the front brace.
 
 Every front suspension bolt and nut is drawn in the model (`REF_front_bolts` on the
 bulkhead, `REF_hub_bolts` on the C-hubs, moving with them in `sweep_front`). So are the
@@ -773,13 +780,14 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     legs into a nyloc, clamping the eye's pivot ball) instead of snapped onto ball studs.
   * Each front wheel runs on two 5 x 14 x 5 bearings, one each side of a ridge in a printed
     rim (`rim_front.stl`), on an M5 socket-head bolt clamped through a boss on the knuckle.
-  * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, a thicker C-hub back wall
-    (5.5 mm, 8 mm at its pad) with a gusset under the upper plate and a groove on top that
-    clears the upper link at full bump, the C-hub's upper clevis plates on square feet over
-    a longer upper plate, thicker upper-link clevis plates at the bulkhead (5 and 5.5 mm),
-    taller lower-arm legs and a wider steering-arm root. The upper
-    link's chassis end is bolted through to a nyloc instead of an insert, and the front
-    hinge block is joined to the tower.
+  * The mounts are stiffer: 5.5 mm C-hub ears and hoop plates, the ears square below the pin
+    into the C-hub's deep block, a thicker C-hub back wall (5.5 mm, 8 mm at its pad) with a
+    gusset under the upper plate and a groove on top that clears the upper link at full
+    bump, the C-hub's upper clevis plates on square feet over a longer upper plate, thicker
+    upper-link clevis plates at the bulkhead (5 and 5.5 mm), taller lower-arm legs and a
+    wider steering-arm root. The upper link's chassis end is bolted through to a nyloc
+    instead of an insert, and the front hinge block is joined to the tower by a bridge that
+    stands on the middle and front blocks over its full width.
   * A brace ties the shock hoop and the upper-link tower back over the motor to the battery
     cradle (4 bolts at the front, 2 at the back). A web under its bar makes it a deep beam,
     and a cap carries it on over the hoop and the tower.
@@ -881,7 +889,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
 | tail | 1 | 47 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
-| front_bulkhead | 1 | 96 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
+| front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
 | c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
