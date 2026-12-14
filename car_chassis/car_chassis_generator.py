@@ -39,7 +39,8 @@ Layout
       under 1 deg except the last few mm of droop. Yoke lock +-30 deg (35 on the 94 mm tyres),
       turning circle ~1.15 m.
     * Battery (Parkside X12V) across the car between the rear tower and the motor, above the
-      driveshaft: lifts straight out when the body is off.
+      driveshaft. Its stem slides into a dock on the cradle's right wall, where two spring-loaded
+      contacts press on its + and - plates; a hinged clamp holds it there.
     * Motor lengthwise ahead of the battery; telescopic driveshaft to the pinion.
     * Electronics on the rear spine above the rear axle; HC-SR04 behind the windscreen on a
       mast on the battery cradle.
@@ -112,6 +113,7 @@ KP_PIN = (4.0, 10.0)            # upper kingpin: ISO 2338 dowel 4 h8 x 10 (slips
 KP_PIN_HOLE = 4.0               # its hole in the knuckle: prints ~0.1 small, a press fit
 KP_PIN_TOP = 0.6                # its top below the upper plate's top face
 KP_BRG = (4.0, 7.0, 2.5)        # MR74ZZ in the C-hub plates
+KP_SPOT_R = 5.5                 # spot face round each bearing, square to the kingpin (knuckle boss r 5)
 
 # ---- rear axle (purchased) -----------------------------------------------------------
 AXLE_L, AXLE_D, HEX_AF, HEX_L = 131.0, 3.0, 5.0, 10.0
@@ -210,37 +212,76 @@ REAR_HEAVE = (-13.0, 11.3)                  # axle-centre heave straight: droop 
                                             # bump stop (rear_travel)
 REAR_ROLL = 12.0                            # axle articulation (deg), checked on the bump stop (heave ~ +4.5)
 
-# ---- battery (Parkside X12V PAPK 12, approx.) ------------------------------------------
-BAT_X, BAT_Z = 116.0, 88.0      # battery axis (across the car): stem bottom 67 clears the driveshaft
-BAT_STEM = (50.0, 42.0, 10.0)   # stem width (X), height (Z), corner radius
-BAT_Y = (-45.0, 17.0, 36.0, 45.0)   # stem start, collar start, cap start, end
-BAT_COLLAR_D, BAT_CAP_D = 50.0, 56.0
+# ---- battery (Parkside X12V PAPK 12 A1: 80 mm long, 185 g as Lidl lists the 2 Ah packs)
+# The stem is a rounded triangle round its 3 cells (traced on graph paper: 40 x 38 mm), label and T
+# flat down. Its 2 contact plates lie in slots on the upper flats, open at the stem's end: + towards
+# the front (+X), - towards the rear. (The T contact on the bottom flat is for the charger.) The
+# collar (latch housing, buttons and grey ring) and the red cap are ovals, taller than wide, that
+# reach below the stem's flat and above its ridge. The cap (48 x 52) and the length are measured;
+# the collar and how far each reaches below the flat are from photos, approximate.
+BAT_X = 115.0                   # stem centre line (x): the cap clears the cradle's front and rear walls
+BAT_BOT = 74.0                  # stem's bottom flat: the collar's underside (68) clears the driveshaft
+BAT_TRI = (18.4, 10.9)          # stem: arcs of radius R (2nd) round an equilateral triangle of side a (1st)
+BAT_END_Y = -52.0               # stem end, home against the dock's end wall
+BAT_L = (45.0, 70.0, 80.0)      # from the stem end: collar start, cap start, cap end
+BAT_COLLAR = (46.0, 50.0, -6.0)         # oval: width, height, bottom (z from the stem's flat)
+BAT_CAP = (48.0, 52.0, -8.0)            # its centre about level with the stem's middle (end view)
+BAT_OVAL_N = 48                         # sides of the polygons the ovals are drawn with (outside them)
+BAT_PLATE = (7.0, 2.0, 2.0, 18.0)       # contact plates: width, depth below the flat, from / to (y from the end)
+BAT_SLOT_W = 9.0                        # the slots they lie in
+BAT_SLIDE = 13.0                # the battery goes in this far left of home, then slides right into the dock
+BAT_LATCH = 10.0                # the latch tabs on the stem's sides lie within this of the collar: the saddles
+                                # stay under the stem there
 CRADLE_X0, CRADLE_X1 = 84.0, 148.5
 CRADLE_HALF_W, CRADLE_TOP = 48.5, 80.0
 CR_FRONT_T = 6.5                # cradle front wall (4 before, as thick as the mast's insert holes): 1 mm
-                                # from the battery's end, the inserts down its middle
+                                # from the battery's cap, the inserts down its middle
 TUNNEL_Y = (-6.5, 9.5)          # driveshaft tunnel under the battery
+TUNNEL_Z1 = 67.1                # its roof (the rear tower's front wall's underside): over the driveshaft at full bump
+# battery dock (part of floor_rear): a sleeve round the stem's end on the cradle's right wall. A cheek
+# on each upper flat holds a spring-loaded contact square to its plate: an M3 acorn nut (its dome on
+# the plate) screwed fully onto an M3 x 20 that slides in the cheek, pushed in by a spring behind the
+# nut. Outside the cheek, an M3 nut on the screw clamps the wire's ring terminal under the head and
+# stops the contact when the battery is out.
+DOCK_DEPTH, DOCK_END_T = 12.0, 3.5      # sleeve: from the stem end to its mouth; end wall
+DOCK_CLR, DOCK_WALL = 0.5, 3.5          # round the stem
+DOCK_LEAD = 2.0                         # lead-in at the mouth (4 steps)
+DOCK_PIN_Y = 7.0                        # contacts this far from the stem end: 5 mm onto the plates
+DOCK_CHEEK = (10.0, 12.0)               # cheek round each contact: along Y, along the flat
+ACORN = (5.5, 7.0, 4.0)                 # M3 acorn nut (DIN 1587): across flats, height, thread depth
+DOCK_SCREW_L, DOCK_TERM_T = 20.0, 0.8   # contact screw; ring terminal under its head
+DOCK_STROKE = 1.0                       # the dome stands this far past the plate with the battery out
+DOCK_HEAD_T = 0.05 + ACORN[1] - ACORN[2] + DOCK_SCREW_L         # screw head's underside (from the plate,
+DOCK_FACE_T = DOCK_HEAD_T - DOCK_TERM_T - M3_NUT_REAL_T - DOCK_STROKE   # along the contact), cheek face:
+DOCK_PIN = (3.5, DOCK_FACE_T - 3.0, DOCK_FACE_T)   # pocket radius (nut and spring), spring seat, cheek face.
+                                        # The rear screw head stays clear of the rear tower's shock ear
 # battery clamp: a frame over the battery, hinged along the cradle's left wall (the battery's thick
 # cap end) on an M3 x 70 pin, swung up and over to the left to lift the battery out. Two screws
-# hold it shut: into a lug on the rear tower's top bar, and into a boss on the cradle's right wall.
+# hold it shut: into a lug on the rear tower's top bar, and into a boss on the dock's end wall.
 # The sonar mast's posts and head cage the front brace's foot, so nothing that swings on this hinge
 # can be screwed to the brace there: the hinge's front knuckle sits on the cradle's front wall,
 # where the brace's foot is bolted down.
 BC_HINGE = (52.5, 77.0)         # hinge axis (y, z), along X
 BC_KNUCKLE_R = 5.0
 BC_FLOOR_KNUCKLES = ((84.0, 91.5), (140.5, 148.5))   # floor_rear's knuckles (x); the clamp's tube between
-BC_TOP = 122.0                  # top of the clamp
+BC_TOP = 127.0                  # top of the clamp: the beam over the collar is 7.5 mm thick
 BC_PAD_GAP = 1.5                # pressing faces this far over the battery: 2 mm foam tape on them
 BC_BEAM_HW = 6.0                # centre beam over the stem's top, from the tower's lug
-BC_BARS = ((92.0, 98.0), (136.0, 142.0))   # cross bars (x ranges): the battery's ends
-BC_RAIL_L = (37.0, 51.5)        # left rail over the cap's top, out to the arms (y)
-BC_RAIL_R = (-44.0, -38.0)      # right rail over the stem's end (y)
+BC_BARS = ((92.0, 98.0), (136.0, 142.0))   # cross bars (x ranges): the battery's front and rear sides
+BC_RAIL_L = (18.0, 35.5)        # cap rail: over the cap's top, on to the pusher (y)
+BC_RAIL_R = (-39.0, -33.0)      # right rail over the stem's ridge, just left of the dock's mouth (y)
+BC_PUSH = (BAT_X - 10.0, BAT_X + 10.0, 80.0, 6.0)   # pusher on the cap's end: x range, bottom z, thickness.
+                                # Closing the clamp pushes the battery home if it isn't
 BC_ARM_Y = (46.5, 51.5)         # arms down to the hinge tube, beside the cap's end
+BC_ARM_X = ((92.0, 102.0), (130.0, 140.0))   # the arms' x ranges: 10 mm along the tube, from its ends
+BC_ARM_GUSSET = (8.0, 14.0)     # inside each arm's top corner a gusset (legs) under a corner plate; outside
+                                # its foot a gusset from the tube's outer side this high up the arm
 BC_LUG = (80.0, 89.0, 7.0, 94.0)   # rear tower lug: x0, x1, half width, gusset foot z (top = RT_TOP)
 BC_REAR_SCREW = (85.0, 0.0)     # M3 x 16 down through the beam's rear tongue into an insert in the lug
-BC_LATCH_X = (110.0, 122.0)     # right latch: arm, flange and the boss on the cradle's right wall
-BC_LATCH_SCREW = (116.0, -54.5) # M3 x 10 down through the flange into an insert in the boss
-BC_LATCH_Z, BC_LATCH_Y1 = 80.0, -59.5   # boss top (= flange bottom), outer face
+BC_REAR_SEAT = RT_TOP + 12.0    # its head sits in a counterbore, 12 mm over the lug
+BC_LATCH_X = (BAT_X - 6.0, BAT_X + 6.0)   # latch tongue: from the right rail over the dock onto its boss
+BC_LATCH_SCREW = (BAT_X, -56.5) # M3 x 10 down through the tongue into an insert in the boss on the dock's end wall
+BC_LATCH_Z = BC_TOP - 5.0       # boss top (= the tongue's underside)
 BC_PIN_L, BC_REAR_SCREW_L, BC_LATCH_SCREW_L = 70.0, 16.0, 10.0
 FLOOR_R_X0, FLOOR_R_HW = 46.0, 28.5     # rear floor: starts here, half width under the tower
 
@@ -281,7 +322,8 @@ FB_REAR_HW = 17.0                  # rails at the tower's feet screws (they wide
 FB_KEEL_HW = 6.0                   # strip under the keel between the lower arms (as wide as the keel)
 FB_FRONT_X, FB_FRONT_HW = 286.0, 15.0   # front cross member, on the bulkhead's front floor screws
 CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-wall windows)
-CR_WEB_Z1 = BAT_Z - BAT_STEM[1] / 2 - 0.6   # top of the cradle's tunnel webs: under the battery, as the saddles
+CR_WINDOWS = ((BAT_X - 16.0, BAT_X - 4.0), (BAT_X + 4.0, BAT_X + 16.0))   # side-wall windows (x): either side of the middle saddle
+CR_WEB_Z1 = TUNNEL_Z1 - 0.7     # top of the cradle's tunnel webs
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
@@ -1108,7 +1150,7 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
              FF_HOLE[0], [(2 * (hw1 - FF_HOLE[2]), FLOOR_Z, FZ), rails])):
         row(name, 2 * Ff * (WB - x) / W_sec(rects), PETG_ALLOW)
     hw = CRADLE_HALF_W
-    row("battery cradle at the side-wall windows (floor, walls, tunnel webs)", 2 * Ff * (WB - 106.0) /
+    row("battery cradle at the side-wall windows (floor, walls, tunnel webs)", 2 * Ff * (WB - sum(CR_WINDOWS[0]) / 2) /
         W_sec([(2 * hw, FLOOR_Z, FZ), (6.0, FZ, FZ + 8), (6.0, CRADLE_TOP - 16, CRADLE_TOP - 8),
                (2 * CR_RIB_W, FZ, CR_WEB_Z1)]), PETG_ALLOW)
     # front
@@ -1225,17 +1267,140 @@ MAST_BOLTS = [(CRADLE_X1 - CR_FRONT_T / 2, s * 10.0) for s in (-1, 1)]
 # =====================================================================================
 # PRINTED PARTS
 # =====================================================================================
-def battery_envelope(grow=0.0):
-    sw, sh, sr = BAT_STEM
-    g = grow
-    stem = rrect_y(BAT_X, BAT_Z, sw + 2 * g, sh + 2 * g, sr, BAT_Y[0] - g, BAT_Y[1])
-    collar = cyl((BAT_X, BAT_Y[1], BAT_Z), (BAT_X, BAT_Y[2], BAT_Z), BAT_COLLAR_D / 2 + g)
-    cap = cyl((BAT_X, BAT_Y[2], BAT_Z), (BAT_X, BAT_Y[3] + g, BAT_Z), BAT_CAP_D / 2 + g)
-    out = U(stem, collar, cap)
-    if g > 0:   # open to the top so the battery lifts out
-        out = U(out, box(BAT_X - sw / 2 - g, BAT_X + sw / 2 + g, BAT_Y[0] - g, BAT_Y[3] + g, BAT_Z, BAT_Z + 80))
-        out = U(out, box(BAT_X - BAT_CAP_D / 2 - g, BAT_X + BAT_CAP_D / 2 + g, BAT_Y[1], BAT_Y[3] + g, BAT_Z, BAT_Z + 80))
+def bat_tri(grow=0.0):
+    """Centres ((x, z)) of the stem's 3 arcs, bottom left, bottom right, top, and their radius
+    grown by 'grow'."""
+    a, R = BAT_TRI
+    zb = BAT_BOT + R
+    return [(BAT_X - a / 2, zb), (BAT_X + a / 2, zb), (BAT_X, zb + a * math.sqrt(3) / 2)], R + grow
+
+
+def tri_y(y0, y1, grow=0.0):
+    """The stem's section (the hull of its 3 arcs) grown by 'grow', along Y from y0 to y1."""
+    cs, r = bat_tri(grow)
+    pts = []
+    for (i, j), ang in (((0, 1), -90.0), ((1, 2), 30.0), ((2, 0), 150.0)):   # the 3 flats' tangent points
+        n = (math.cos(math.radians(ang)), math.sin(math.radians(ang)))
+        pts += [(cs[i][0] + r * n[0], cs[i][1] + r * n[1]), (cs[j][0] + r * n[0], cs[j][1] + r * n[1])]
+    return U(prism_xz(pts, y0, y1), *[cyl((x, y0, z), (x, y1, z), r) for x, z in cs])
+
+
+def bat_tops():
+    """Top of the stem's ridge, of the collar and of the cap."""
+    cs, R = bat_tri()
+    return cs[2][1] + R, BAT_BOT + BAT_COLLAR[2] + BAT_COLLAR[1], BAT_BOT + BAT_CAP[2] + BAT_CAP[1]
+
+
+def oval_c(o):
+    """Centre z of an oval (BAT_COLLAR / BAT_CAP)."""
+    return BAT_BOT + o[2] + o[1] / 2
+
+
+def oval_y(o, y0, y1, grow=0.0):
+    """An oval (BAT_COLLAR / BAT_CAP) grown by 'grow', along Y from y0 to y1: a polygon of
+    BAT_OVAL_N sides round it."""
+    a, c, n = o[0] / 2 + grow, o[1] / 2 + grow, BAT_OVAL_N
+    k = 1.0 / math.cos(math.pi / n)
+    zc = oval_c(o)
+    pts = [(BAT_X + k * a * math.cos(2 * math.pi * (i + 0.5) / n), zc + k * c * math.sin(2 * math.pi * (i + 0.5) / n))
+           for i in range(n)]
+    return prism_xz(pts, y0, y1)
+
+
+def battery_envelope(grow=0.0, slide=0.0):
+    """The battery at home (stem end on the dock's end wall), grown by 'grow' and swept 'slide' to
+    the left, where it goes in. Grown, it is open to the top above each section's widest level,
+    so the battery lifts straight out: the cradle's cut."""
+    g, y0 = grow, BAT_END_Y
+    ys, yc, ye = (y0 + d for d in BAT_L)
+    out = U(tri_y(y0 - g, ys + slide, g), oval_y(BAT_COLLAR, ys, yc + slide, g), oval_y(BAT_CAP, yc, ye + slide + g, g))
+    if g > 0:
+        cs, r = bat_tri(g)
+        out = U(out, box(cs[0][0] - r, cs[1][0] + r, y0 - g, ys + slide, cs[0][1], BAT_BOT + 120))
+        for o, ya, yb in ((BAT_COLLAR, ys, yc + slide), (BAT_CAP, yc, ye + slide + g)):
+            out = U(out, box(BAT_X - o[0] / 2 - g, BAT_X + o[0] / 2 + g, ya, yb, oval_c(o), BAT_BOT + 120))
     return out
+
+
+def dock_pin(s):
+    """Contact s (+1: +, on the front flat; -1: -, on the rear one) with the battery home: the
+    point on its plate under the acorn nut's tip, and the plate's outward normal."""
+    cs, R = bat_tri()
+    a = math.radians(30.0 if s > 0 else 150.0)
+    n = (math.cos(a), 0.0, math.sin(a))
+    c1, c2 = cs[1 if s > 0 else 0], cs[2]
+    d = R - BAT_PLATE[1]
+    return ((c1[0] + c2[0]) / 2 + d * n[0], BAT_END_Y + DOCK_PIN_Y, (c1[1] + c2[1]) / 2 + d * n[2]), n
+
+
+def battery_ref():
+    """The battery at home, with its 2 contact slots (their floor is the plate)."""
+    bat = battery_envelope(0.0)
+    for s in (-1, 1):
+        p, n = dock_pin(s)
+        c = vadd((p[0], BAT_END_Y + BAT_PLATE[3] / 2, p[2]), vmul(n, 2.0))
+        bat = D(bat, obox(c, n, (0, 1, 0), 4.0, BAT_PLATE[3] + 2.0, BAT_SLOT_W))
+    return bat
+
+
+def battery_dock():
+    """The stem's socket on the cradle's right wall (part of floor_rear): a sleeve round the stem's
+    end, DOCK_DEPTH deep, with a lead-in at its mouth and an end wall the stem stops on. Filled
+    down onto the right wall, and 45 deg underneath past the wall. A cheek on each upper flat
+    holds a contact: a pocket for the acorn nut and its spring, square to the plate, and a 3.4 mm
+    hole for the screw. A boss on the end wall takes the clamp's latch screw (insert); + and -
+    stand raised on the end wall beside their contacts."""
+    y0 = BAT_END_Y
+    ym, yw = y0 + DOCK_DEPTH, y0 - DOCK_END_T
+    g = DOCK_CLR + DOCK_WALL
+    cs, r = bat_tri(g)
+    hw = CRADLE_HALF_W
+    zf = BAT_BOT - g - 1.0
+    parts = [tri_y(yw, ym, g), box(cs[0][0] - r, cs[1][0] + r, yw, ym, zf, cs[0][1])]
+    parts.append(prism_yz([(-hw + 0.5, zf - 7.5), (-hw + 0.5, zf + 0.5), (yw, zf + 0.5)],     # 45 deg under
+                          cs[0][0] - r, cs[1][0] + r))                                       # the overhang
+    for s in (-1, 1):
+        p, n = dock_pin(s)
+        t0, t1 = 1.0, DOCK_PIN[2]
+        parts.append(obox(vadd(p, vmul(n, (t0 + t1) / 2)), n, (0, 1, 0), t1 - t0, DOCK_CHEEK[0], DOCK_CHEEK[1]))
+        # polarity on the end wall's outer face: + (2 bars) at the front contact, - at the rear one
+        x, z = BAT_X + s * 14.0, BAT_BOT + 20.0
+        parts.append(box(x - 3.0, x + 3.0, yw - 0.6, yw + 0.1, z - 0.75, z + 0.75))
+        if s > 0:
+            parts.append(box(x - 0.75, x + 0.75, yw - 0.6, yw + 0.1, z - 3.0, z + 3.0))
+    lx, ly = BC_LATCH_SCREW
+    zl = BC_LATCH_Z - 12.0
+    parts.append(box(lx - 6.0, lx + 6.0, ly - 4.0, y0 - 1.0, zl, BC_LATCH_Z))
+    parts.append(prism_yz([(yw + 0.5, zl - 5.5), (yw + 0.5, zl + 0.5), (ly - 4.0, zl + 0.5)], lx - 6.0, lx + 6.0))
+    cuts = [tri_y(y0, ym + 1.0, DOCK_CLR)]
+    for i in range(1, 5):
+        cuts.append(tri_y(ym - DOCK_LEAD + (i - 1) * DOCK_LEAD / 4, ym + 1.0, DOCK_CLR + i * DOCK_LEAD / 4))
+    for s in (-1, 1):
+        p, n = dock_pin(s)
+        cuts.append(cyl(vadd(p, vmul(n, 1.0)), vadd(p, vmul(n, DOCK_PIN[1])), DOCK_PIN[0]))
+        cuts.append(cyl(vadd(p, vmul(n, DOCK_PIN[1] - 0.5)), vadd(p, vmul(n, DOCK_PIN[2] + 0.5)), M3_CLR / 2))
+    cuts.append(insert_down(lx, ly, BC_LATCH_Z))
+    return D(U(*parts), *cuts)
+
+
+def dock_contacts():
+    """The 2 contacts with the battery home: acorn nut on the plate, spring, M3 x 20 screw, the
+    stop nut DOCK_STROKE off the cheek and the ring terminal under the head."""
+    out = []
+    af, h, dt = ACORN
+    nt = M3_NUT_REAL_T
+    for s in (-1, 1):
+        p, n = dock_pin(s)
+        at = lambda t, p=p, n=n: vadd(p, vmul(n, t))
+        t = 0.05                                    # the dome's tip
+        th = DOCK_HEAD_T
+        tn = th - DOCK_TERM_T - nt                  # stop nut
+        out.append(U(sph(at(t + af / 2), af / 2), hexprism(at(t + af / 2), at(t + h), af),
+                     D(cyl(at(t + h), at(DOCK_PIN[1]), 2.5), cyl(at(t + h - 1), at(DOCK_PIN[1] + 1), 2.0)),
+                     cyl(at(th - DOCK_SCREW_L), at(th), 1.5), cyl(at(th), at(th + 3.0), 2.75),
+                     hexprism(at(tn), at(tn + nt), M3_NUT_REAL_AF),
+                     D(cyl(at(tn + nt), at(th), 3.2), cyl(at(tn + nt - 1), at(th + 1), 1.7))))
+    return U(*out)
 
 
 def part_floor_rear():
@@ -1244,8 +1409,11 @@ def part_floor_rear():
     front floor's flange (4 inserts along X) and the sonar mast (2 inserts down). The cradle has a
     web along each tunnel wall (rear wall to front wall, through the saddles, up to under the
     battery), an X of floor ribs in each bay, and 2 inserts from below in the middle saddle for
-    the floor brace. The battery clamp's hinge
-    knuckles sit on the left wall's ends, its latch boss on the right wall."""
+    the floor brace. The battery clamp's hinge knuckles sit on the left wall's ends. On the right
+    wall stands the battery's dock (see battery_dock), with the clamp's latch boss on its end wall.
+    The saddles on the right hold the stem round its lower arcs, so it slides straight into the
+    dock; on the left, where only the collar and the cap pass, they are shaped to the cap's oval,
+    BC_PAD_GAP under it (2 mm foam tape on them, as on the clamp)."""
     x0, x1 = FLOOR_R_X0, CRADLE_X1
     hw = CRADLE_HALF_W
     parts = [box(x0, CRADLE_X0, -FLOOR_R_HW, FLOOR_R_HW, FLOOR_Z, FZ),
@@ -1254,9 +1422,10 @@ def part_floor_rear():
              box(x1 - CR_FRONT_T, x1, -hw, hw, FZ, CRADLE_TOP)]                        # front wall
     for s in (-1, 1):
         parts.append(box(CRADLE_X0, x1, s * (hw - 3), s * hw, FZ, CRADLE_TOP - 8))     # side walls
+        zs = BAT_BOT + BAT_TRI[1] if s < 0 else oval_c(BAT_CAP)     # (the left ones cut to the cap, below)
         for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
             ya, yb = (TUNNEL_Y[1], hw - 3) if s > 0 else (-hw + 3, TUNNEL_Y[0])
-            parts.append(box(xa, xb, ya, yb, FZ, BAT_Z))
+            parts.append(box(xa, xb, ya, yb, FZ, zs))
         # a web along each tunnel wall from the rear wall to the front wall, through the saddles
         # and as tall as them (up to under the battery), and an X of low floor ribs in each bay
         # between the saddles (the side-wall windows start above them)
@@ -1275,25 +1444,20 @@ def part_floor_rear():
         parts.append(cyl((xa, hy, hz), (xb, hy, hz), kr))
         zg = hz - (hy + kr - hw) * math.tan(math.radians(60.0))
         parts.append(prism_yz([(hw - 2.9, zg), (hw - 2.9, hz), (hy + kr, hz), (hw, zg)], xa, xb))
-    # latch boss on the right wall's outer face, between the side-wall windows
-    lx0, lx1 = BC_LATCH_X
-    ly1, lz = BC_LATCH_Y1, BC_LATCH_Z
-    zw = CRADLE_TOP - 16                       # top of the side-wall windows
-    parts.append(box(lx0, lx1, ly1, -hw + 2.9, zw, lz))
-    parts.append(prism_yz([(-hw + 2.9, zw - 19.0), (-hw + 2.9, zw), (ly1, zw), (-hw, zw - 19.0)],
-                          lx0 + 2.5, lx1 - 2.5))
     body = U(*parts)
-    stem_bot = BAT_Z - BAT_STEM[1] / 2
-    cuts = [battery_envelope(grow=0.6),
-            box(CRADLE_X0 - 1, x1 - CR_FRONT_T, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),   # tunnel
-            box(CRADLE_X0 - 1, CRADLE_X0 + 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, stem_bot + 0.1),
-            hole_x(MOTOR_Y, MOTOR_Z, x1 - CR_FRONT_T - 1, x1 + 1, 2 * 7.5)]                     # coupler
-    # battery clamp: hinge pin through the knuckles, latch screw's insert in the boss
+    cuts = [battery_envelope(grow=0.6, slide=BAT_SLIDE),
+            box(CRADLE_X0 - 1, x1 - CR_FRONT_T, TUNNEL_Y[0], TUNNEL_Y[1], FZ, TUNNEL_Z1),   # tunnel
+            box(CRADLE_X0 - 1, CRADLE_X0 + 4, TUNNEL_Y[0], TUNNEL_Y[1], FZ, TUNNEL_Z1),
+            hole_x(MOTOR_Y, MOTOR_Z, x1 - CR_FRONT_T - 1, x1 + 1, 2 * 7.5),                     # coupler
+            box(CRADLE_X0 + 3, x1 - CR_FRONT_T, BAT_END_Y + BAT_L[0] - BAT_LATCH, TUNNEL_Y[0] + 0.1,   # room for
+                BAT_BOT - 0.6, CRADLE_TOP + 40),                                                   # the latch tabs
+            # left saddles: shaped to the cap's oval, BC_PAD_GAP under it for 2 mm foam tape (the collar
+            # passes inside the cap's outline)
+            oval_y(BAT_CAP, TUNNEL_Y[1] - 1.0, hw - 3.0, BC_PAD_GAP),
+            box(BAT_X - BAT_CAP[0] / 2 - BC_PAD_GAP, BAT_X + BAT_CAP[0] / 2 + BC_PAD_GAP, TUNNEL_Y[1] - 1.0, hw - 3.0,
+                oval_c(BAT_CAP), CRADLE_TOP + 40)]
+    # battery clamp: hinge pin through the knuckles
     cuts.append(hole_x(hy, hz, BC_FLOOR_KNUCKLES[0][0] - 1, BC_FLOOR_KNUCKLES[1][1] + 1, M3_FIT))
-    cuts.append(insert_down(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], lz))
-    # battery contact slots in the side wall at the stem end
-    for x in (BAT_X - 13, BAT_X + 13):
-        cuts.append(box(x - 3.6, x + 3.6, -hw - 1, -hw + 4, stem_bot + 1, stem_bot + 9))
     # the rear tower's lower-link clevises (and the nylocs inside the pillars) reach into the
     # cradle's rear wall
     for s in (-1, 1):
@@ -1318,9 +1482,9 @@ def part_floor_rear():
         cuts.append(insert_down(x, y, CRADLE_TOP, 8.0))
     # lightening windows in the side walls
     for s in (-1, 1):
-        for xa, xb in ((100.0, 112.0), (120.0, 132.0)):
+        for xa, xb in CR_WINDOWS:
             cuts.append(box(xa, xb, s * (hw - 4), s * (hw + 1), FZ + 8, CRADLE_TOP - 16))
-    return D(body, *cuts)
+    return U(D(body, *cuts), battery_dock())
 
 
 def part_floor_front():
@@ -1434,46 +1598,56 @@ def part_floor_brace():
 
 def part_battery_clamp():
     """Frame over the battery, hinged along the cradle's left wall: a tube on the M3 x 70 pin
-    between floor_rear's two knuckles, an arm up from it at each end of the battery, a cross bar
-    from each arm over to a right rail, a left rail on the cap's top and a centre beam on the
-    stem's top. The beam runs back onto the rear tower's lug (M3 x 16 down into an insert) and
-    an arm on the right comes down onto the cradle's boss (M3 x 10). Undo those 2 screws and
-    swing it up and over to the left; the battery then lifts out. The pressing faces stand
-    BC_PAD_GAP over the battery: 2 mm foam tape on them takes up the battery's tolerance."""
+    between floor_rear's two knuckles, an arm up from it at each end of the battery (10 mm along
+    the tube, a gusset outside its foot onto the tube and one inside its top corner), a cross bar
+    from each arm over to a right rail, a cap rail on the cap's top with a pusher down its end, a
+    centre beam on the collar's top and a right rail on the stem's ridge. The beam runs back onto
+    the rear tower's lug (M3 x 16 down into an insert); a tongue runs from the right rail over the
+    dock onto the boss on its end wall (M3 x 10). Undo those 2 screws and swing it up and over to
+    the left; the battery then slides out of the dock and lifts out. The pressing faces stand
+    BC_PAD_GAP off the battery: 2 mm foam tape on them takes up the battery's tolerance. The
+    pusher holds the stem home in the dock, and closing the clamp pushes it home if it isn't."""
     hy, hz = BC_HINGE
-    stem_top, cap_top = BAT_Z + BAT_STEM[1] / 2, BAT_Z + BAT_CAP_D / 2
-    zb, zr = stem_top + BC_PAD_GAP, cap_top + BC_PAD_GAP   # on the stem / on the cap
-    zx = zb + 1.0                                           # cross bars: clear of the collar
-    (xa, xr1), (xf0, xb) = BC_BARS
+    ridge, collar_top, cap_top = bat_tops()
+    zr = ridge + BC_PAD_GAP                                 # right rail, on the stem's ridge
+    zb = max(ridge, collar_top) + BC_PAD_GAP                # centre beam, on the collar
+    zc = cap_top + BC_PAD_GAP                               # cap rail
+    zx = max(zb, zc)                                        # cross bars: clear of the collar's and the cap's corners
+    (xa, _), (_, xb) = BC_BARS
     xt0 = BC_LUG[0] + 2.5                                   # just ahead of the spine's front edge
     k0, k1 = BC_FLOOR_KNUCKLES[0][1] + 0.5, BC_FLOOR_KNUCKLES[1][0] - 0.5
     lx0, lx1 = BC_LATCH_X
+    yp = BAT_END_Y + BAT_L[2] + BC_PAD_GAP                  # pusher face
+    px0, px1, pz0, pt = BC_PUSH
     parts = [box(xt0, xb, -BC_BEAM_HW, BC_BEAM_HW, zb, BC_TOP),          # centre beam
              box(xt0, xa, -BC_BEAM_HW, BC_BEAM_HW, RT_TOP, BC_TOP),      # its tongue on the lug
-             box(xa, xb, BC_RAIL_L[0], BC_RAIL_L[1], zr, BC_TOP),        # left rail
-             box(xa, xb, BC_RAIL_R[0], BC_RAIL_R[1], zb, BC_TOP),        # right rail
+             box(xa, xb, BC_RAIL_L[0], BC_RAIL_L[1], zc, BC_TOP),        # cap rail
+             box(px0, px1, yp, yp + pt, pz0, BC_TOP),                    # pusher
+             box(xa, xb, BC_RAIL_R[0], BC_RAIL_R[1], zr, BC_TOP),        # right rail
+             box(lx0, lx1, BC_LATCH_SCREW[1] - 4.5, BC_RAIL_R[1], BC_LATCH_Z, BC_TOP),   # latch tongue
              cyl((k0, hy, hz), (k1, hy, hz), BC_KNUCKLE_R)]             # hinge tube
-    for x0, x1 in BC_BARS:
-        parts.append(box(x0, x1, BC_RAIL_R[0], BC_RAIL_L[1], zx, BC_TOP))           # cross bar
-        parts.append(box(x0, min(x1, k1), BC_ARM_Y[0], BC_ARM_Y[1], hz, BC_TOP))    # arm
-    # right latch: over the stem's end, down beside it onto the boss
-    ya = -(BC_ARM_Y[1] - BC_ARM_Y[0]) - 46.5
-    parts += [box(lx0, lx1, ya, BC_RAIL_R[1], zb, BC_TOP),
-              box(lx0, lx1, ya, -46.5, BC_LATCH_Z, BC_TOP),
-              box(lx0, lx1, BC_LATCH_Y1, -46.5, BC_LATCH_Z, BC_LATCH_Z + 5.0)]
+    ya, yb = BC_ARM_Y
+    gt, gb = BC_ARM_GUSSET
+    for (x0, x1), (ax0, ax1) in zip(BC_BARS, BC_ARM_X):
+        parts.append(box(x0, x1, BC_RAIL_R[0], yb, zx, BC_TOP))                    # cross bar
+        parts.append(box(ax0, ax1, ya, yb, hz, BC_TOP))                            # arm
+        parts.append(box(ax0, ax1, ya - gt, yb, zx, BC_TOP))                       # corner plate
+        parts.append(prism_yz([(ya, zx), (ya - gt, zx), (ya, zx - gt)], ax0, ax1))  # top gusset
+        parts.append(prism_yz([(yb, hz), (hy + BC_KNUCKLE_R, hz), (yb, hz + gb)], ax0, ax1))   # foot gusset
     cuts = [hole_x(hy, hz, k0 - 1, k1 + 1, M3_CLR),
             vhole(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP, BC_TOP, M3_CLR),
-            vhole(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], BC_LATCH_Z, BC_LATCH_Z + 5.0, M3_CLR)]
+            vhole(BC_REAR_SCREW[0], BC_REAR_SCREW[1], BC_REAR_SEAT, BC_TOP + 1.0, 6.6),     # head's counterbore
+            vhole(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], BC_LATCH_Z, BC_TOP, M3_CLR)]
     return D(U(*parts), *cuts)
 
 
 def battery_clamp_bolts():
     """The clamp's hinge pin (M3 x 70 along X, head at the rear, nyloc at the front) and its 2
-    screws: M3 x 16 into the rear tower's lug, M3 x 10 into the cradle's boss."""
+    screws: M3 x 16 into the rear tower's lug, M3 x 10 into the dock's boss."""
     hy, hz = BC_HINGE
     out = [m3_bolt_x(hy, hz, BC_FLOOR_KNUCKLES[0][0], 1, BC_PIN_L, nut=BC_FLOOR_KNUCKLES[1][1], nut_t=M3_NYLOC_T)]
-    for (x, y), L, zh in ((BC_REAR_SCREW, BC_REAR_SCREW_L, BC_TOP),
-                          (BC_LATCH_SCREW, BC_LATCH_SCREW_L, BC_LATCH_Z + 5.0)):
+    for (x, y), L, zh in ((BC_REAR_SCREW, BC_REAR_SCREW_L, BC_REAR_SEAT),
+                          (BC_LATCH_SCREW, BC_LATCH_SCREW_L, BC_TOP)):
         out.append(U(cyl((x, y, zh - L), (x, y, zh), 1.5), cyl((x, y, zh), (x, y, zh + 3.0), 2.75)))
     return U(*out)
 
@@ -1668,7 +1842,7 @@ def part_rear_tower():
     # front wall between the pillars, against the cradle's rear wall: it closes the tower's front
     # into a box. Its underside (the cradle's tunnel roof, over the driveshaft at full bump) bridges
     # the pillars, with a 45 deg gusset at each end down to the pads' bottom.
-    zw, xf = BAT_Z - BAT_STEM[1] / 2 + 0.1, CRADLE_X0 - TIE_GAP
+    zw, xf = TUNNEL_Z1, CRADLE_X0 - TIE_GAP
     parts.append(box(TIE_WALL_X0, xf, -RT_Y0 - 0.5, RT_Y0 + 0.5, zw, CRADLE_TOP))
     for s in (-1, 1):
         g = zw + 0.5 - TIE_PAD_Z0
@@ -1971,7 +2145,9 @@ def part_c_hub(s):
     back wall joining the plates is 5.5 mm (8 mm at the pad), with a gusset under the upper plate;
     a groove across their tops lets the upper link's rod end tip down at full bump. Below the pin
     the ears are square on the outboard side, down to the deep lower block, so clevis and block
-    are one piece. The lower kingpin screw's head sits in a counterbore under the lower plate."""
+    are one piece. The lower kingpin screw's head sits in a counterbore under the lower plate.
+    Round the bearings the plates are spot-faced square to the kingpin, so the knuckle's bosses
+    stand 0.5 mm off them all round."""
     y = lambda v: s * v
     lo = side_pt(F_LO, s)
     ex = ((F_LO[0] - 4.5 - F_EAR_T, F_LO[0] - 4.5), (F_LO[0] + 4.5, F_LO[0] + 4.5 + F_EAR_T))
@@ -2013,6 +2189,11 @@ def part_c_hub(s):
     # the upper plate runs on under the front clevis plate: it stood on the plate's front edge by
     # 1.5 mm (the left tie-rod end passes 1.4 mm in front of the extension at worst)
     parts.append(box(ku[0] + 3.5, uo[0] + g + F_UL_EAR_T, uo[1] - 5.5, uo[1] + 5.5, qz0, qz1))
+    # kingpin spot faces (cut below): where the level plate face lies short of the square face, a pad
+    # up to it, so the gap to the knuckle's boss is the same all round
+    for c, inward in ((kl, 1.0), (ku, -1.0)):
+        face = vadd(c, vmul(k, inward * 2.0))
+        parts.append(cyl(vsub(face, vmul(k, inward * 1.0)), face, KP_SPOT_R))
     body = U(*parts)
     cuts = [hole_x(lo[1], lo[2], ex[0][0] - 1, ex[1][1] + 1, M3_FIT),
             hole_x(uo[1], uo[2], uo[0] - g - F_UL_EAR_T - 1, uo[0] + g + F_UL_EAR_T + 1, RE_BOLT_CLR)]
@@ -2037,6 +2218,10 @@ def part_c_hub(s):
         cuts.append(cyl(vsub(c, vmul(k, 4)), vadd(c, vmul(k, 4)), KP_SHOULDER_D / 2 + 0.3))
         face = vadd(c, vmul(k, inward * 2.0))
         cuts.append(cyl(vsub(face, vmul(k, inward * KP_BRG[2])), vadd(face, vmul(k, inward * 1.0)), KP_BRG[1] / 2 + 0.05))
+        # spot face square to the kingpin, flush with the bearing, 0.5 mm wider than the knuckle's boss:
+        # the boss ends are square to the kingpin, which leans 7.2 deg, so against the level plate face
+        # their rims ran 0.13 mm into it on one side and the gap opened to 1.1 mm on the other
+        cuts.append(cyl(face, vadd(face, vmul(k, inward * 1.0)), KP_SPOT_R))
     # counterbore for the lower screw's head (up to 8 mm): the deep lower block reaches to 1 mm
     # from the kingpin axis; its floor is square to the axis, 0.5 mm above the head
     b = kp_at(pz1 + 0.5, s)
@@ -2659,7 +2844,8 @@ def ref_parts():
                    cyl((MOTOR_X0 - MOTOR_SHAFT_L, MOTOR_Y, MOTOR_Z), m0, MOTOR_SHAFT_D / 2),
                    cyl((MOTOR_X0 + MOTOR_L, MOTOR_Y, MOTOR_Z), (MOTOR_X0 + MOTOR_L + 23, MOTOR_Y, MOTOR_Z), MOTOR_SHAFT_D / 2))
     r["coupler"] = cyl((ds_front()[0], MOTOR_Y, MOTOR_Z), (MOTOR_X0 - 0.2, MOTOR_Y, MOTOR_Z), COUPLER_D / 2)
-    r["battery"] = battery_envelope(0.0)
+    r["battery"] = battery_ref()
+    r["dock_contacts"] = dock_contacts()
     r["servo"] = ref_servo()
     shk = None
     for s in (-1, 1):
@@ -2854,9 +3040,9 @@ PRINTED = [
 
 # purchased-part masses (g) for the CG estimate; printed parts use their volume
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
-            "battery": 330, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
+            "battery": 185, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 17.5,
-            "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "electronics": 110}
+            "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "dock_contacts": 7, "electronics": 110}
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -3102,7 +3288,7 @@ def sweep_rear(des):
     wheels = U(wheel_temp(0.0, REAR_WHEEL_Y), wheel_temp(0.0, -REAR_WHEEL_Y))
     aframe = part_a_frame()
     fx = ["rear_tower", "rear_spine", "tail", "floor_rear", "REF_battery", "REF_electronics", "REF_tower_bolts",
-          "battery_clamp", "REF_clamp_bolts", "floor_brace"]
+          "battery_clamp", "REF_clamp_bolts", "REF_dock_contacts", "floor_brace"]
     pairs_fixed = {k: fx for k in ("housing", "wheels", "a_frame", "links", "shocks", "driveshaft", "apex")}
     pairs_moving = [("wheels", "shocks"), ("wheels", "links"), ("wheels", "a_frame"), ("a_frame", "housing"),
                     ("a_frame", "driveshaft"), ("a_frame", "shocks"), ("driveshaft", "housing"),
