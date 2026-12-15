@@ -143,16 +143,21 @@ TUBE_R = 7.5                                # axle tube outer radius
 CH_X0, CH_X1, CH_Y0, CH_Y1, CH_Z0, CH_Z1 = -13.0, 13.0, -10.0, 26.0, 34.0, 60.0   # gear chamber
 CARRIER_X0, CARRIER_X1 = 7.5, 18.0          # pinion carrier: spigot rear end, flange front face (5 mm
                                             # flange; 2.5 before)
-CARRIER_R, CARRIER_HALF = 6.75, 12.0        # spigot radius (3.2 mm wall round the bearings; 6 before),
-                                            # flange half size (11 before)
+CARRIER_R, CARRIER_HALF = 6.75, (20.5, 12.5)   # spigot radius (3.2 mm wall round the bearings; 6
+                                            # before), flange half size across (y) and up (z): 24 x 24 before
 CARRIER_POCKET = (15.5, 7.5)                # pocket in the flange's front for the driveshaft cup: floor x,
                                             # radius. The cup stays where it was, on 4 mm of the pinion shaft
-CARRIER_PAD_L = 6.5                         # square pad on the chamber's front wall under the flange: the
-                                            # 4 inserts sat half in the wall's rounded edges
-CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-8.0, 8.0) for dz in (-8.0, 8.0)]   # (y, z)
+CARRIER_PAD = (6.5, 21.5, 13.0)             # pad on the chamber's front wall under the flange: depth, half
+                                            # size across and up (the wall's rounded edges cut into the inserts).
+                                            # Right of the chamber a block behind it ties it to the tube
+CARRIER_SCREWS = [(PINION_Y + dy, AXLE_Z + dz) for dy in (-16.0, 16.0) for dz in (-8.0, 8.0)]   # (y, z): 32 mm
+                                            # apart across (16 before, when the lower right insert came 0.24 mm
+                                            # from the front chamber screw's hole: 2.8 mm now); 3 mm of pad round
+                                            # each insert (2 before)
+CARRIER_SCREW_L = 12.0                      # M3 x 12 through the flange: the insert's whole length (x 10: 4 mm)
 CASE_BOLTS = [(-9.5, -7.5), (5.0, -8.5), (-9.5, 23.0), (5.0, 24.5)]   # chamber bolts (x, y), from below. The
                                             # two at x 5 moved 1 / 1.5 mm out: their inserts touched the axle
-                                            # bearings' seats and came 0.24 mm from the pinion carrier's insert
+                                            # bearings' seats
 TUBE_BOLTS = [(x, s * 49.5) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y), clear of the
                                                                       # lower-link bolt heads
 HOUSING_POCKET_R = M3_HEAD_D / 2 + 0.3      # head pockets of the 8 housing screws (from below)
@@ -1730,10 +1735,11 @@ def part_rear_housing(which):
     # side buttresses outboard of both apex ears (the sideways load of the axle goes through them)
     for ya, yb in ((-g - RL_EAR_T - 3.0, -g - RL_EAR_T), (g + RL_EAR_T, g + RL_EAR_T + 3.0)):
         solid = U(solid, box(RAF_APEX[0] - 6, RAF_APEX[0] + 6, RAF_APEX[1] + ya, RAF_APEX[1] + yb, CH_Z1 - 1, CH_Z1 + 2.5))
-    # square pad under the pinion carrier's flange: the chamber's front edges are rounded, and the
-    # carrier's 4 inserts sat half in them
-    solid = U(solid, rrect_x(CH_X1 - CARRIER_PAD_L, CH_X1, PINION_Y - CARRIER_HALF, PINION_Y + CARRIER_HALF,
-                             AXLE_Z - CARRIER_HALF, AXLE_Z + CARRIER_HALF, 3.0))
+    # pad under the pinion carrier's flange (the chamber's front edges are rounded, and the carrier's
+    # inserts sat half in them). Right of the chamber it overhangs: a block behind it ties it to the tube
+    pl, phy, phz = CARRIER_PAD
+    solid = U(solid, rrect_x(CH_X1 - pl, CH_X1, PINION_Y - phy, PINION_Y + phy, AXLE_Z - phz, AXLE_Z + phz, 3.0),
+              box(CH_X1 - 13.0, CH_X1 - pl + 0.5, PINION_Y - phy, CH_Y0 + 0.5, AXLE_Z - phz, AXLE_Z + phz))
 
     cuts = [cyl((0, -CASE_END_Y - 1, AXLE_Z), (0, CASE_END_Y + 1, AXLE_Z), AXLE_D / 2 + 0.6)]
     for y in AXLE_BRG_Y:                    # the 0.1 mm play goes on the side away from the lip
@@ -1745,8 +1751,9 @@ def part_rear_housing(which):
     cuts.append(cyl((0, CROWN_HUB[0], AXLE_Z), (0, CROWN_HUB[1] + 0.5, AXLE_Z), CROWN_HUB[2] / 2 + 1.0))
     cuts.append(cyl((PINION_TIP_X - 1.5, PINION_Y, AXLE_Z), (CARRIER_X0 + 0.5, PINION_Y, AXLE_Z), 5.0))
     cuts.append(cyl((CARRIER_X0 - 0.5, PINION_Y, AXLE_Z), (CH_X1 + 1, PINION_Y, AXLE_Z), CARRIER_R + 0.2))
-    for y, z in CARRIER_SCREWS:
-        cuts.append(cyl((CH_X1 - 6, y, z), (CH_X1 + 0.5, y, z), M3_INS / 2))
+    for y, z in CARRIER_SCREWS:             # insert, and room behind it for the screw's tip
+        cuts += [cyl((CH_X1 - 6, y, z), (CH_X1 + 0.5, y, z), M3_INS / 2),
+                 cyl((CH_X1 - 8, y, z), (CH_X1 - 5.9, y, z), M3_CLR / 2)]
     for s in (-1, 1):
         g, ly = RLL_GAP[0] / 2, RLL_AXLE[1]
         cuts.append(hole_y(RLL_AXLE[0], RLL_AXLE[2], s * (ly - g - RH_IN_EAR_T - 1.0), s * (ly + g + RL_EAR_T + 1.0), M3_FIT))
@@ -1778,12 +1785,14 @@ def part_rear_housing(which):
 
 def part_pinion_carrier():
     """Pinion carrier: both pinion bearings in one part, spigot in the housing bore, 4 M3 screws
-    into inserts in the chamber front wall (shim washers under the flange set the gear mesh).
-    The rear bearing goes in from behind, the front one from the front; both sit against the
-    ledge between them. The 5 mm flange has a pocket in front for the driveshaft cup."""
+    into inserts in the pad on the chamber's front wall, 32 mm apart across (shim washers under
+    the flange set the gear mesh). The rear bearing goes in from behind, the front one from the
+    front; both sit against the ledge between them. The 5 mm flange has a pocket in front for
+    the driveshaft cup."""
     y, z = PINION_Y, AXLE_Z
+    hy, hz = CARRIER_HALF
     body = U(cyl((CARRIER_X0, y, z), (CH_X1, y, z), CARRIER_R),
-             rrect_x(CH_X1, CARRIER_X1, y - CARRIER_HALF, y + CARRIER_HALF, z - CARRIER_HALF, z + CARRIER_HALF, 3.0))
+             rrect_x(CH_X1, CARRIER_X1, y - hy, y + hy, z - hz, z + hz, 3.0))
     cuts = [cyl((CARRIER_X0 - 1, y, z), (PIN_BRG_X[0] + PIN_BRG_T + 0.1, y, z), PIN_BRG_D / 2 + 0.05),
             cyl((PIN_BRG_X[0], y, z), (PIN_BRG_X[1], y, z), PIN_LEDGE_D / 2),
             cyl((PIN_BRG_X[1], y, z), (CARRIER_X1 + 1, y, z), PIN_BRG_D / 2 + 0.05),
@@ -2825,8 +2834,9 @@ REAR_BOLTS = {   # name: (length, nut) - drawn by rear_axle_bolts / rear_tower_b
 
 def rear_axle_bolts():
     """Bolts on the axle housing (they move with the axle): lower-link rod ends and the shocks'
-    bottom eyes (from outside, nut in the inner ear's slot), the A-frame apex rod end (nyloc) and
-    the 4 tube-end screws (up through both halves into nylocs in the upper half's pockets)."""
+    bottom eyes (from outside, nut in the inner ear's slot), the A-frame apex rod end (nyloc),
+    the 4 tube-end screws (up through both halves into nylocs in the upper half's pockets) and
+    the pinion carrier's 4 screws (into inserts in the chamber's pad)."""
     g = CLEVIS_GAP / 2
     out = []
     zn = TUBE_BLOCK[3] - M3_NYLOC_T
@@ -2843,6 +2853,7 @@ def rear_axle_bolts():
                              s * (sy - RSH_GAP / 2 - RSH_NUT_IN)))
     out.append(m3_bolt_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - g - RL_EAR_T, 1, REAR_BOLTS["A-frame apex"][0],
                          RAF_APEX[1] + g + RL_EAR_T, M3_NYLOC_T))
+    out += [m3_bolt_x(y, z, CARRIER_X1, -1, CARRIER_SCREW_L) for y, z in CARRIER_SCREWS]
     return U(*out)
 
 

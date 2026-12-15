@@ -27,7 +27,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Articulation, rear view](renders/15_articulation_rear.png) | ![TPU tyre on the rim](renders/10_tyre.png) |
 | ![HC-SR04 mast](renders/08_sonar_detail.png) | ![HC-SR04 behind the windscreen](renders/09_sonar_windscreen.png) |
 | ![Servo cage from the front: symmetric frame, tied back to the shock hoop](renders/16_servo_cage_front.png) | ![Rear rim with the deeper hex socket](renders/17_rear_rim.png) |
-| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings either side of the rim's centre ridge, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, shock-bottom clevises, buttressed apex clevis, bolts and nuts](renders/19_rear_housing_mounts.png) |
+| ![Front hub cut through the axle: M5 bolt, two 5 x 14 x 5 bearings either side of the rim's centre ridge, washers, knuckle boss, nyloc](renders/18_front_hub_section.png) | ![Rear housing mounts: box clevises for the lower links, shock-bottom clevises, buttressed apex clevis, the pinion carrier's wide flange and its 4 screws, bolts and nuts](renders/19_rear_housing_mounts.png) |
 | ![Rear tower mounts: lower-link box clevis, A-frame hinge boss and nyloc, shock-top ear and M4 bolt](renders/20_rear_tower_mounts.png) | ![Front bulkhead mounts: upper-link tower with its bolts and the nyloc slot, bridge to the front hinge block, hinge pins](renders/21_front_bulkhead_mounts.png) |
 | ![Front corner mounts: C-hub ears and upper clevis with their bolts and nylocs](renders/22_front_corner_mounts.png) | ![Floor ribs: X ribs and the full-height webs along the driveshaft tunnel in the battery cradle, rails, gussets and X ribs on the front floor](renders/23_floor_ribs.png) |
 | ![Front floor from the side: gusset web from the flange onto the rail, motor in its saddles, cradle X ribs through the windows](renders/24_floor_front_gussets.png) | ![Rear tower tied to the battery cradle: countersunk tie bolts flush in the cradle's rear wall, seen from inside the cradle, the nut slots in the top of the tower's front wall behind it](renders/25_tower_cradle_tie.png) |
@@ -194,8 +194,7 @@ of **three parts**:
   * **Chamber screws:** each has a boss in both halves, with 2 mm of wall round its head
     pocket and its insert. Before, the head pockets broke out of the chamber's end faces and
     bottom edges, and the inserts had 0.5 mm walls to the end faces. The two front screws
-    moved 1 and 1.5 mm outwards: their inserts touched the axle bearings' seats and came
-    within 0.24 mm of the pinion carrier's inserts.
+    moved 1 and 1.5 mm outwards: their inserts touched the axle bearings' seats.
   * The outer bearings sit 1 mm in from the tube ends, behind a 1 mm lip in both halves, so
     they can't walk out of their seats. The lip's hole is 4.8 mm, so it bears on the outer
     ring only and clears the turning inner ring (about 4 mm across).
@@ -203,13 +202,23 @@ of **three parts**:
   the bore of the housing, and 4 M3 screws hold its flange to the chamber's front wall.
   Shim washers under the flange set the gear mesh. The carrier and pinion slide out to the
   front without opening the housing.
+  * The flange is 41 x 25 mm (24 x 24 before). Its 4 screws are 32 mm apart across the car
+    instead of 16, so they hold it twice as hard against twisting sideways. Up and down they
+    are still 16 mm apart: the chamber is only 26 mm tall. There is 2.8 mm of flange round
+    each screw hole (2.3 before).
+  * The screws are **M3 x 12** (x 10 before), so they use the insert's whole length instead
+    of about 4 mm of it. A short hole behind each insert takes the screw's tip.
   * The flange is 5 mm thick (2.5 before). A pocket in its front face takes the driveshaft
     cup, so the cup still grips 4 mm of the pinion shaft.
   * The spigot's wall is 3.2 mm round the bearings (2.45 before).
   * The bearings sit against a ledge between them. Its hole is 5.8 mm, so it bears on the
     outer rings only and clears the turning inner rings (about 5 mm across).
-  * The chamber's front wall has a square pad under the flange. Before, the chamber's
-    rounded edges cut into the carrier's 4 inserts.
+  * The chamber's front wall has a 43 x 26 mm pad under the flange, with at least 3 mm of
+    wall round each insert (2 before). The pad sticks out past the chamber's right side, so
+    a block behind that part ties it to the tube.
+  * History: the chamber's rounded front edges used to cut into the carrier's 4 inserts,
+    hence the pad. Then the lower right insert sat 0.24 mm from the front chamber screw's
+    hole; it is 2.8 mm away now.
 
 The housing is located by a **4-link**:
 
@@ -332,7 +341,7 @@ slots hold the ribs from both sides, so the tail can't twist sideways. The saddl
 
 Every rear bolt and nut is drawn in the model (`REF_axle_bolts` moves with the axle,
 `REF_tower_bolts` stays with the tower), and the static check and `sweep_rear` include
-them.
+them. The exception is the 4 chamber screws, which sit inside the housing.
 
 ### Front: TT-02 style lower arm and C-hub
 
@@ -821,7 +830,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
     of +-6 deg.
 * **Rear axle:**
   * The pinion bearings sit in their own carrier (5 mm flange, 3.2 mm wall round the
-    bearings), and shims set the mesh.
+    bearings), and shims set the mesh. Its 4 screws are 32 mm apart across the car.
   * Every link is in a double-shear clevis, and so is each end of the shocks.
   * The parallel lower links have rod ends at both ends.
   * The housing halves are bolted around the gear chamber and at both tube ends, the
@@ -956,9 +965,9 @@ Volumes and masses come from the generator (at about 50 % infill).
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 37 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
-| rear_housing_lower | 1 | 23 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
-| rear_housing_upper | 1 | 22 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
-| pinion_carrier | 1 | 2.7 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
+| rear_housing_lower | 1 | 24 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
+| rear_housing_upper | 1 | 24 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
+| pinion_carrier | 1 | 4.9 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
 | rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
@@ -1040,8 +1049,8 @@ every screw that passes through a rod-end ball.
 | M3 x 12 countersunk + M3 nut | 4 | Rear tower to the battery cradle: from inside the cradle, through its rear wall into the tower's front wall, nut in the slot in the wall's top. Use thread locker |
 | M3 x 14 countersunk + M3 nut | 4 | Rear tower's feet: up through the floor brace and the floor, nut in the pocket in the top of each foot. Use thread locker |
 | M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
-| M3 x 10 | 19 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), pinion carrier 4 (with shim washers under the flange), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the dock) |
-| M3 x 12 | 2 | Front brace to the back of the shock hoop, from behind |
+| M3 x 10 | 15 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the dock) |
+| M3 x 12 | 6 | Front brace to the back of the shock hoop, from behind 2, pinion carrier 4 (with shim washers under the flange) |
 | M3 x 14 | 2 | Sonar mast and the front brace's foot, down into the cradle's front wall |
 | M3 x 8 | 6 | Servo ears 4, yoke to the aluminium horn 2 |
 | M3 x 16 | 5 | Rear housing, around the gear chamber 4 (from below); battery clamp down into the rear tower's lug 1 |
@@ -1091,7 +1100,7 @@ every screw that passes through a rod-end ball.
    * Press the 2 pinion bearings into the carrier, both against the ledge between them: the
      rear one from the spigot end, the front one from the flange side. Push the pinion
      through.
-   * Slide the carrier into the housing's front bore and fit its 4 screws (M3 x 10). Add
+   * Slide the carrier into the housing's front bore and fit its 4 screws (M3 x 12). Add
      shim washers under the flange until the gears mesh without binding or slack.
 3. **Chassis:**
    * Bolt the front floor's flange to the cradle's front wall (4 x M3 x 10).
@@ -1343,8 +1352,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1980 g
-CG: x = 139.5 mm, z = 67.5 mm (72.2 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 1983 g
+CG: x = 139.3 mm, z = 67.5 mm (72.2 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):
