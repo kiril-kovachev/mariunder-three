@@ -37,7 +37,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Battery clamp shut: hinged along the top of the cradle's left wall on an M3 x 70 pin, centre beam screwed down onto the rear tower's lug, pusher on the battery's cap end](renders/32_battery_clamp.png) | ![Battery clamp swung open to the left on its hinge, battery slid out of its dock and lifting out](renders/33_battery_clamp_open.png) |
 | ![Battery dock on the cradle's right wall: the stem's end in its sleeve, the + (front) and - (rear) contacts in their cheeks with the wire's ring terminal under each screw head, the clamp's tongue screwed down onto the boss on the end wall](renders/37_battery_dock.png) | ![Inside the battery dock, battery out: the 2 acorn-nut contacts' domes in their pockets on the upper flats, stepped lead-in at the mouth, the saddles shaped to the stem's lower corners](renders/38_battery_dock_inside.png) |
 | ![Rear tower's front wall: it joins the pillars over the driveshaft, with a 45 deg gusset at each end and 4 slots in its top for the tie bolts' nuts](renders/34_tower_front_wall.png) | ![Battery cradle's front wall from inside the cradle: 6.5 mm thick, the sonar mast's 2 insert holes down the middle of its top, the flange's insert holes through it. A web along the driveshaft tunnel runs from it back through the saddles to the rear wall](renders/35_cradle_front_wall.png) |
-| ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | |
+| ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
 
 ## Key numbers
 
@@ -317,6 +317,11 @@ the deck, with slots that take the spine's ribs.
 * A sloping plate and two triangular **side webs** (4 mm, under the plate's edges) run from
   the saddle down to the bumper, so the tail is a channel instead of a plate on two thin
   bars.
+* The bumper's back face looks like a number plate, so it reads **MARIUNDER** with **3**
+  under it. The letters are 8.6 mm tall with 1.5 mm strokes, engraved 0.8 mm deep in a narrow
+  font that the generator draws from round-ended strokes (`TAIL_PLATE`, `STROKE_FONT`). The
+  face prints on the bed, so the letters are slots in the first 4 layers. A paint pen makes
+  them stand out.
 
 Before, the tail had a 14 mm flange under the ribs, held by 2 x M3 x 20 down through the
 ribs. The 3.4 mm holes left the 4 mm ribs about 0.3 mm of wall each side. The bolts now go
@@ -957,7 +962,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
-| tail | 1 | 47 cm3 | Bumper's back face on the bed: the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper and 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
+| tail | 1 | 46 cm3 | Bumper's back face on the bed (the engraved lettering prints as slots in the first layers): the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper with MARIUNDER 3 engraved in its back face, 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
 | front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
 | c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
@@ -1339,7 +1344,7 @@ Latest `check` results (abridged):
 
 ```
 mass without body: 1980 g
-CG: x = 139.4 mm, z = 67.5 mm (72.2 mm above the ground)  ->  front/rear = 55/45 %
+CG: x = 139.5 mm, z = 67.5 mm (72.2 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):

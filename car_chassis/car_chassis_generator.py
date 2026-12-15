@@ -433,6 +433,9 @@ TAIL_BUMPER = (-66.0, -58.0, 30.0, 45.0, 72.0)   # x0, x1, half width, z0, z1
 TAIL_SADDLE = (-24.0, -6.0, 96.0)     # block under the deck's rear end, round the ribs: x0, x1, bottom z
 TAIL_WEB_Y = (10.0, 14.0)             # |y| of the 2 side webs from the saddle down to the bumper
 TAIL_BOLT_L = 10.0                    # M3 down through the deck into inserts in the saddle
+TAIL_PLATE = (("MARIUNDER", "3"), 7.1, 1.5, 1.0, 3.0, 0.8)   # lettering cut into the bumper's back face (it
+                                      # looks like a number plate): lines, cap height, stroke width, gap
+                                      # between letters, gap between the lines, depth
 SG_X, SG_Z0 = 16.0, 84.0              # spine gussets on the tower's back: reach back under the ribs, bottom z (45 deg)
 SG_Y = (8.0, 16.0)                    # |y| of the gussets (the ribs above them get 8 mm bosses at the bolts)
 SG_WEB_T = 4.0                        # cross web between the pillars' back edges that carries them
@@ -1936,6 +1939,58 @@ def part_rear_spine():
     return D(body, *cuts)
 
 
+def _arc_pts(cu, cv, ru, rv, a0, a1):
+    """Points along an elliptical arc (centre, radii, start and end angle in deg), every 15 deg or less."""
+    n = max(3, int(math.ceil(abs(a1 - a0) / 15.0)))
+    return [(cu + ru * math.cos(math.radians(a0 + (a1 - a0) * i / n)),
+             cv + rv * math.sin(math.radians(a0 + (a1 - a0) * i / n))) for i in range(n + 1)]
+
+
+# stroke font for engraved lettering: glyph -> (width, polylines), in units of the cap height,
+# (across, up) from the bottom left of the strokes' centre lines. Narrow, like a number plate's.
+STROKE_FONT = {
+    "M": (0.6, [[(0, 0), (0, 1), (0.3, 0.38), (0.6, 1), (0.6, 0)]]),
+    "A": (0.55, [[(0, 0), (0.275, 1), (0.55, 0)], [(0.0935, 0.34), (0.4565, 0.34)]]),
+    "R": (0.48, [[(0, 0), (0, 1), (0.24, 1)] + _arc_pts(0.24, 0.75, 0.24, 0.25, 90, -90) + [(0, 0.5)],
+                 [(0.22, 0.5), (0.48, 0)]]),
+    "I": (0.0, [[(0, 0), (0, 1)]]),
+    "U": (0.48, [[(0, 1)] + _arc_pts(0.24, 0.26, 0.24, 0.26, 180, 360) + [(0.48, 1)]]),
+    "N": (0.48, [[(0, 0), (0, 1), (0.48, 0), (0.48, 1)]]),
+    "D": (0.48, [[(0, 0), (0, 1), (0.16, 1)] + _arc_pts(0.16, 0.68, 0.32, 0.32, 90, 0)
+                 + _arc_pts(0.16, 0.32, 0.32, 0.32, 0, -90) + [(0, 0)]]),
+    "E": (0.43, [[(0.43, 1), (0, 1), (0, 0), (0.43, 0)], [(0, 0.5), (0.36, 0.5)]]),
+    "3": (0.48, [[(0.03, 1), (0.46, 1)] + _arc_pts(0.24, 0.29, 0.24, 0.29, 110, -150)]),
+    " ": (0.3, []),
+}
+
+
+def engraving(lines, x0, depth, yc, zc, h, sw, gap, line_gap):
+    """Lettering to cut into a face at x = x0 that looks towards -X (read from behind the car, so
+    it runs towards -Y): round-ended strokes sw wide and depth deep, cap height h between the
+    strokes' centre lines. Each line is centred across; the block of lines on (yc, zc)."""
+    pitch = h + sw + line_gap
+    strokes = []
+    for i, text in enumerate(lines):
+        line, u = [], 0.0
+        for ch in text:
+            w, ss = STROKE_FONT[ch]
+            line += [[(u + a * h, b * h) for a, b in s] for s in ss]
+            u += w * h + (sw + gap if ss else 0.0)
+        uc = (u - sw - gap) / 2
+        zb = zc - h / 2 + ((len(lines) - 1) / 2 - i) * pitch           # this line's bottom centre line
+        strokes += [[(yc - (a - uc), zb + b) for a, b in s] for s in line]
+    xa, xb = x0 - 1.0, x0 + depth
+    parts = []
+    for pts in strokes:
+        for (y0, z0), (y1, z1) in zip(pts, pts[1:]):
+            L = math.hypot(y1 - y0, z1 - z0)
+            if L > 1e-6:
+                parts.append(obox(((xa + xb) / 2, (y0 + y1) / 2, (z0 + z1) / 2), (0, y1 - y0, z1 - z0), (1, 0, 0),
+                                  L, xb - xa, sw))
+        parts += [cyl((xa, y, z), (xb, y, z), sw / 2) for y, z in pts]
+    return U(*parts)
+
+
 def part_tail():
     """Rear bumper with the body's 2 magnet posts, hung from the spine's rear end. A saddle block
     under the deck takes the spine's 2 ribs in slots and bears on the deck's underside; 4 M3
@@ -1943,7 +1998,8 @@ def part_tail():
     (a channel open underneath) carry the bumper. Clear of the axle housing at full bump.
     The posts stand on the bumper over the webs, their back faces flush with its back face (the
     print bed). Each top follows the engine lid MAGNET_GAP under it, square to the lid, with a
-    magnet pocket in it: the second magnet sits on the first and is glued to the lid."""
+    magnet pocket in it: the second magnet sits on the first and is glued to the lid.
+    TAIL_PLATE's lettering is cut into the bumper's back face, centred on it, in 2 lines."""
     bx0, bx1, bhw, bz0, bz1 = TAIL_BUMPER
     sx0, sx1, sz0 = TAIL_SADDLE
     saddle = box(sx0, sx1, -SPINE_HW, SPINE_HW, sz0, SPINE_Z0)
@@ -1970,6 +2026,8 @@ def part_tail():
     cuts += [box(sx0 - 1, sx1 + 1, s * (SPINE_RIB_Y[0] - 0.2), s * (SPINE_RIB_Y[1] + 0.2),
                  SPINE_RIB_Z0 - 0.2, SPINE_Z0 + 1) for s in (-1, 1)]                    # slots for the ribs
     cuts += [insert_down(x, y, SPINE_Z0) for x, y in TAIL_BOLTS]
+    lines, th, tsw, tgap, tlgap, tdepth = TAIL_PLATE
+    cuts.append(engraving(lines, bx0, tdepth, 0.0, (bz0 + bz1) / 2, th, tsw, tgap, tlgap))
     return D(body, *cuts)
 
 
