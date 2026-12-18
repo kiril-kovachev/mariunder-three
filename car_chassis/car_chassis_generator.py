@@ -206,7 +206,8 @@ TIE_NUT_X = 79.4                            # tie-bolt nuts' front faces: 4.4 mm
 TIE_WALL_X0 = 74.0                          # back face of the tower's front wall (between the pillars)
 RT_FOOT_T = 5.0                             # tower feet (flanges inside the pillars) on the rear floor
 TOWER_BOLT_L = 14.0                         # floor screws: M3 x 14 csk up through the floor brace, the floor
-                                            # and a foot into an M3 nut in a hex pocket in the foot's top
+                                            # and a foot into an M3 nyloc in a hex pocket in the foot's top:
+                                            # it stands 1.4 mm out of the pocket, the tip 0.6 mm out of it
 RL_EAR_T = 5.5                              # rear suspension mount ears (housing and tower clevises, shock ear)
 RH_IN_EAR_T = 7.0                           # housing lower-link inner ear: the M3 nut sits in a slot in it
 RAF_BOSS = 1.5                              # bosses round the A-frame hinge pin on the pillars' outer faces
@@ -1581,7 +1582,7 @@ def part_floor_brace():
       (4 countersunk M3 x 10 up into inserts in the rear and front motor saddles);
     * a strip under the keel between the lower arms, on the bulkhead's 2 centre floor screws, to
       a cross member on its 2 front floor screws.
-    The tower's 4 floor screws (M3 x 14, into nuts in its feet) and the bulkhead's 6 (M3 x 12,
+    The tower's 4 floor screws (M3 x 14, into nylocs in its feet) and the bulkhead's 6 (M3 x 12,
     into inserts) go up through it."""
     xp0, xp1, xm = FB_REAR_X
     (xr, xf), (hr, hf) = FB_X, FB_HW
@@ -1804,7 +1805,7 @@ def part_pinion_carrier():
 
 
 def part_rear_tower():
-    """Two pillars + top bar on the rear floor (4 floor screws into nuts in hex pockets in the
+    """Two pillars + top bar on the rear floor (4 floor screws into nylocs in hex pockets in the
     tops of the feet: a 6 mm insert would break through a 5 mm foot). Carries the A-frame hinge
     pin (bosses on the outer faces), the shock eyes (double shear: pillar + outer ear, M4 bolt,
     nut in a slot in the top bar) and the lower links' rod ends (box clevis: pad on the pillar, outer ear,
@@ -1873,7 +1874,7 @@ def part_rear_tower():
         cuts.append(hole_y(RLL_CHAS[0], RLL_CHAS[2], s * (RT_Y0 - 1), s * (RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T + 1), M3_FIT))
         for z0, z1 in RT_WIN_Z:                                                               # windows
             cuts.append(box(RT_WIN_X[0], RT_WIN_X[1], s * (RT_Y0 - 1), s * (RT_Y1 + 0.1), z0, z1))
-    # floor screws: up through the floor brace, the floor and the foot into an M3 nut in a hex
+    # floor screws: up through the floor brace, the floor and the foot into a nyloc in a hex
     # pocket in the foot's top (dropped in from above, so it can't turn)
     zf = FZ + RT_FOOT_T
     for x, y in TOWER_BOLTS:
@@ -2861,7 +2862,7 @@ def rear_tower_bolts():
     """Bolts on the rear tower: lower-link rod ends (nyloc on the pillar's inner face), shock
     eyes (M4, 6.5 mm spacer, nut in a slot in the top bar), the A-frame hinge pin (nyloc), the 4
     countersunk tie bolts from the battery cradle into nuts in the tower's front wall and the 4 countersunk
-    floor screws (up through the floor brace into a nut in a pocket in each foot)."""
+    floor screws (up through the floor brace into a nyloc in a pocket in each foot)."""
     out = []
     for s in (-1, 1):
         yo = RLL_CHAS[1] + RLL_GAP[1] / 2 + RL_EAR_T
@@ -2880,12 +2881,12 @@ def rear_tower_bolts():
         out.append(U(cone((xi, y, z), (xi - 1.4, y, z), 2.95, 1.5),
                      cyl((xi, y, z), (CRADLE_X0 + 3 - TIE_BOLT_L, y, z), 1.5),
                      hexprism((TIE_NUT_X - M3_NUT_REAL_T, y, z), (TIE_NUT_X, y, z), M3_NUT_REAL_AF)))
-    # floor screws: countersunk heads flush under the floor brace, nuts in the feet's pockets
+    # floor screws: countersunk heads flush under the floor brace, nylocs in the feet's pockets
     zh, zn = FLOOR_Z - FB_T + 0.1, FZ + RT_FOOT_T - M3_NUT_T
     for x, y in TOWER_BOLTS:
         out.append(U(cone((x, y, zh), (x, y, zh + 1.4), 2.95, 1.5),
                      cyl((x, y, zh), (x, y, zh - 0.1 + TOWER_BOLT_L), 1.5),
-                     hexprism((x, y, zn), (x, y, zn + M3_NUT_REAL_T), M3_NUT_REAL_AF)))
+                     hexprism((x, y, zn), (x, y, zn + M3_NYLOC_T), M3_NUT_REAL_AF)))
     return U(*out)
 
 

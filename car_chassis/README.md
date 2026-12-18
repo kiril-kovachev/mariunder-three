@@ -156,7 +156,7 @@ the axles under the body's wheel arches, and the battery out by lifting the body
       member on the bulkhead's front floor screws.
 
     The tower's 4 floor screws and all 6 of the bulkhead's go up through the brace and the
-    floor: M3 x 14 into nuts in the tower's feet, M3 x 12 into inserts in the bulkhead's
+    floor: M3 x 14 into nylocs in the tower's feet, M3 x 12 into inserts in the bulkhead's
     base (both were M3 x 8). So the brace ties the tower, the cradle, the front floor and
     the bulkhead together underneath. It also crosses the joint between the two
     floors under the cradle's front wall, so the front floor no longer hangs off the cradle
@@ -273,9 +273,10 @@ clevis has the buttresses and the hinge has the bosses. Any play at the apex is 
 the whole axle, so shim the apex ball tight in its 8 mm gap.
 
 The **rear tower** is two pillars and a top bar. It stands on the rear floor on 4
-countersunk M3 x 14 screws, up through the floor brace and the floor into M3 nuts in hex
-pockets in the tops of its feet. (They used to go into inserts, but a 6 mm insert would
-break through a 5 mm foot.) It carries the A-frame hinge, the shock eyes and the lower
+countersunk M3 x 14 screws, up through the floor brace and the floor into M3 nylocs in hex
+pockets in the tops of its feet. Each nyloc stands 1.4 mm out of its 2.6 mm pocket, and the
+screw's tip 0.6 mm out of the nyloc. (They used to go into inserts, but a 6 mm insert would
+break through a 5 mm foot, then into plain nuts with thread locker.) It carries the A-frame hinge, the shock eyes and the lower
 links' tower clevises. The spine bolts on top of it.
 
 Each pillar's wall has two windows (21 x 14 mm and 21 x 16 mm), and each window has a
@@ -1047,7 +1048,7 @@ every screw that passes through a rod-end ball.
 | M3 heat-set insert (4 mm hole, 5-6 mm long) | 50 | rear floor 9, front floor 4, rear housing 8, rear tower 7, tail 4, front bulkhead 16, knuckles 2 |
 | M3 x 12 countersunk | 6 | Up through the floor brace and the floor into the front bulkhead's base |
 | M3 x 12 countersunk + M3 nut | 4 | Rear tower to the battery cradle: from inside the cradle, through its rear wall into the tower's front wall, nut in the slot in the wall's top. Use thread locker |
-| M3 x 14 countersunk + M3 nut | 4 | Rear tower's feet: up through the floor brace and the floor, nut in the pocket in the top of each foot. Use thread locker |
+| M3 x 14 countersunk + nyloc | 4 | Rear tower's feet: up through the floor brace and the floor, nyloc in the pocket in the top of each foot |
 | M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
 | M3 x 10 | 15 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the dock) |
 | M3 x 12 | 6 | Front brace to the back of the shock hoop, from behind 2, pinion carrier 4 (with shim washers under the flange) |
@@ -1104,14 +1105,14 @@ every screw that passes through a rod-end ball.
      shim washers under the flange until the gears mesh without binding or slack.
 3. **Chassis:**
    * Bolt the front floor's flange to the cradle's front wall (4 x M3 x 10).
-   * Drop an M3 nut into the pocket in the top of each of the rear tower's 4 feet (the front
-     two from behind, under the front wall), and one into each of the 4 slots in the top of
-     its front wall. Stand the tower and the front bulkhead in their seats. Hold the floor
+   * Drop an M3 nyloc, nylon ring up, into each of the 4 pockets in the tops of the rear
+     tower's feet (the front two from behind, under the front wall), and a plain M3 nut into
+     each of the 4 slots in the top of its front wall. Stand the tower and the front bulkhead in their seats. Hold the floor
      brace under both floors and
      fit its 6 countersunk M3 x 10 up into the cradle's middle saddle and the rear and front
      motor saddles. Then fit the countersunk screws up through the brace and the floor:
-     4 x M3 x 14 into the nuts in the tower's feet (with thread locker), 6 x M3 x 12 into
-     the bulkhead's base.
+     4 x M3 x 14 into the nylocs in the tower's feet (hold each one down in its pocket until
+     the screw bites), 6 x M3 x 12 into the bulkhead's base.
    * Tie the tower to the cradle: 4 x M3 x 12 countersunk from inside the cradle, through
      its rear wall into the nuts in the tower's front wall (with thread locker). Use a short
      2 mm hex key; the battery must be out.
