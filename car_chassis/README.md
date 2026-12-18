@@ -38,6 +38,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Battery dock on the cradle's right wall: the stem's end in its sleeve, the + (front) and - (rear) contacts in their cheeks with the wire's ring terminal under each screw head, the clamp's tongue screwed down onto the boss on the end wall](renders/37_battery_dock.png) | ![Inside the battery dock, battery out: the 2 acorn-nut contacts' domes in their pockets on the upper flats, stepped lead-in at the mouth, the saddles shaped to the stem's lower corners](renders/38_battery_dock_inside.png) |
 | ![Rear tower's front wall: it joins the pillars over the driveshaft, with a 45 deg gusset at each end and 4 slots in its top for the tie bolts' nuts](renders/34_tower_front_wall.png) | ![Battery cradle's front wall from inside the cradle: 6.5 mm thick, the sonar mast's 2 insert holes down the middle of its top, the flange's insert holes through it. A web along the driveshaft tunnel runs from it back through the saddles to the rear wall](renders/35_cradle_front_wall.png) |
 | ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
+| ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | |
 
 ## Key numbers
 
@@ -430,7 +431,7 @@ them. The exception is the 4 chamber screws, which sit inside the housing.
       clear it at full droop with full lock.
 * **Front bulkhead:** stands on the front floor on 6 countersunk screws, up through the
   floor brace and the floor into inserts. It carries the hinge blocks, the shock hoop with
-  the two body posts, the upper-link tower and the servo cage. A bridge over the front
+  the body's two front magnet posts, the upper-link tower and the servo cage. A bridge over the front
   bushings ties the front hinge block to the upper-link tower. It stands on the middle and
   front blocks over its full 18 mm width. It has to clear the bushings' swing between the
   blocks, 3 mm above their tops; over the blocks that height used to leave two 3 mm slits,
@@ -724,16 +725,24 @@ axles sit where they did on the chassis.
 the belt line is level and the nose rakes down. The shell's lowest point is 91.7 mm above the
 ground, and the hood sits about 6.2 mm above the servo cage.
 
-**Mounting (no clips):**
+**Mounting (4 pairs of magnets, no screws and no holes in the hood):**
 
-* **Front:** two posts on the front shock hoop reach the underside of the hood. Their tops
-  follow the hood's angle. A countersunk M3 x 10 goes through the hood into an insert in each
-  post. The head sits flush, because the hood is just below the sonar beam.
+* **Front:** two posts on the front shock hoop hold a 10 x 3 mm magnet each, 42 mm apart,
+  3.3 mm under the hood. A second magnet, glued inside the hood, sits on each one. (It used
+  to be two countersunk screws through the hood.)
+  * The posts lean out at 45 deg to their heads, because the front brace goes in from above
+    between them. They need no supports.
+  * Each head has a rim round the hood's magnet, to 0.8 mm under the hood. It keeps the hood
+    from sliding, because magnets hold much less sideways than straight up. The rim's inside
+    is a cone, so the hood finds its place and still tilts off.
+  * Each pair pulls about 15 N (worked out for N35 magnets with paint between them, not
+    measured), so about 30 N holds the front down.
 * **Rear:** two posts on the tail reach the engine lid, 35 mm apart, so the body can't rock
   sideways on a single point. Each post's top is square to the lid's slope (about 62 deg)
   and sits 3.3 mm under it. A 10 x 3 mm magnet in each top holds a second magnet glued
   inside the lid, with about 1 mm of epoxy.
-* **Battery change:** take out the two screws and lift the body straight up. Then undo the
+* **Battery change:** pull the hood up off its two magnets, then lift the body off the tail's
+  posts. Then undo the
   battery clamp's 2 screws and swing it open to the left. Slide the battery 13 mm left, out
   of its dock, and lift it out. Put the new one in the same way, and close the clamp.
 
@@ -923,7 +932,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 * **The most loaded bolts** are the front axle bolts (2.2, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (72.2 mm). That is the price of the clearance, the travel and the
+* **The CG is higher** (72.5 mm). That is the price of the clearance, the travel and the
   bigger tyres.
 * **Little margin at the arches.** On their bump stops at full axle roll, the rear tyres
   clear theirs by about 0.8 mm (about 9 mm straight). On its bump stop at full lock, the
@@ -973,7 +982,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
 | tail | 1 | 46 cm3 | Bumper's back face on the bed (the engraved lettering prints as slots in the first layers): the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper with MARIUNDER 3 engraved in its back face, 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
-| front_bulkhead | 1 | 97 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 16 inserts: 6 in the base, 4 on the servo shelves, 2 in the body posts, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A slot in each side of the hoop column for an upper-link nyloc |
+| front_bulkhead | 1 | 99 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 14 inserts: 6 in the base, 4 on the servo shelves, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A magnet pocket in each body post. A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
 | c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
@@ -1045,11 +1054,11 @@ every screw that passes through a rod-end ball.
 
 | Item | Qty | Where |
 |---|---|---|
-| M3 heat-set insert (4 mm hole, 5-6 mm long) | 50 | rear floor 9, front floor 4, rear housing 8, rear tower 7, tail 4, front bulkhead 16, knuckles 2 |
+| M3 heat-set insert (4 mm hole, 5-6 mm long) | 48 | rear floor 9, front floor 4, rear housing 8, rear tower 7, tail 4, front bulkhead 14, knuckles 2 |
 | M3 x 12 countersunk | 6 | Up through the floor brace and the floor into the front bulkhead's base |
 | M3 x 12 countersunk + M3 nut | 4 | Rear tower to the battery cradle: from inside the cradle, through its rear wall into the tower's front wall, nut in the slot in the wall's top. Use thread locker |
 | M3 x 14 countersunk + nyloc | 4 | Rear tower's feet: up through the floor brace and the floor, nyloc in the pocket in the top of each foot |
-| M3 x 10 countersunk | 8 | Body, through the hood into the front posts 2; floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
+| M3 x 10 countersunk | 6 | Floor brace up into the motor saddles 4 and the battery cradle's middle saddle 2 |
 | M3 x 10 | 15 | Floor flange 4, spine to tower 4, tail saddle 4 (down through the deck), front brace's cap 2 (down into the upper-link tower), battery clamp's latch 1 (down into the dock) |
 | M3 x 12 | 6 | Front brace to the back of the shock hoop, from behind 2, pinion carrier 4 (with shim washers under the flange) |
 | M3 x 14 | 2 | Sonar mast and the front brace's foot, down into the cradle's front wall |
@@ -1082,7 +1091,7 @@ every screw that passes through a rod-end ball.
 | M3 washers | about 64 | Shim each rod-end ball and each rear shock's bottom eye to the middle of its 8 mm clevis gap; either side of each front shock's bottom eye; under the tie-rod balls on the steering arms; 5 on each front shock's shaft and 10 on each rear shock's shaft as the bump stops |
 | M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
 | M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 8 | Front axles, 4 per wheel: one under the head, two between the bearings, one between the inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
-| Neodymium magnet 10 x 3 mm | 4 | Rear body mount (one in each tail post, one glued in the body over each) |
+| Neodymium magnet 10 x 3 mm | 8 | Body mount: one in each of the 2 front posts and the 2 tail posts, one glued in the body over each |
 | Foam tape, 2 mm thick, 12 mm wide | about 25 cm | Battery clamp: under the centre beam and both rails and on the pusher, where they press on the battery; and on the 3 saddles under the cap |
 
 ## Assembly
@@ -1261,15 +1270,16 @@ every screw that passes through a rod-end ball.
      rear tower's lug, and M3 x 10 down through the latch tongue into the boss on the
      dock's end wall.
 10. **Body:**
-    * Mark the hood: put a dab of paint on both front post tops and lower the body onto
-      them.
-    * Drill 3.5 mm at the marks, square to the hood. Countersink (90 deg, about 6 mm) just
-      until an M3 flat head sits flush. Print the body with at least 3 walls so the hood is
-      solid there.
-    * Press a magnet into each tail post. Stick a second magnet on each (it attracts), put a
-      dab of epoxy on top, and lower the body onto the front posts. The glued magnets set in
-      exactly the right place.
-    * Screw in the two countersunk screws.
+    * Glue a magnet into each of the 4 posts (2 on the shock hoop, 2 on the tail) with a drop
+      of superglue, flush with the bottom of the rim at the front and with the post's top at
+      the tail. Without glue, the body pulls them out when you lift it.
+    * Lay a piece of cling film over each post, so that no glue gets onto it. Stick a second
+      magnet on each (it turns itself the right way round to attract). At the front it sits
+      inside the rim.
+    * Roughen the inside of the hood and the engine lid over the magnets with sandpaper. Put a
+      dab of epoxy on top of each magnet and lower the body on. Check that it sits straight
+      and leave it until the epoxy has set. The magnets set in exactly the right place.
+    * Pull the hood up, lift the body off and take the film away.
 
 ## Before printing: values to confirm
 
@@ -1353,8 +1363,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1983 g
-CG: x = 139.3 mm, z = 67.5 mm (72.2 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 1992 g
+CG: x = 139.2 mm, z = 67.8 mm (72.5 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):

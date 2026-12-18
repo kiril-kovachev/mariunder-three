@@ -46,8 +46,8 @@ Layout
       mast on the battery cradle.
     * Ground clearance 34.7 mm under the floor (unsprung: rear housing 35.2, front C-hub 30.7,
       lower arms 31.7); 103.4 x 40.7 mm TPU tyres (10 % bigger than the first 94 x 37 mm).
-    * Body: two flush countersunk M3 screws into posts on the front shock hoop + two magnet
-      posts on the tail. Two screws out, body up, battery out.
+    * Body: on magnets, two posts on the front shock hoop + two on the tail (no screws, no
+      holes in the hood). Hood up, body off, battery out.
 """
 import adsk.core
 import adsk.fusion
@@ -464,7 +464,13 @@ BODY_LOW_Z = 87.0                     # lowest point of the shell: 5.5 mm higher
                                      # follow it. The rear tyres on their bump stops (RSH_BUMP_STOP) at full
                                      # roll set it; the hood over the brace cap would allow about 5 mm less
 SONAR_Z = BODY_LOW_Z + 78.0           # transducer axis at the can faces: fixed place in the windscreen
-BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop: M3 insert, countersunk M3 x 10
+BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop. Their heads lean outwards to the magnets:
+BODY_MAG_F = (234.0, 21.0)            # (x, |y|) where the 2 front magnets meet the hood. Out here, because the
+                                      # front brace (12 mm half width) goes in from above between the heads
+BODY_HEAD_F = (7.6, 5.0)              # magnet head: half width, corner radius
+BODY_SEAT_F = (0.8, 5.4, 6.1)         # the head's rim ends this far under the hood, round the hood's magnet:
+                                      # radius at the magnets' joint and at the rim. It keeps the hood from
+                                      # sliding (a magnet alone holds little sideways); the cone guides it home
 # front brace: from the back of the shock hoop over the motor to the sonar mast's base, where the
 # mast's two bolts (now M3 x 14) clamp its foot on top of the mast base
 BRACE_W, BRACE_H = 10.0, 12.0         # bar section (Y, Z)
@@ -2044,8 +2050,8 @@ def part_tail():
 def part_front_bulkhead():
     """Front bulkhead on the front floor (6 inserts): three hinge blocks for the lower arms'
     M3 pins (the front block tied to the tower by a bridge over the front bushings), the shock
-    hoop (eyes in double shear) with the body posts, the upper-link tower (rod ends in double
-    shear, M3 bolt into a nyloc in a slot in the hoop column), and the servo cage."""
+    hoop (eyes in double shear) with the body's magnet posts, the upper-link tower (rod ends in
+    double shear, M3 bolt into a nyloc in a slot in the hoop column), and the servo cage."""
     zb = F_LA[1] + 5.5
     parts = []
     for i, (xa, xb) in enumerate(F_HINGE_BLOCKS):
@@ -2133,17 +2139,55 @@ def part_front_bulkhead():
     for x, y in BULKHEAD_BOLTS:
         cuts.append(insert_up(x, y, FZ))
     body = D(body, *cuts)
-    # body posts on the hoop: the hood rests on them, countersunk M3 into an insert
+    posts, cuts = front_body_posts()
+    return D(U(body, *posts), *cuts)
+
+
+def front_body_posts():
+    """The hood's 2 magnet posts on the shock hoop: (solids, cuts). Each rises from the hoop beside
+    the front brace's block, then leans out at 45 deg to a head beside the brace's plate and cap
+    (which go in from above). The head's top follows the hood. In it a magnet MAGNET_GAP under the
+    hood, and round it a conical seat for the magnet glued to the hood."""
     bx, ay = BODY_POST_F
     sx, sy, sr = BODY_POST_F_SEC
+    mx, my = BODY_MAG_F
+    hw, hr = BODY_HEAD_F
+    rim, r0, r1 = BODY_SEAT_F
+    ztop = HOOP_Z[1] + 13.0                       # the post's inner face leans out from here
+    zlean = ztop - 14.0 + sy                      # its outer face from here: the lean is 10 mm thick
+    solids, cuts = [], []
     for s in (-1, 1):
-        by = s * ay
-        plane = body_underside_plane(bx, by, math.hypot(sx, sy) / 2 + 1)
-        post = rrect_z(bx - sx / 2, bx + sx / 2, by - sy / 2, by + sy / 2, HOOP_Z[1] - 2, plane[0] + 10, sr)
-        body = U(body, D(post, above_plane(bx, by, plane, 0.5)))
-        p0, n = plane_point(bx, by, plane, 0.5)
-        body = D(body, cyl(vsub(p0, vmul(n, 8.0)), vadd(p0, vmul(n, 1.0)), M3_INS / 2))
-    return body
+        plane = body_underside_plane(mx, s * my, hw + 0.4)
+        p0, n = plane_point(mx, s * my, plane, MAGNET_GAP)          # where the two magnets meet
+        pb = vsub(p0, vmul(n, MAGNET_T + 0.2))                      # pocket floor
+        xc, yc, _ = plane_point(mx, s * my, plane, rim)[0]          # the head is centred on the rim (the
+        yc = abs(yc)                                                # hood leans, so the pocket does too)
+        yi, yo = yc - hw, yc + hw
+        zi = ztop + yi - (ay - sy / 2)
+        post = D(rrect_z(bx - sx / 2, bx + sx / 2, s * (ay - sy / 2), s * (ay + sy / 2), HOOP_Z[1] - 2, zi, sr),
+                 prism_yz([(s * (ay - sy / 2 - 1), ztop - 1), (s * yi, zi), (s * yi, zi + 1),
+                           (s * (ay - sy / 2 - 1), zi + 1)], bx - sx, bx + sx))
+        z0 = zlean + yi - (ay + sy / 2)                             # the head's lowest point, on the post
+        head = rrect_z(xc - hw, xc + hw, s * yi, s * yo, z0, plane[0] + 10, hr)
+        under = [prism_yz([(s * (yi - 1), z0 - 1), (s * (yo + 1), z0 + 2 * hw + 1), (s * (yo + 1), z0 - 1)],
+                          xc - hw - 1, xc + hw + 1)]                # 45 deg out from the post's outer face
+        for d in (-1, 1):                                           # and from its front and back faces
+            xf = bx + d * sx / 2
+            under.append(prism_xz([(xf - d, z0 - 1), (xf + 4 * d, z0 + 4), (xf + 4 * d, z0 - 1)], s * (yi - 1), s * (yo + 1)))
+        solids += [post, D(head, *under, above_plane(mx, s * my, plane, rim))]
+        cuts += [cyl(pb, vadd(p0, vmul(n, 0.1)), MAGNET_D / 2 + 0.15),
+                 cone(p0, vadd(p0, vmul(n, MAGNET_GAP)), r0, r0 + (r1 - r0) * MAGNET_GAP / (MAGNET_GAP - rim))]
+    return solids, cuts
+
+
+def body_magnets(hood):
+    """The body's 4 pairs of magnets: the ones glued under the shell (hood), or the ones in the posts."""
+    out = []
+    for mx, my, r in ([(BODY_MAG_F[0], s * BODY_MAG_F[1], BODY_HEAD_F[0] + 0.4) for s in (-1, 1)] +
+                      [(x, y, MAGNET_D / 2 + 2) for x, y in BODY_POSTS_R]):
+        p0, n = plane_point(mx, my, body_underside_plane(mx, my, r), MAGNET_GAP)
+        out.append(cyl(p0, vadd(p0, vmul(n, MAGNET_T if hood else -MAGNET_T)), MAGNET_D / 2))
+    return U(*out)
 
 
 def fsh_bridge_x1():
@@ -2938,6 +2982,7 @@ def ref_parts():
     r["motor_bolts"] = motor_strap_bolts()
     r["brace_bolts"] = brace_bolts()
     r["clamp_bolts"] = battery_clamp_bolts()
+    r["post_magnets"], r["hood_magnets"] = body_magnets(False), body_magnets(True)
     r["hub_bolts"] = U(front_hub_bolts(1), front_hub_bolts(-1), front_arm_bolts(1), front_arm_bolts(-1))
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
@@ -3112,7 +3157,8 @@ PRINTED = [
 REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 300, "coupler": 8,
             "battery": 185, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 17.5,
-            "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "dock_contacts": 7, "electronics": 110}
+            "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "dock_contacts": 7, "electronics": 110,
+            "post_magnets": 4 * 1.8}      # the 4 under the shell (hood_magnets) count as the body's
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -3387,6 +3433,7 @@ def sweep_rear(des):
 
 BODY_NEAR = {"front_bulkhead": 0.5}     # the hood may come this close to the servo cage (it sat 0.7 mm
                                         # above it on the 94 mm tyres; about 6 mm now)
+BODY_NEAR["REF_hood_magnets"] = 0.0     # glued to the shell
 
 
 def body_clearance(des, margin=2.0, tyre_margin=0.01):
@@ -3394,7 +3441,7 @@ def body_clearance(des, margin=2.0, tyre_margin=0.01):
     their own margin), and vs the tyres at the extreme kinematic poses (front: on the bump stop at
     full lock; rear: on the bump stop at 0, 6 and 12 deg roll) - those are the end of the travel, so
     only real contact counts."""
-    zones = [(BODY_POST_F[0], s * BODY_POST_F[1], 10.0) for s in (-1, 1)]   # the rear posts stay MAGNET_GAP under the lid
+    zones = [(BODY_MAG_F[0], s * BODY_MAG_F[1], 10.0) for s in (-1, 1)]   # the rear posts stay MAGNET_GAP under the lid
     V = [p for p in body_verts()
          if all((p[0] - zx) ** 2 + (p[1] - zy) ** 2 > zr * zr for zx, zy, zr in zones)]
     inside = adsk.fusion.PointContainment.PointInsidePointContainment
