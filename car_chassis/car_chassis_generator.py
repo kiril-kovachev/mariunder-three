@@ -162,8 +162,9 @@ CASE_BOLTS = [(-9.5, -7.5), (5.0, -8.5), (-9.5, 23.0), (5.0, 24.5)]   # chamber 
 TUBE_BOLTS = [(x, s * 49.5) for x in (-10.0, 10.0) for s in (-1, 1)]  # tube end bolts (x, y), clear of the
                                                                       # lower-link bolt heads
 HOUSING_POCKET_R = M3_HEAD_D / 2 + 0.3      # head pockets of the 8 housing screws (from below)
-CASE_BOSS_R = (HOUSING_POCKET_R + 2.0, M3_INS / 2 + 2.0)   # bosses round the chamber screws: lower half round
-                                            # the head pockets, upper half round the inserts (2 mm walls). The
+CASE_BOSS_R = HOUSING_POCKET_R + 2.0        # bosses round the chamber screws, the same in both halves: 2 mm
+                                            # walls round the head pockets below, 3.15 mm round the inserts
+                                            # above (2 mm before, a step in from the lower half's boss). The
                                             # pockets broke out of the chamber's end faces and bottom edges, and
                                             # the inserts had 0.5 mm walls to the end faces
 TUBE_HEAD_Z = CASE_SPLIT_Z - 4.0            # tube-end screws' head faces: 4 mm of plastic under the heads
@@ -1759,8 +1760,9 @@ def part_rear_housing(which):
         bw, by0, bz0, bz1 = TUBE_BLOCK
         solid = U(solid, box(-bw, bw, s * by0, s * CASE_END_Y, bz0, bz1))
     for x, y in CASE_BOLTS:                 # bosses round the chamber screws' head pockets and inserts
-        solid = U(solid, cyl((x, y, CH_Z0), (x, y, zc), CASE_BOSS_R[0]),
-                  cyl((x, y, zc), (x, y, TUBE_BLOCK[3]), CASE_BOSS_R[1]))
+        zt = TUBE_BLOCK[3]                  # over the inserts they taper into the chamber's rounded top edge
+        solid = U(solid, cyl((x, y, CH_Z0), (x, y, zt), CASE_BOSS_R),
+                  cone((x, y, zt), (x, y, zt + 2.5), CASE_BOSS_R, CASE_BOSS_R - 2.5))
     g = CLEVIS_GAP / 2
     for ya, yb in ((-g - RL_EAR_T, -g), (g, g + RL_EAR_T)):
         solid = U(solid, ear_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] + ya, RAF_APEX[1] + yb, 6.0))

@@ -39,7 +39,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Rear tower's front wall: it joins the pillars over the driveshaft, with a 45 deg gusset at each end and 4 slots in its top for the tie bolts' nuts](renders/34_tower_front_wall.png) | ![Battery cradle's front wall from inside the cradle: 6.5 mm thick, the sonar mast's 2 insert holes down the middle of its top, the flange's insert holes through it. A web along the driveshaft tunnel runs from it back through the saddles to the rear wall](renders/35_cradle_front_wall.png) |
 | ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
 | ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
-| ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | |
+| ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
 
 ## Key numbers
 
@@ -196,9 +196,11 @@ of **three parts**:
     joined to the tube by a sliver, with 0.35 mm of wall round the head and 1 mm round the
     insert. The block and the nuts stop 0.75 mm short of the lower-link and shock bolt
     heads.
-  * **Chamber screws:** each has a boss in both halves, with 2 mm of wall round its head
-    pocket and its insert. Before, the head pockets broke out of the chamber's end faces and
-    bottom edges, and the inserts had 0.5 mm walls to the end faces. The two front screws
+  * **Chamber screws:** each has a boss through both halves, 10.3 mm across, with 2 mm of
+    wall round its head pocket and 3.15 mm round its insert. Over the insert it tapers into the
+    chamber's top edge. The upper half's bosses were narrower than the lower half's (8 mm, a
+    2 mm wall round the insert). Before that, the head pockets broke out of the chamber's end
+    faces and bottom edges, and the inserts had 0.5 mm walls to the end faces. The two front screws
     moved 1 and 1.5 mm outwards: their inserts touched the axle bearings' seats.
   * The outer bearings sit 1 mm in from the tube ends, behind a 1 mm lip in both halves, so
     they can't walk out of their seats. The lip's hole is 4.8 mm, so it bears on the outer
