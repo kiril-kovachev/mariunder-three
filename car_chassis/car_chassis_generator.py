@@ -47,7 +47,8 @@ Layout
     * Ground clearance 34.7 mm under the floor (unsprung: rear housing 35.2, front C-hub 30.7,
       lower arms 31.7); 103.4 x 40.7 mm TPU tyres (10 % bigger than the first 94 x 37 mm).
     * Body: on magnets, two posts on the front shock hoop + two on the tail (no screws, no
-      holes in the hood). Hood up, body off, battery out.
+      holes in the hood) + two on the battery clamp, under a bar glued between the doors. Hood
+      up, body off, battery out.
 """
 import adsk.core
 import adsk.fusion
@@ -467,6 +468,9 @@ SONAR_Z = BODY_LOW_Z + 78.0           # transducer axis at the can faces: fixed 
 BODY_POST_F = (234.0, 12.0)           # (x, |y|) posts on the hoop. Their heads lean outwards to the magnets:
 BODY_MAG_F = (234.0, 21.0)            # (x, |y|) where the 2 front magnets meet the hood. Out here, because the
                                       # front brace (12 mm half width) goes in from above between the heads
+BODY_NOSE_DROP = 1.0                  # the body is tipped nose-down about the tail's magnets, so the hood sits
+                                      # this much lower at the front magnets (the front posts follow it).
+                                      # At 1.0 a rear tyre on its bump stop at full roll still clears by 0.5 mm
 BODY_HEAD_F = (7.6, 5.0)              # magnet head: half width, corner radius
 BODY_SEAT_F = (0.8, 5.4, 6.1)         # the head's rim ends this far under the hood, round the hood's magnet:
                                       # radius at the magnets' joint and at the rim. It keeps the hood from
@@ -492,6 +496,17 @@ BODY_POSTS_R = [(-57.0, s * 17.0) for s in (-1, 1)]   # (x, y) where the 2 tail 
 BODY_POST_R_SEC = (14.0, 3.0, 1.6)    # width (y), corner radius, wall ahead of the magnet pocket
 MAGNET_D, MAGNET_T = 10.0, 3.0
 MAGNET_GAP = MAGNET_T + 0.3           # post top under the lid: room for the glued magnet and its epoxy
+# bar between the doors, just over the battery clamp: glued into the body, 2 magnets hold it on the clamp.
+# Everything on it starts at its rear face (the print bed). Ahead of the clamp's latch screw (x to 121)
+BAR_X, BAR_W, BAR_T = 122.0, 10.0, 4.0
+BAR_Z = BC_TOP + 1.0                  # underside
+BAR_RIB = (3.0, 6.0)                  # rib along its top: width, height. Without it the bar would bend ~8 times
+                                      # as much; its top (138) stays just under the window sills (140)
+BAR_PAD = (20.0, 108.0, 73.5)         # end pads glued to the doors: length (x), bottom z, inner face |y|
+BAR_GLUE = 0.4                        # epoxy between the pads and the doors
+BAR_MAG = (129.0, 28.0)               # (x, |y|) of its magnets: over the clamp's cap rail and a pad on its right rail
+BAR_BOSS = (7.0, 0.7)                 # boss round each magnet: half width, height under the bar
+BAR_SEAT = (1.0, 5.4, 5.8)            # the bar's magnets sit this deep in the clamp: radius at the joint, at the top
 
 # =====================================================================================
 # GEOMETRY HELPERS (temporary B-Rep: fast, no timeline)
@@ -1183,6 +1198,12 @@ def strength_report(mass=1.6, front_share=0.5, g_land=5.0):
     row("front shock bridge: bolt bearing at the rear of its %.1f mm hole" % L,
         Fsf / L * (1.0 + 6.0 * (FSH_SEAT + L / 2) / L) / 3.0, PETG_ALLOW)
     row("front shock hoop crossbar", Fsf * (F_ST[1] - 9.0) / (2 * W_rect(HOOP_PLATE_T, HOOP_Z[1] - HOOP_Z[0])), PETG_ALLOW)
+    # body bar: 15 N on each magnet when the body is pulled off; ends taken as hinged (they are glued)
+    A1, A2 = BAR_W * BAR_T, BAR_RIB[0] * BAR_RIB[1]
+    h = BAR_T + BAR_RIB[1]
+    zn = (A1 * BAR_T / 2 + A2 * (BAR_T + BAR_RIB[1] / 2)) / (A1 + A2)
+    Ib = (BAR_W * BAR_T ** 3 + BAR_RIB[0] * BAR_RIB[1] ** 3) / 12 + A1 * (zn - BAR_T / 2) ** 2 + A2 * (BAR_T + BAR_RIB[1] / 2 - zn) ** 2
+    row("body bar at its magnets (15 N each, pulling the body off)", 15.0 * (BAR_PAD[2] - BAR_MAG[1]) * (h - zn) / Ib, PETG_ALLOW)
     kp_span = sum(F_KP_PLATES[1]) / 2 - sum(F_KP_PLATES[0]) / 2
     Fkp = Ff * (AXLE_Z + (F_W[1] - kp_at(0.0)[1])) / kp_span
     row("kingpin d4: shoulder screw / dowel (shear, %.0f N)" % Fkp, Fkp / (math.pi * 4.0 ** 2 / 4), BOLT_ALLOW)
@@ -1619,7 +1640,8 @@ def part_battery_clamp():
     centre beam on the collar's top and a right rail on the stem's ridge. The beam runs back onto
     the rear tower's lug (M3 x 16 down into an insert); a tongue runs from the right rail over the
     dock onto the boss on its end wall (M3 x 10). Undo those 2 screws and swing it up and over to
-    the left; the battery then slides out of the dock and lifts out. The pressing faces stand
+    the left; the battery then slides out of the dock and lifts out. 2 magnets in its top, in the cap
+    rail and in a pad on the right rail, hold the bar between the body's doors. The pressing faces stand
     BC_PAD_GAP off the battery: 2 mm foam tape on them takes up the battery's tolerance. The
     pusher holds the stem home in the dock, and closing the clamp pushes it home if it isn't."""
     hy, hz = BC_HINGE
@@ -1640,7 +1662,8 @@ def part_battery_clamp():
              box(px0, px1, yp, yp + pt, pz0, BC_TOP),                    # pusher
              box(xa, xb, BC_RAIL_R[0], BC_RAIL_R[1], zr, BC_TOP),        # right rail
              box(lx0, lx1, BC_LATCH_SCREW[1] - 4.5, BC_RAIL_R[1], BC_LATCH_Z, BC_TOP),   # latch tongue
-             cyl((k0, hy, hz), (k1, hy, hz), BC_KNUCKLE_R)]             # hinge tube
+             cyl((k0, hy, hz), (k1, hy, hz), BC_KNUCKLE_R),             # hinge tube
+             box(BAR_MAG[0] - 7.5, BAR_MAG[0] + 7.5, BC_RAIL_R[0], -BAR_MAG[1] + 7.5, BC_TOP - 7.0, BC_TOP)]  # body magnet's pad
     ya, yb = BC_ARM_Y
     gt, gb = BC_ARM_GUSSET
     for (x0, x1), (ax0, ax1) in zip(BC_BARS, BC_ARM_X):
@@ -1653,6 +1676,10 @@ def part_battery_clamp():
             vhole(BC_REAR_SCREW[0], BC_REAR_SCREW[1], RT_TOP, BC_TOP, M3_CLR),
             vhole(BC_REAR_SCREW[0], BC_REAR_SCREW[1], BC_REAR_SEAT, BC_TOP + 1.0, 6.6),     # head's counterbore
             vhole(BC_LATCH_SCREW[0], BC_LATCH_SCREW[1], BC_LATCH_Z, BC_TOP, M3_CLR)]
+    for s in (-1, 1):                   # the body bar's magnets: a pocket each, and a seat for the bar's magnet over it
+        x, y, zj = BAR_MAG[0], s * BAR_MAG[1], BC_TOP - BAR_SEAT[0]
+        cuts += [cyl((x, y, zj - MAGNET_T - 0.2), (x, y, zj + 0.1), MAGNET_D / 2 + 0.15),
+                 cone((x, y, zj), (x, y, BC_TOP), BAR_SEAT[1], BAR_SEAT[2])]
     return D(U(*parts), *cuts)
 
 
@@ -2028,7 +2055,7 @@ def part_tail():
     rm = MAGNET_D / 2 + 0.15
     posts, cuts = [], []
     for mx, my in BODY_POSTS_R:
-        plane = body_underside_plane(mx, my, MAGNET_D / 2 + 2)
+        plane = body_underside_plane(mx, my, MAGNET_D / 2 + 2, level=True)   # the nose tips about these magnets
         p0, n = plane_point(mx, my, plane, MAGNET_GAP)
         pb = vsub(p0, vmul(n, MAGNET_T + 0.2))                  # pocket floor: the lid leans back, so the
         x1 = pb[0] + rm * math.sqrt(1 - n[0] ** 2) + wall       # pocket runs forward and down into the post
@@ -2180,14 +2207,78 @@ def front_body_posts():
     return solids, cuts
 
 
-def body_magnets(hood):
-    """The body's 4 pairs of magnets: the ones glued under the shell (hood), or the ones in the posts."""
+def door_planes(s):
+    """The inside of a door (s = 1: left) where the bar's end is glued: planes (x0, z0, a, b, c),
+    |y| = a + b (x - x0) + c (z - z0), BAR_GLUE inside the shell. One for the flat part of the
+    door, one for the waist rail over it. Sampled with rays, because the mesh has few points there."""
+    x1 = BAR_X + BAR_PAD[0]
+    near = [t for t in body_map()["tris"]
+            if min(t[0], t[3], t[6]) < x1 + 1 and max(t[0], t[3], t[6]) > BAR_X - 1 and
+            min(t[2], t[5], t[8]) < 137 and max(t[2], t[5], t[8]) > BAR_PAD[1] - 1 and min(s * t[1], s * t[4], s * t[7]) > 60]
+
+    def inner(x, z):
+        best = None
+        for ax, ay, az, bx, by, bz, cx, cy, cz in near:
+            d = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz)
+            if abs(d) < 1e-9:
+                continue
+            u = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / d
+            w = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / d
+            if u >= 0 and w >= 0 and u + w <= 1:
+                y = s * (u * ay + w * by + (1 - u - w) * cy)
+                best = y if best is None or y < best else best
+        return best
     out = []
-    for mx, my, r in ([(BODY_MAG_F[0], s * BODY_MAG_F[1], BODY_HEAD_F[0] + 0.4) for s in (-1, 1)] +
-                      [(x, y, MAGNET_D / 2 + 2) for x, y in BODY_POSTS_R]):
-        p0, n = plane_point(mx, my, body_underside_plane(mx, my, r), MAGNET_GAP)
-        out.append(cyl(p0, vadd(p0, vmul(n, MAGNET_T if hood else -MAGNET_T)), MAGNET_D / 2))
-    return U(*out)
+    for z0, z1, n in ((BAR_PAD[1], BAR_Z - 2.0, 7), (BAR_Z - 2.0, 136.0, 6)):
+        xm, zm = (BAR_X + x1) / 2, (z0 + z1) / 2
+        pts = []
+        for i in range(6):
+            for j in range(n):
+                x, z = BAR_X + (x1 - BAR_X) * i / 5 + 0.013, z0 + (z1 - z0) * j / (n - 1) + 0.017
+                pts.append((x - xm, z - zm, inner(x, z)))
+        a, b, c = _fit_plane(pts)
+        a -= max(0.0, max(a + b * dx + c * dz - y for dx, dz, y in pts)) + BAR_GLUE
+        out.append((xm, zm, a, b, c))
+    return out
+
+
+def part_body_bar():
+    """Bar between the body's doors, just over the battery clamp: BAR_W x BAR_T with a rib along its
+    top, a gusseted pad at each end glued to the inside of the door, and 2 bosses under it with
+    the magnets that sit in the clamp's. It ties the doors together and holds the middle of the
+    body down. Printed on its rear face: every section is drawn along the bar, with no supports."""
+    x1, zt = BAR_X + BAR_W, BAR_Z + BAR_T
+    pl, pz, py = BAR_PAD
+    hb, db = BAR_BOSS
+    zj = BC_TOP - BAR_SEAT[0]                          # where the magnets meet
+    parts = [box(BAR_X, x1, -84.0, 84.0, BAR_Z, zt),
+             box(BAR_X, BAR_X + BAR_RIB[0], -84.0, 84.0, zt - 0.5, zt + BAR_RIB[1])]
+    cuts = []
+    for s in (-1, 1):
+        parts.append(box(BAR_X, BAR_X + pl, s * py, s * 84.0, pz, BAR_Z))                               # pad
+        parts.append(prism_yz([(s * (py + 0.5), BAR_Z + 0.5), (s * (py - 12.0), BAR_Z + 0.5),
+                               (s * (py + 0.5), BAR_Z - 12.0)], BAR_X, x1))                             # gusset
+        parts.append(box(BAR_X, BAR_MAG[0] + hb, s * (BAR_MAG[1] - hb), s * (BAR_MAG[1] + hb), BAR_Z - db, zt))
+        cuts.append(cyl((BAR_MAG[0], s * BAR_MAG[1], zj), (BAR_MAG[0], s * BAR_MAG[1], zj + MAGNET_T + 0.2), MAGNET_D / 2 + 0.15))
+        for xm, zm, a, b, c in door_planes(s):         # off with all that is outside the door's inside
+            n = vnorm((-b, s, -c))
+            u = vnorm(vcross((0, 0, 1), n))
+            cuts.append(obox(vadd((xm, s * a, zm), vmul(n, 50.0)), u, vcross(n, u), 100.0, 100.0, 100.0))
+    return D(U(*parts), *cuts)
+
+
+def magnet_pairs():
+    """Where the body's magnets meet, and the direction up to the body's own: front 2, tail 2, clamp 2."""
+    out = []
+    for mx, my, r, level in ([(BODY_MAG_F[0], s * BODY_MAG_F[1], BODY_HEAD_F[0] + 0.4, False) for s in (-1, 1)] +
+                             [(x, y, MAGNET_D / 2 + 2, True) for x, y in BODY_POSTS_R]):
+        out.append(plane_point(mx, my, body_underside_plane(mx, my, r, level), MAGNET_GAP))
+    return out + [((BAR_MAG[0], s * BAR_MAG[1], BC_TOP - BAR_SEAT[0]), (0.0, 0.0, 1.0)) for s in (-1, 1)]
+
+
+def magnets(pairs, up):
+    """One magnet of each pair: the body's (up = 1), or the car's under it (-1)."""
+    return U(*[cyl(p, vadd(p, vmul(n, up * MAGNET_T)), MAGNET_D / 2) for p, n in pairs])
 
 
 def fsh_bridge_x1():
@@ -2426,7 +2517,7 @@ def _fit_plane(pts):
 
 def _shell_column(x0, y0, r, which):
     cells = {}
-    for x, y, z in body_verts():
+    for x, y, z in body_map()["level"]:
         dx, dy = x - x0, y - y0
         if dx * dx + dy * dy <= r * r:
             k = (math.floor(dx / 2.0), math.floor(dy / 2.0))
@@ -2441,12 +2532,19 @@ def _shell_column(x0, y0, r, which):
     return pts
 
 
-def body_underside_plane(x0, y0, r):
-    """Plane (a, b, c): z = a + b (x - x0) + c (y - y0), under the shell everywhere in the disc."""
+def body_underside_plane(x0, y0, r, level=False):
+    """Plane (a, b, c): z = a + b (x - x0) + c (y - y0), under the shell everywhere in the disc.
+    It is fitted to the shell before its nose is tipped down (level: that plane), then tipped with
+    it: a fit to a few mesh points must not change with the tip."""
     pts = _shell_column(x0, y0, r, "under")
     a, b, c = _fit_plane(pts)
     a -= max(0.0, max(a + b * dx + c * dy - z for dx, dy, z in pts))
-    return (a, b, c)
+    if level:
+        return (a, b, c)
+    x, _, z = nose_tip(x0, y0, a)
+    ct, st = _nose_angle()
+    b, c = (b * ct - st) / (ct + b * st), c / (ct + b * st)
+    return (z + b * (x0 - x), b, c)
 
 
 def plane_point(x0, y0, plane, gap):
@@ -2982,7 +3080,8 @@ def ref_parts():
     r["motor_bolts"] = motor_strap_bolts()
     r["brace_bolts"] = brace_bolts()
     r["clamp_bolts"] = battery_clamp_bolts()
-    r["post_magnets"], r["hood_magnets"] = body_magnets(False), body_magnets(True)
+    mp = magnet_pairs()
+    r["post_magnets"], r["clamp_magnets"], r["body_magnets"] = magnets(mp[:4], -1), magnets(mp[4:], -1), magnets(mp, 1)
     r["hub_bolts"] = U(front_hub_bolts(1), front_hub_bolts(-1), front_arm_bolts(1), front_arm_bolts(-1))
     el = U(box(28, 78, -25, 25, SPINE_Z1, SPINE_Z1 + 43),           # HW-039 (BTS7960) + heatsink
            box(-20, 23, 4, 24, SPINE_Z1, SPINE_Z1 + 14),              # 12V->5V buck converter
@@ -3047,9 +3146,23 @@ def make_reference_meshes(log):
 _BODY = {}
 
 
+def _nose_angle():
+    """(cos, sin) of the body's nose-down tip."""
+    s = BODY_NOSE_DROP / (BODY_MAG_F[0] - BODY_POSTS_R[0][0])
+    return math.sqrt(1 - s * s), s
+
+
+def nose_tip(x, y, z):
+    """The body's nose-down tip, about the tail's magnets on the engine lid."""
+    ct, st = _nose_angle()
+    dx, dz = x - BODY_POSTS_R[0][0], z - (BODY_LOW_Z + 20.0)
+    return (BODY_POSTS_R[0][0] + dx * ct + dz * st, y, BODY_LOW_Z + 20.0 - dx * st + dz * ct)
+
+
 def body_map():
-    """The body STL turned upright (undo the print tilt), scaled and placed. Cached."""
-    key = (BODY_ROT_DEG, BODY_SCALE, BODY_FLIP, BODY_X_REAR, BODY_LOW_Z)
+    """The body STL turned upright (undo the print tilt), scaled, placed and tipped nose-down by
+    BODY_NOSE_DROP about the tail's magnets. Cached. "level": its vertices before the tip."""
+    key = (BODY_ROT_DEG, BODY_SCALE, BODY_FLIP, BODY_X_REAR, BODY_LOW_Z, BODY_NOSE_DROP)
     if _BODY.get("key") == key:
         return _BODY
     src = read_stl(BODY_SRC)
@@ -3067,10 +3180,13 @@ def body_map():
         w_, u_, l_ = rot(x, y, z)
         along = (l_ - lmin) if not BODY_FLIP else (lmax - l_)
         return (BODY_X_REAR + along * k, sgn * (w_ - xmid) * k, BODY_LOW_Z + (u_ - umin) * k)
+    pts_of = lambda tt: list({(round(t[i], 2), round(t[i + 1], 2), round(t[i + 2], 2)) for t in tt for i in (0, 3, 6)})
     tris = map_tris(src, fb)
-    verts = list({(round(t[i], 2), round(t[i + 1], 2), round(t[i + 2], 2)) for t in tris for i in (0, 3, 6)})
+    level = pts_of(tris)
+    tris = map_tris(tris, nose_tip)
+    verts = pts_of(tris)
     _BODY.clear()
-    _BODY.update(key=key, tris=tris, verts=verts)
+    _BODY.update(key=key, tris=tris, verts=verts, level=level)
     return _BODY
 
 
@@ -3148,6 +3264,7 @@ PRINTED = [
     ("motor_strap_front", lambda: part_motor_strap(2)),
     ("sonar_mast", part_sonar_mast),
     ("front_brace", part_front_brace),
+    ("body_bar", part_body_bar),
     ("tyre", part_tyres),
     ("rim_front", part_rims_front),
     ("rim_rear", part_rims_rear),
@@ -3158,7 +3275,8 @@ REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 
             "battery": 185, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 17.5,
             "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "dock_contacts": 7, "electronics": 110,
-            "post_magnets": 4 * 1.8}      # the 4 under the shell (hood_magnets) count as the body's
+            "post_magnets": 4 * 1.8, "clamp_magnets": 2 * 1.8}    # body_magnets count as the body's
+BODY_PARTS = {"body_bar"}       # printed parts that lift off with the body: not in the car's mass
 PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
 
 
@@ -3243,6 +3361,8 @@ def check(des):
     printed, refs = bodies_by_prefix(root)
     tot, mx, mz = 0.0, 0.0, 0.0
     for name, b in printed:
+        if name in BODY_PARTS:
+            continue
         m = b.volume * density(name)
         c = b.physicalProperties.centerOfMass
         tot += m
@@ -3432,8 +3552,9 @@ def sweep_rear(des):
 
 
 BODY_NEAR = {"front_bulkhead": 0.5}     # the hood may come this close to the servo cage (it sat 0.7 mm
-                                        # above it on the 94 mm tyres; about 6 mm now)
-BODY_NEAR["REF_hood_magnets"] = 0.0     # glued to the shell
+                                        # above it on the 94 mm tyres; about 5 mm now)
+BODY_NEAR["REF_body_magnets"] = 0.0     # glued to the shell
+BODY_NEAR["body_bar"] = 0.2             # and so are the bar's ends, with BAR_GLUE of epoxy
 
 
 def body_clearance(des, margin=2.0, tyre_margin=0.01):

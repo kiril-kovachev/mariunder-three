@@ -34,11 +34,12 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Tower-to-cradle joint from the side: the pillar's pad against the cradle's rear wall, and the 45 deg diagonals across the pillar's two windows](renders/26_tower_cradle_tie_side.png) | ![Motor in three 10 mm straps: bolt heads in pockets in the side blocks, nylocs in the slots in the saddles' sides](renders/27_motor_straps.png) |
 | ![Front brace: foot on the sonar mast's base, bar with a stiffening web under it over the motor straps, a gusset up to the plate bolted to the back of the shock hoop, then a block over the hoop between the body posts and a cap on the servo cage's roof over the upper-link tower, 2 bolts down into the tower](renders/28_front_brace.png) | ![Spine gussets from below: cross web between the tower's pillars, triangular gussets under the spine's ribs with the rib bosses, the tail's saddle round the ribs](renders/29_spine_gussets.png) |
 | ![Rear spine and tail: the tail's saddle under the deck's rear end, plate and side webs down to the bumper, the two magnet posts for the body on the bumper](renders/30_tail_saddle.png) | ![Floor brace from below, from the rear tower's feet to the front bulkhead's front screws: a plate under the tower, an X in each of the battery cradle's two bays, the X under the front floor, a strip under the keel and a front cross member; 16 countersunk screws](renders/31_floor_brace.png) |
-| ![Battery clamp shut: hinged along the top of the cradle's left wall on an M3 x 70 pin, centre beam screwed down onto the rear tower's lug, pusher on the battery's cap end](renders/32_battery_clamp.png) | ![Battery clamp swung open to the left on its hinge, battery slid out of its dock and lifting out](renders/33_battery_clamp_open.png) |
+| ![Battery clamp shut: hinged along the top of the cradle's left wall on an M3 x 70 pin, centre beam screwed down onto the rear tower's lug, pusher on the battery's cap end, the body bar's 2 magnets in its top](renders/32_battery_clamp.png) | ![Battery clamp swung open to the left on its hinge, battery slid out of its dock and lifting out](renders/33_battery_clamp_open.png) |
 | ![Battery dock on the cradle's right wall: the stem's end in its sleeve, the + (front) and - (rear) contacts in their cheeks with the wire's ring terminal under each screw head, the clamp's tongue screwed down onto the boss on the end wall](renders/37_battery_dock.png) | ![Inside the battery dock, battery out: the 2 acorn-nut contacts' domes in their pockets on the upper flats, stepped lead-in at the mouth, the saddles shaped to the stem's lower corners](renders/38_battery_dock_inside.png) |
 | ![Rear tower's front wall: it joins the pillars over the driveshaft, with a 45 deg gusset at each end and 4 slots in its top for the tie bolts' nuts](renders/34_tower_front_wall.png) | ![Battery cradle's front wall from inside the cradle: 6.5 mm thick, the sonar mast's 2 insert holes down the middle of its top, the flange's insert holes through it. A web along the driveshaft tunnel runs from it back through the saddles to the rear wall](renders/35_cradle_front_wall.png) |
 | ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
-| ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | |
+| ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
+| ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | |
 
 ## Key numbers
 
@@ -49,7 +50,7 @@ take the loads were sized by hand calculation. Both results are below.
 | Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
-| Body | Lowest point 91.7 mm above the ground, as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 6.2 mm above the servo cage |
+| Body | Lowest point 90.9 mm above the ground, about as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 5.1 mm above the servo cage |
 | Mass without the body | About 2.0 kg with the battery and the hardware (PETG at about 50 % infill) |
 | Centre of gravity | 73.0 mm above the ground, 138.2 mm ahead of the rear axle |
 | Weight split | 54 % front / 46 % rear |
@@ -76,7 +77,10 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     while rolled. A front tyre at full bump and full lock, on its shock's bump stop, clears
     the inside of its arch by about 1.6 mm.
 
-  The hood now sits about 6.2 mm above the servo cage. Everything else keeps at least 2 mm.
+  The nose is then tipped down 1 mm at the front magnets, about the tail's magnets
+  (`BODY_NOSE_DROP`). That leaves the rear tyres about 0.5 mm and the front ones about 1.4 mm
+  at those extremes. The hood now sits about 5.1 mm above the servo cage. Everything else
+  keeps at least 2 mm.
 * **Track wider, 164 mm front and rear:**
   * **Rear:** `rim_rear.stl` is `rim.stl` with its hex socket 10 mm deeper and its hub 7 mm
     longer on the inside, so the same axle hex holds the wheel 10 mm further out. The
@@ -464,7 +468,7 @@ and the upper-link tower straight back to the battery cradle:
     the cage's rear wall. Two M3 x 10 go down through it into inserts in the tower.
   * A gusset carries the bar's line up into the cap. It starts on the bar's top edge, 27 mm
     behind the hoop.
-  * The cap and its bolt heads stay at least 8.3 mm under the hood.
+  * The cap and its bolt heads stay at least 7.2 mm under the hood.
 * **Bar:** 10 x 12 mm, on the centre line, from the plate down over the motor straps to the
   mast. The strap bolts, at 25 mm off the centre line, stay reachable with a hex key.
 * **Web:** a stiffening web under the bar, as wide as the bar. It runs from the lip at the
@@ -672,9 +676,9 @@ brace's foot on the mast's base. The can faces are 170 mm above the
 ground and 155 mm behind the front bumper. The holder tilts the sensor **10 deg up**, so the
 beam passes over the hood.
 
-* **Beam check:** the beam is 15 deg half angle from the 16 mm can face. Only a few hood
-  points are in the beam, all at grazing angles, which reflect the sound away. Being high
-  up, the sensor does not see the floor either.
+* **Beam check:** the beam is 15 deg half angle from the 16 mm can face. It just clears the
+  hood, by about 1 mm, and a hood that close would only be grazed, which reflects the sound
+  away. Being high up, the sensor does not see the floor either.
 * **Low obstacles up close are missed.** The lowest point the beam reaches is about 126 mm
   at 25 cm in front of the car, 104 mm at 50 cm and 61 mm at 1 m.
 
@@ -713,7 +717,7 @@ axles sit where they did on the chassis.
   strap (at full bump). At 30 deg they kept 0.8 and 1.6 mm, and now, with the kingpins 5 mm
   further out (see the shock's bottom mount), 2.8 and 5.1 mm. The turning circle grows from
   about 1.02 to 1.15 m.
-* Each tyre is about 27 g heavier (76 g), so the car is about 1.99 kg without the body.
+* Each tyre is about 27 g heavier (76 g), so the car is about 2.0 kg without the body.
   The rear axle and the front axle bolts go from a safety factor of 2.0 to 1.9.
 * The CG is 72.8 mm above the ground instead of 69.1.
 * The sonar sits 10 mm higher, so the lowest point its beam reaches ahead of the car is
@@ -722,14 +726,15 @@ axles sit where they did on the chassis.
 ### The body
 
 `car_upper_body.stl` (201 mm long as supplied) is scaled to **165 %**. It is turned upright:
-the belt line is level and the nose rakes down. The shell's lowest point is 91.7 mm above the
-ground, and the hood sits about 6.2 mm above the servo cage.
+the belt line is level and the nose rakes down. The shell's lowest point is 90.9 mm above the
+ground, and the hood sits about 5.1 mm above the servo cage.
 
-**Mounting (4 pairs of magnets, no screws and no holes in the hood):**
+**Mounting (6 pairs of magnets, no screws and no holes in the hood):**
 
 * **Front:** two posts on the front shock hoop hold a 10 x 3 mm magnet each, 42 mm apart,
   3.3 mm under the hood. A second magnet, glued inside the hood, sits on each one. (It used
-  to be two countersunk screws through the hood.)
+  to be two countersunk screws through the hood.) The body is tipped 1 mm nose-down about the
+  tail's magnets, so the posts are 1 mm shorter than the level body would need.
   * The posts lean out at 45 deg to their heads, because the front brace goes in from above
     between them. They need no supports.
   * Each head has a rim round the hood's magnet, to 0.8 mm under the hood. It keeps the hood
@@ -741,8 +746,24 @@ ground, and the hood sits about 6.2 mm above the servo cage.
   sideways on a single point. Each post's top is square to the lid's slope (about 62 deg)
   and sits 3.3 mm under it. A 10 x 3 mm magnet in each top holds a second magnet glued
   inside the lid, with about 1 mm of epoxy.
-* **Battery change:** pull the hood up off its two magnets, then lift the body off the tail's
-  posts. Then undo the
+* **Middle:** a bar (`body_bar.stl`) ties the two doors together just over the battery clamp,
+  and two magnets hold it down on the clamp.
+  * It is 10 mm wide and 4 mm thick, with a 3 x 6 mm rib along its top. The span is 150 mm.
+    Without the rib the magnets would bend it about 18 mm before they let go; with it, about
+    2 mm (worked out for hinged ends; glued ends bend less). The rib's top stays 2 mm under the
+    window sills.
+  * Each end has a pad, 20 x 20 mm, glued to the flat inside of the door with 0.5-1 mm of
+    epoxy, and a gusset under the bar.
+  * Its 2 magnets are 56 mm apart. They sit 1 mm deep in seats in the clamp's top, over
+    the clamp's two magnets: one in the cap rail, one in a pad on the right rail. So the
+    doors can't slide sideways or rattle.
+  * It is a separate part, so the body still prints as it comes.
+  * Run the sonar's cable through the gap beside the clamp's centre beam, under the bar, so
+    the bar doesn't pinch it.
+* **Battery change:** hold the chassis down with one hand and pull the hood up. The front and
+  the middle pairs let go almost together, at up to about 45 N at the hood (worked out), which
+  is more than the car weighs. Then lift the body off the tail's posts. The bar comes off with
+  it. Then undo the
   battery clamp's 2 screws and swing it open to the left. Slide the battery 13 mm left, out
   of its dock, and lift it out. Put the new one in the same way, and close the clamp.
 
@@ -932,11 +953,11 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 * **The most loaded bolts** are the front axle bolts (2.2, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (72.5 mm). That is the price of the clearance, the travel and the
+* **The CG is higher** (72.6 mm). That is the price of the clearance, the travel and the
   bigger tyres.
 * **Little margin at the arches.** On their bump stops at full axle roll, the rear tyres
-  clear theirs by about 0.8 mm (about 9 mm straight). On its bump stop at full lock, the
-  front tyre on the inside of the turn clears its arch by about 1.6 mm. Without the bump
+  clear theirs by about 0.5 mm (about 9 mm straight). On its bump stop at full lock, the
+  front tyre on the inside of the turn clears its arch by about 1.4 mm. Without the bump
   stops they would rub (see the values to confirm).
 * **Less steering lock.** 30 deg instead of 35, so the turning circle is about 1.15 m
   instead of 1.02 m. At 30 deg the front tyre now leaves 2.8 mm to the front floor
@@ -973,7 +994,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | floor_rear | 1 | 165 cm3 | Floor on the bed | Battery cradle with webs along the driveshaft tunnel and floor ribs, rear tower seat, 6.5 mm front wall. 2 hinge knuckles on top of the left wall for the battery clamp, each on a 60 deg gusset. The battery's dock on the right wall: its sleeve's roof is 30 deg off vertical with an 11 mm bridge along the ridge, the contact pockets print as holes, and it slopes at 45 deg underneath past the wall. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss on the dock's end wall, 2 from below in the middle saddle for the floor brace |
 | floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper. 4 inserts from below in the rear and front saddles, for the floor brace |
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
-| battery_clamp | 1 | 37 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
+| battery_clamp | 1 | 38 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, the seats for the body bar's 2 magnets, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
 | rear_housing_lower | 1 | 24 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
 | rear_housing_upper | 1 | 24 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
@@ -989,6 +1010,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
+| body_bar | 1 | 14 cm3 | On its rear face (the long flat side with the rib), no supports. The layers then run along the bar | Ties the body's doors together over the battery clamp. 2 magnet pockets in the bosses under it; the end pads are glued to the doors |
 | tyre | **4** | 208 cm3 (about 76 g at the settings below) | **TPU 95A**, lying flat, no supports | 103.4 x 40.7 mm. One STL: print it four times |
 | rim_front | **2** | 56 cm3 | Like `rim.stl` | The two front rims: 14.1 mm seats for two 5 x 14 x 5 bearings, one pressed in from each face against a 1.8 mm ridge in the middle of the bore. The bore sits 4.5 mm further out in the rim, so the wheel sits 4.5 mm further in |
 | rim_rear | **2** | 65 cm3 | Like `rim.stl` | The two rear rims. The 5 mm hex socket is 10 mm deeper, so the wheel sits 10 mm further out on the axle |
@@ -1091,7 +1113,7 @@ every screw that passes through a rod-end ball.
 | M3 washers | about 64 | Shim each rod-end ball and each rear shock's bottom eye to the middle of its 8 mm clevis gap; either side of each front shock's bottom eye; under the tie-rod balls on the steering arms; 5 on each front shock's shaft and 10 on each rear shock's shaft as the bump stops |
 | M5 nyloc | 2 | Front axle bolts, in the pocket on each knuckle's inner face |
 | M5 washer, **10 mm** outside diameter (5.3 x 10 x 1) | 8 | Front axles, 4 per wheel: one under the head, two between the bearings, one between the inner bearing and the knuckle boss. The 15 mm washers would rub on the bearing's outer race |
-| Neodymium magnet 10 x 3 mm | 8 | Body mount: one in each of the 2 front posts and the 2 tail posts, one glued in the body over each |
+| Neodymium magnet 10 x 3 mm | 12 | Body mount: one in each of the 2 front posts and the 2 tail posts, one glued in the body over each; 2 in the battery clamp's top and 2 in the body bar |
 | Foam tape, 2 mm thick, 12 mm wide | about 25 cm | Battery clamp: under the centre beam and both rails and on the pusher, where they press on the battery; and on the 3 saddles under the cap |
 
 ## Assembly
@@ -1280,6 +1302,14 @@ every screw that passes through a rod-end ball.
       dab of epoxy on top of each magnet and lower the body on. Check that it sits straight
       and leave it until the epoxy has set. The magnets set in exactly the right place.
     * Pull the hood up, lift the body off and take the film away.
+    * Bar: glue 2 magnets into the pockets in the battery clamp's top. When they hold, lay cling
+      film over them and stick the bar's 2 magnets on top (they turn themselves the right way
+      round to attract). Put epoxy in the bar's 2 pockets and press the bar down onto them, rib
+      at the rear. The magnets stand about 1.3 mm out of it.
+    * When that has set, leave the bar on the clamp. Roughen the inside of both doors at its
+      pads. Put epoxy on the pads, lower the body onto its 4 magnets and tape the doors against
+      the pads until it has set.
+    * If the pads keep the body from going down onto its magnets, sand the pads.
 
 ## Before printing: values to confirm
 
@@ -1330,9 +1360,9 @@ every screw that passes through a rod-end ball.
     washer that touches only the inner ring (4 mm hole, under 6 mm across) between them.
     There is 0.5 mm of room.
 * **Wheel arches.** With the front shocks on their 2.5 mm bump stops at full lock, the
-  front tyre on the inside of the turn clears its arch by about 1.6 mm. With the rear
+  front tyre on the inside of the turn clears its arch by about 1.4 mm. With the rear
   shocks on their 5 mm stops at full axle roll (12 deg), the rear tyres clear theirs by
-  about 0.8 mm. Without the stops they would rub. If a tyre rubs, trim the arch lip, or add
+  about 0.5 mm. Without the stops they would rub. If a tyre rubs, trim the arch lip, or add
   a washer to that shock's bump stop.
 * **Battery.** The Parkside X12V shape (`BAT_*`) is approximate: measure yours. Check
   most of all the stem's section (`BAT_TRI`: the dock is 0.5 mm clear of it), where the
@@ -1363,13 +1393,13 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1992 g
-CG: x = 139.2 mm, z = 67.8 mm (72.5 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 1996 g
+CG: x = 139.1 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):
-   right transducer: 38 shell points in the beam, 0 of them steep, nearest 60 mm at (218, -11, 152)
-   left transducer: 31 shell points in the beam, 0 of them steep, nearest 60 mm at (218, 11, 152)
+   right transducer: 0 shell points in the beam, 0 of them steep
+   left transducer: 0 shell points in the beam, 0 of them steep
     250 mm ahead of the car the beam reaches down to 126 mm above the ground
     500 mm ahead of the car the beam reaches down to 104 mm above the ground
    1000 mm ahead of the car the beam reaches down to 61 mm above the ground
