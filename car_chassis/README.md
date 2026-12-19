@@ -40,6 +40,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
 | ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
 | ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
+| ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | |
 
 ## Key numbers
 
@@ -568,6 +569,15 @@ on nylocs. To take out the rest:
   18 mm ahead of the spline, so that screw is in double shear. The left end sits above the
   right one, with a 1.5 mm spacer between them. Conical bosses keep the plates clear of the
   tilted rod ends.
+  * **Thick top:** the tie rods pull 10 and 19 mm below the horn, so they twist the top plate.
+    Ahead of the horn's rim the plate is now 7.5 mm thick and 20 mm wide (3.5 x 13 mm before),
+    up to and including its corner with the web. With one rod taking the servo's whole stall
+    force (60 N), a stress model of the yoke gave 14 MPa at most instead of 34, and the lower
+    ball moved 0.6 mm sideways instead of 1.35. The corner itself went from 8 to 5 MPa: the
+    weak place was the thin plate between the horn and the screw.
+  * The tie-rod screw's head sits in a 6.5 mm counterbore, on the same seat as before, so the
+    screw, the rods and the steering angles are unchanged. The thick top stays at least 1.5 mm
+    from the servo and from the rods at full lock and travel.
 * **Tie rods:** two M4 rod ends on an M4 stud, 59.5 mm (left) and 60.2 mm (right) ball to
   ball. They go to the steering arms. The ball on each arm sits on an M3 screw with the nut
   captured under the arm.
@@ -950,7 +960,9 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
   thicker, and it is why the track stops at 164 mm.
 * **The most loaded printed parts** are the housing tube (safety factor 2.2), the yoke web
   (2.7) and the steering arm root (2.8, up from 1.8). The front shock mounts went from 2.1
-  to 4.1 with the bridge. Print the knuckles, the yoke and the housing halves at 100 %
+  to 4.1 with the bridge. The yoke's top plate is lower still at its worst point: 1.4 in the
+  stress model with one rod taking the servo's whole stall force (0.6 before it was
+  thickened). Print the knuckles, the yoke and the housing halves at 100 %
   infill.
 * **The most loaded bolts** are the front axle bolts (2.2, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
@@ -1009,7 +1021,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
 | c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
-| steering_yoke | 1 | 4.5 cm3 | On the web ("lay on face"), no supports | |
+| steering_yoke | 1 | 6.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |
 | front_brace | 1 | 31 cm3 | On its side, foot and lip on the bed, supports under the bar, its web and gusset, the front plate and the cap. The bar's load then runs along the layers | Sonar mast's base to the hoop, over the motor, with a stiffening web under the bar, then on over the hoop and the upper-link tower |
 | body_bar | 1 | 14 cm3 | On its rear face (the long flat side with the rib), no supports. The layers then run along the bar | Ties the body's doors together over the battery clamp. 2 magnet pockets in the bosses under it; the end pads are glued to the doors |
@@ -1395,8 +1407,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1996 g
-CG: x = 139.1 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 1997 g
+CG: x = 139.2 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):

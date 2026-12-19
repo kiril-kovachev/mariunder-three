@@ -421,6 +421,12 @@ HORN_EYE_Z = (66.5, 57.5)            # tie-rod ball heights on the yoke bolt, le
 YOKE_TOP, YOKE_BOT = (73.0, 76.5), (47.5, 51.0)   # 0.75 washers on 2 mm bosses: ~19 deg rod-end swivel
 YOKE_BOSS = 2.0                      # bosses around the tie-rod bolt; the plates stand clear of the rods
 YOKE_WEB_T, YOKE_WEB_W = 6.0, 15.0
+YOKE_CROWN = (74.5, 80.5, 10.0, HORN_R + 0.7)   # the top plate is this thick (bottom z, top z) and wide (half) ahead
+                                     # of the horn's rim (radius round the spline). The tie rods pull 8-19 mm under
+                                     # the horn, so they twist the plate. Its bottom stays over the tilted rod
+                                     # ends, its top 1.5 mm under the servo
+YOKE_HUB_R = 9.5                     # its round end under the horn (8 before: the rear horn screw's hole broke out)
+YOKE_CBORE_R = 3.25                  # counterbore in it for the tie-rod screw's head (its seat stays at YOKE_TOP)
 CAGE_TOP = 129.5
 CAGE_POST_W = 4.0                    # side posts of the servo cage
 
@@ -2479,18 +2485,30 @@ def part_knuckle(s):
 def part_steering_yoke():
     """Printed yoke under the aluminium disc horn (2 M3 + the spline screw): the M3 screw for both
     tie-rod ends passes through its top and bottom plates (double shear); the web closes the C
-    in front of the bolt, where the tie rods never point."""
+    in front of the bolt, where the tie rods never point. Ahead of the horn the top plate is
+    YOKE_CROWN thick and wide: it and its corner with the web take the twist from the tie rods,
+    which pull below it."""
     hx = SPLINE_X + HORN_X
     t0, t1 = YOKE_TOP
     b0, b1 = YOKE_BOT
     wx0, wx1 = hx + 6.2, hx + 6.2 + YOKE_WEB_T
-    top = U(cyl((SPLINE_X, 0, t0), (SPLINE_X, 0, t1), 8.0), box(SPLINE_X, wx1, -6.5, 6.5, t0, t1))
+    top = U(cyl((SPLINE_X, 0, t0), (SPLINE_X, 0, t1), YOKE_HUB_R), box(SPLINE_X, wx1, -6.5, 6.5, t0, t1))
     bot = U(cyl((hx, 0, b0), (hx, 0, b1), 6.5), box(hx, wx1, -6.5, 6.5, b0, b1))
     web = box(wx0, wx1, -YOKE_WEB_W / 2, YOKE_WEB_W / 2, b0, t1)
     # conical bosses (washer seat r 3.9): the tilted rod-end bodies pass close by at full droop / bump
     bosses = U(cone((hx, 0, t0 + 0.5), (hx, 0, t0 - YOKE_BOSS), 5.5, 3.9),
                cone((hx, 0, b1 - 0.5), (hx, 0, b1 + YOKE_BOSS), 5.5, 3.9))
-    body = I(U(top, bot, web, bosses), cyl((SPLINE_X, 0, b0 - 1), (SPLINE_X, 0, t1 + 1), HORN_X + 12.5))
+    # crown: the thick top, round the horn's rim. Its front corners are cut at 45 deg where it is wider
+    # than the web, so it prints on the web's front face without supports
+    c0, c1, hw, r0 = YOKE_CROWN
+    crown = D(box(SPLINE_X, wx1, -hw, hw, c0, c1), cyl((SPLINE_X, 0, t1), (SPLINE_X, 0, c1 + 1), r0),
+              cyl((hx, 0, t1), (hx, 0, c1 + 1), YOKE_CBORE_R))
+    q = YOKE_WEB_W / 2
+    xq = SPLINE_X + math.sqrt((HORN_X + 12.5) ** 2 - q * q)     # the rounded front's x at the web's edge
+    d = 1 / math.sqrt(2)
+    for s in (-1, 1):
+        crown = D(crown, obox((xq + 10.0 * d, s * (q + 10.0 * d), (c0 + c1) / 2), (d, s * d, 0), (-d, s * d, 0), 20.0, 40.0, 20.0))
+    body = I(U(top, bot, web, bosses, crown), cyl((SPLINE_X, 0, b0 - 1), (SPLINE_X, 0, c1 + 1), HORN_X + 12.5))
     cuts = [vhole(hx, 0, b0, t1, RE_BOLT_CLR), vhole(SPLINE_X, 0, t0, t1, 7.0),
             hexprism((hx, 0, b0 - 1), (hx, 0, b0 + M3_NUT_T + 0.4), M3_NUT_AF)]
     cuts += [vhole(SPLINE_X + dx, 0, t0, t1, M3_CLR) for dx in (-6.5, 6.5)]
@@ -3493,12 +3511,12 @@ def sweep_front(des, sides=(1, -1)):
     fx = ["front_bulkhead", "floor_front", "floor_brace", "REF_servo", "REF_motor", "motor_strap_front", "motor_strap_mid",
           "REF_motor_bolts", "REF_front_bolts", "front_brace", "REF_brace_bolts"]
     pairs_fixed = {k: fx for k in ("arm", "c_hub", "knuckle", "wheel", "upper_link", "tie_rod", "shock", "yoke")}
-    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "REF_front_bolts"]
+    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "REF_front_bolts", "REF_servo"]
     pairs_moving = [("wheel", "arm"), ("wheel", "c_hub"), ("wheel", "upper_link"), ("wheel", "tie_rod"),
                     ("wheel", "shock"), ("knuckle", "c_hub"), ("knuckle", "arm"), ("knuckle", "upper_link"),
                     ("knuckle", "shock"), ("c_hub", "arm"), ("c_hub", "tie_rod"), ("c_hub", "shock"),
                     ("c_hub", "upper_link"), ("tie_rod", "upper_link"), ("tie_rod", "arm"), ("tie_rod", "shock"),
-                    ("tie_rod", "yoke"), ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"),
+                    ("tie_rod", "yoke"), ("upper_link", "yoke"), ("upper_link", "arm"), ("upper_link", "shock"), ("shock", "arm"),
                     ("tie_rod", "knuckle")]
     worst = {}
     for s in sides:
