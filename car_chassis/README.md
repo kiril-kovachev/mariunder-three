@@ -40,7 +40,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Front shock bottom on the lower arm, seen from the front: the eye on an M3 x 30 bolt from behind, washers either side, the bridge from the rear leg to the front leg, the nyloc in the slot open at the top of its front end](renders/36_front_shock_bottom.png) | ![The bumper's back face, like a number plate: MARIUNDER over 3, engraved 0.8 mm deep](renders/39_tail_plate.png) |
 | ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
 | ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
-| ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | |
+| ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | ![Front bumper from behind: a solid gusset on each side, flat on the floor and on the bumper's wall, with the yoke turning between them](renders/45_front_bumper_gussets.png) |
 
 ## Key numbers
 
@@ -136,6 +136,12 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     on the rails. Each is fused along its full height to the flange and along its full
     length to the floor and the rail, and runs into the first motor saddle. The top edge
     slopes from 76 mm on the flange to 53 mm at the saddle, under the strap's side block.
+  * **Front bumper:** a solid 4 mm gusset on each side, flat on the floor and on the bumper's
+    wall, fills the corner between them. They replace two tilted bars whose square ends only
+    half touched the floor and left a slit behind the wall: each joint with the floor went from
+    12 to 53 mm2, and with the wall from 75 to 127 mm2. Their back edge is bent so that it
+    stays about 2 mm outside the yoke's sweep, and they start 1.5 mm ahead of the front
+    bulkhead.
   * **Front floor, diagonal:** an X of 3 mm ribs on each side of the motor in each gap
     between the saddles, from the rail in under the motor's flank. They are trimmed 1 mm clear of the
     motor, so it still drops straight into its saddles.
@@ -1006,7 +1012,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
 | floor_rear | 1 | 165 cm3 | Floor on the bed | Battery cradle with webs along the driveshaft tunnel and floor ribs, rear tower seat, 6.5 mm front wall. 2 hinge knuckles on top of the left wall for the battery clamp, each on a 60 deg gusset. The battery's dock on the right wall: its sleeve's roof is 30 deg off vertical with an 11 mm bridge along the ridge, the contact pockets print as holes, and it slopes at 45 deg underneath past the wall. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss on the dock's end wall, 2 from below in the middle saddle for the floor brace |
-| floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper. 4 inserts from below in the rear and front saddles, for the floor brace |
+| floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper with 2 gussets. 4 inserts from below in the rear and front saddles, for the floor brace |
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 38 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, the seats for the body bar's 2 magnets, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
@@ -1407,8 +1413,8 @@ Fusion.
 Latest `check` results (abridged):
 
 ```
-mass without body: 1997 g
-CG: x = 139.2 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 1998 g
+CG: x = 139.3 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):

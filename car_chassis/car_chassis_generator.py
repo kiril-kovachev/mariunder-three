@@ -333,6 +333,10 @@ CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-w
 CR_WINDOWS = ((BAT_X - 16.0, BAT_X - 4.0), (BAT_X + 4.0, BAT_X + 16.0))   # side-wall windows (x): either side of the middle saddle
 CR_WEB_Z1 = TUNNEL_Z1 - 0.7     # top of the cradle's tunnel webs
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
+BUMPER_T = 7.0                  # front bumper wall's thickness
+BUMPER_GUSSET = ((293.5, FZ), (301.5, 46.0), (FRONT_X1 - BUMPER_T, 65.0))   # back edge (x, z) of its gussets: from
+                                # 1.5 mm ahead of the front bulkhead, outside the yoke's sweep, to the wall near its top
+BUMPER_GUSSET_Y = (17.0, 21.0)  # their |y|
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
 FRONT_RIM_SHIFT = 4.5                    # rim_front.stl: the bearing bore sits this much further out in the
@@ -1572,9 +1576,11 @@ def part_floor_front():
                                  MOTOR_D / 2 + 1.0)))
     for xs in STRAP_X:
         parts.append(box(xs, xs + STRAP_W, -hw0, hw0, FZ, MOTOR_Z))
-    parts.append(rrect_z(FRONT_X1 - 7, FRONT_X1, -22, 22, FLOOR_Z, 66.0, 3))                  # bumper
-    for s in (-1, 1):
-        parts.append(bar((FRONT_X1 - 7, s * 19.0, 62.0), (FRONT_X1 - 11, s * 19.0, FZ), 4.0, 5.0))
+    parts.append(rrect_z(FRONT_X1 - BUMPER_T, FRONT_X1, -22, 22, FLOOR_Z, 66.0, 3))           # bumper
+    xw = FRONT_X1 - BUMPER_T / 2                                           # inside the wall: it has round corners
+    for s in (-1, 1):       # its gussets: solid webs, flat on the floor and the wall and filling the corner
+        for (xa, za), (xb, zb) in zip(BUMPER_GUSSET[:-1], BUMPER_GUSSET[1:]):
+            parts.append(prism_xz([(xw, za), (xa, za), (xb, zb), (xw, zb)], s * BUMPER_GUSSET_Y[0], s * BUMPER_GUSSET_Y[1]))
     body = U(*parts)
     cuts = [cyl((STRAP_X[0] - 1, MOTOR_Y, MOTOR_Z), (STRAP_X[-1] + STRAP_W + 1, MOTOR_Y, MOTOR_Z), MOTOR_D / 2 + 0.25),
             hole_x(MOTOR_Y, MOTOR_Z, x0 - 1, x0 + FLANGE_T + 1, 2 * 7.5)]
