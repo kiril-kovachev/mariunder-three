@@ -42,6 +42,8 @@ take the loads were sized by hand calculation. Both results are below.
 | ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
 | ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | ![Front bumper from behind: a solid gusset on each side, flat on the floor and on the bumper's wall, with the yoke turning between them](renders/45_front_bumper_gussets.png) |
 | ![Left C-hub and knuckle from the front and above: the front clevis plate's foot joined to the front end of the back wall, the upper link's groove across the wall](renders/46_c_hub_top.png) | ![Tail from below: the sloping plate and both side webs run into the back of the bumper](renders/47_tail_joint.png) |
+| ![TPU bumper pad from behind: 3 split pins with wider heads, 2 low down and 1 in the middle near the top](renders/48_bumper_pad.png) | ![The pad on the front bumper, from behind: the lower pins' heads behind the wall, the top one in its pocket](renders/49_bumper_pad_fitted.png) |
+| ![Battery cradle from above: flat tops on the left saddles, the front ones joined to the front wall, slots in the rear ones in front of the tie bolts](renders/50_battery_saddles.png) | |
 
 ## Key numbers
 
@@ -49,13 +51,13 @@ take the loads were sized by hand calculation. Both results are below.
 |---|---|
 | Wheelbase | **255 mm**: both axles sit centred under the body's wheel arches |
 | Track front / rear | **164 / 164 mm**, 13 / 20 mm wider than on the plain rims (205 mm over the tyres) |
-| Overall length | 382 mm (body tail to front bumper). The chassis is 380 mm; the body is 343 x 173 x 108 mm |
+| Overall length | 390 mm with the TPU pad on the front bumper, 382 mm without it. The chassis is 380 mm without the pad; the body is 343 x 173 x 108 mm |
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 90.9 mm above the ground, about as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 5.1 mm above the servo cage |
 | Mass | About **2.2 kg** with the battery and the hardware, **2.5 kg** with the body. Calculated as printed: 4 walls and 40 % infill, the crash parts solid |
-| Centre of gravity | 72.0 mm above the ground, 138.3 mm ahead of the rear axle. With the body: 82.0 mm and 133.5 mm |
-| Weight split | 54 % front / 46 % rear (52 / 48 with the body) |
+| Centre of gravity | 72.0 mm above the ground, 138.8 mm ahead of the rear axle. With the body: 82.0 mm and 134.0 mm |
+| Weight split | 54 % front / 46 % rear (53 / 47 with the body) |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -11.5 / +16.5 mm at the wheel, set by the shocks (with a 2.5 mm bump stop). Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +11.3 mm at the axle centre, set by the shocks (with a 5 mm bump stop). +-12 deg axle roll, on the stops at +4.5 mm heave |
 | Steering | Yoke +-30 deg (35 with the first tyres). Inner wheel 30 deg, outer 26 deg (about 75 % Ackermann). Turning circle about 1.15 m |
@@ -144,6 +146,13 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     12 to 53 mm2, and with the wall from 75 to 127 mm2. Their back edge is bent so that it
     stays about 2 mm outside the yoke's sweep, and they start 1.5 mm ahead of the front
     bulkhead.
+  * **Bumper pad:** a soft TPU pad (`bumper_pad.stl`, 6 g), 8 mm thick, takes the first knock. It
+    has a lip round the bumper's top and ends, and 3 pins that push through 7 mm openings in the
+    bumper: 2 low down and 1 in the middle near the top. Each pin is split and has an 8.8 mm
+    head, so the head squeezes through and springs open behind the wall. Its shoulder is at 45
+    deg, so a firm pull takes the pad off again. The steering yoke swings only 2.5 mm behind the
+    bumper near its top, so the top pin's head sits in a pocket in the wall, 2 mm clear of the yoke.
+    The 2 lower openings are on the lower arms' hinge axes and wide enough for a hinge pin's head.
   * **Front floor, diagonal:** an X of 3 mm ribs on each side of the motor in each gap
     between the saddles, from the rail in under the motor's flank. They are trimmed 1 mm clear of the
     motor, so it still drops straight into its saddles.
@@ -313,7 +322,9 @@ driveshaft at full bump, and a 45 deg gusset at each end runs down to the pads' 
 Four M3 x 12 countersunk screws go in from inside the cradle, through its rear wall, into
 M3 nuts in the front wall, and pull the joint shut. The nuts drop into slots in the
 wall's top, with 4.4 mm of wall in front of each to take the pull (they used to be
-inserts in the pads). The heads sit flush in the cradle's wall, clear of the battery.
+inserts in the pads). The heads sit flush in the cradle's wall, clear of the battery. The
+rear battery saddles stand only 5 mm in front of that wall, so each has a 7 mm slot, open at
+the top, in front of the screws. Without them the outer left screw could not go in at all.
 With the floor screws 40 mm lower, the tower and the cradle now form one box, so the
 pillars no longer rock fore and aft on their feet. Below the pads, the lower-link clevises
 still sit in the cradle wall's notches as before.
@@ -661,7 +672,8 @@ are gone.
   tube and to the cross bars are no longer bare corners. The faces that press on the battery stand
   1.5 mm clear of it. 2 mm foam tape on them takes up the battery's tolerance and stops it
   rattling. The saddles under the cap are shaped to its oval and stand 1.5 mm clear of it,
-  with the same foam tape.
+  with the same foam tape. Their tops are flat, at least 2 mm wide (they ran out to a knife edge
+  before), and the front saddles are joined to the cradle's front wall, where there was a 2 mm slot.
 * **Pusher:** a 6 mm pad hangs from the cap rail onto the cap's end, so the battery can't
   back out of the dock. Closing the clamp pushes the battery the rest of the way home if it
   isn't. With the battery 13 mm short of home, the pad meets the cap's end, low down, at
@@ -669,9 +681,10 @@ are gone.
 * **Two screws hold it shut.** Both heads point up, so a hex key reaches them from above
   once the body is off.
   * **Rear:** the centre beam runs back over the cradle's rear wall onto a lug on the front
-    of the rear tower's top bar (9 x 14 mm, its underside at 45 deg). An **M3 x 16** goes
-    down through the beam's end into an insert in the lug. The head sits in a 6.6 mm
-    counterbore, just ahead of the spine's front edge, 4 mm clear of the HW-039.
+    of the rear tower's top bar (11 x 14 mm, its underside at 45 deg). An **M3 x 16** goes
+    down through the beam's end into an insert in the lug, with 3 mm of the beam behind it (0.8
+    before). The head sits in a 6.6 mm counterbore, ahead of the spine's front edge, 6 mm clear
+    of the HW-039.
   * **Right:** a tongue runs from the right rail over the dock onto a boss on its end wall.
     An **M3 x 10** goes down through the tongue into an insert in the boss.
 * **Opening:** undo the 2 screws and swing the clamp up and over to the left. Past 90 deg
@@ -848,15 +861,15 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 327 MPa | **1.4** |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 326 MPa | **1.4** |
 | Housing tube at the chamber | 10.1 MPa | 2.0 |
 | Rear tower pillar root | 3.2 MPa | 6.2 |
 | A-frame apex M4 stud (1.5 g sideways) | 34.8 MPa | 8.6 |
 | A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 2.0 MPa | 9.8 |
-| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.7 MPa | 11.8 |
-| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 10.0 MPa | 2.0 |
+| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.7 MPa | 11.7 |
+| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 10.1 MPa | 2.0 |
 | Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.2 MPa | 3.2 |
-| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.1 MPa | 6.5 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.1 MPa | 6.4 |
 | Front lower arm leg at the shock bridge, 7 x 10 mm | 5.1 MPa | 3.9 |
 | Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 143 MPa | 3.5 |
 | Front shock bridge: bolt bearing at the rear of its 18.5 mm hole (bolt taken loose) | 5.1 MPa | 4.0 |
@@ -999,7 +1012,7 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 | File | What it is |
 |---|---|
 | [car_chassis_generator.py](car_chassis_generator.py) | The parametric generator (Fusion Python API). Every dimension is a parameter at the top |
-| [stl/](stl/) | The 28 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
+| [stl/](stl/) | The 29 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
 | [scan_prints.py](scan_prints.py) | Scans the STLs for thin walls, slits and ribs that stop short of the wall they should join (see [Running the generator](#running-the-generator)) |
 | [car_chassis_assembly.step](car_chassis_assembly.step) | The whole assembly (printed parts + stand-ins for the purchased parts) for other CAD tools |
 | [car_chassis.f3d](car_chassis.f3d) | Fusion archive of the generated design, with the rims and the scaled body |
@@ -1023,15 +1036,16 @@ Volumes and masses come from the generator. It weighs the parts as printed: 4 wa
 
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
-| floor_rear | 1 | 165 cm3 | Floor on the bed | Battery cradle with webs along the driveshaft tunnel and floor ribs, rear tower seat, 6.5 mm front wall. 2 hinge knuckles on top of the left wall for the battery clamp, each on a 60 deg gusset. The battery's dock on the right wall: its sleeve's roof is 30 deg off vertical with an 11 mm bridge along the ridge, the contact pockets print as holes, and it slopes at 45 deg underneath past the wall. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss on the dock's end wall, 2 from below in the middle saddle for the floor brace |
-| floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper with 2 gussets. 4 inserts from below in the rear and front saddles, for the floor brace |
+| floor_rear | 1 | 170 cm3 | Floor on the bed | Battery cradle with webs along the driveshaft tunnel and floor ribs, rear tower seat, 6.5 mm front wall. 2 hinge knuckles on top of the left wall for the battery clamp, each on a 60 deg gusset. The battery's dock on the right wall: its sleeve's roof is 30 deg off vertical with an 11 mm bridge along the ridge, the contact pockets print as holes, and it slopes at 45 deg underneath past the wall. 4 countersunk holes in the rear wall for the tower tie bolts. Inserts: 4 for the flange, 2 for the mast (in 8 mm deep holes, for the longer bolts), 1 in the latch boss on the dock's end wall, 2 from below in the middle saddle for the floor brace |
+| floor_front | 1 | 64 cm3 | Floor on the bed | Flange with gusset webs, edge rails, 3 motor saddles (a nyloc slot in each side) with X ribs between them, front bulkhead seat, keel between the arms, bumper with 2 gussets and 3 openings for its pad. 4 inserts from below in the rear and front saddles, for the floor brace |
+| bumper_pad | 1 | 17 cm3 (about 6 g) | **TPU 95A**, front face on the bed, pins up, no supports. 3 walls, 12-15 % gyroid | Soft pad for the front bumper, with 3 split pins that snap into its openings |
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 38 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, the seats for the body bar's 2 magnets, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
 | rear_housing_lower | 1 | 24 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
 | rear_housing_upper | 1 | 24 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
 | pinion_carrier | 1 | 4.9 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
-| rear_tower | 1 | 65 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
+| rear_tower | 1 | 66 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
 | a_frame | 1 | 6.5 cm3 | As in the car (it is nearly flat), supports under the hinge tube and the apex block | The M4 bolt's head is captured in a hex pocket in the apex block |
 | rear_spine | 1 | 25 cm3 | **Flip**: deck on the bed, ribs up | Electronics deck, 10 mm M3 grid. An 8 mm boss on each rib for the gusset bolt |
 | tail | 1 | 46 cm3 | Bumper's back face on the bed (the engraved lettering prints as slots in the first layers): the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper with MARIUNDER 3 engraved in its back face, 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
@@ -1178,7 +1192,7 @@ every screw that passes through a rod-end ball.
      the screw bites), 6 x M3 x 12 into the bulkhead's base.
    * Tie the tower to the cradle: 4 x M3 x 12 countersunk from inside the cradle, through
      its rear wall into the nuts in the tower's front wall (with thread locker). Use a short
-     2 mm hex key; the battery must be out.
+     2 mm hex key, through the slots in the rear battery saddles; the battery must be out.
    * Battery clamp: set its tube between the two knuckles on the cradle's left wall and push
      the M3 x 70 hinge pin through from the rear, with the nyloc at the front. Snug the nyloc,
      but stop while the clamp still swings freely.
@@ -1295,6 +1309,8 @@ every screw that passes through a rod-end ball.
      short of 30 deg each way. It starts at 250 us, which is safe with any MG996R (about 22 deg
      on most, 30 on some); most need about 330. That is the lock that was checked for clashes. Past it, the
      bigger front tyres touch the floor beside the motor and the front motor strap.
+   * Bumper pad: push its 3 pins into the front bumper's openings together, until the heads snap
+     through. Turn the steering lock to lock and check that the yoke clears the top one.
 8. **Electronics** on the spine:
    * Put the HW-039 (BTS7960) with its heatsink at the front end of the spine.
    * Put the buck converter, the Nano, the nRF24 and the MPU-6050 behind it, over the rear
@@ -1437,9 +1453,9 @@ at the top of the script.
 Latest `check` results (abridged):
 
 ```
-mass without body: 2219 g
-CG: x = 138.3 mm, z = 67.3 mm (72.0 mm above the ground)  ->  front/rear = 54/46 %
-with the body (295 g): 2514 g, CG x = 133.5 mm, 82.0 mm above the ground  ->  front/rear = 52/48 %
+mass without body: 2223 g
+CG: x = 138.8 mm, z = 67.3 mm (72.0 mm above the ground)  ->  front/rear = 54/46 %
+with the body (295 g): 2518 g, CG x = 134.0 mm, 82.0 mm above the ground  ->  front/rear = 53/47 %
 printed parts in more than one piece: none
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear

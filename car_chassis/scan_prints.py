@@ -36,14 +36,12 @@ MIN_THIN, MIN_GAP = 3.0, 8.0     # mm3: smaller findings are corners and voxel n
 # part (left and right parts share an entry): [(x0, x1, |y|0, |y|1, z0, z1, note), ...]: findings centred in the box
 KNOWN = {
     "battery_clamp": [
-        (82, 84, 0, 1, 109, 122, "LATER: only 0.7 mm of wall outside the screw hole in the tongue"),
         (97, 137, 35, 39, 120, 126, "between the hinge arms' gussets and the rail")],
+    "bumper_pad": [(300, 312, 4, 7, 33, 43, "slit that lets a pin's head squeeze through the bumper"),
+                   (305, 316, 0, 1, 52, 62, "slit that lets the top pin's head squeeze through the bumper")],
     "floor_brace": [(100, 190, 12, 18, 26, 30, "sharp corners of the X")],
     "floor_front": [(166, 193, 15, 27, 32, 47, "LATER: pockets round the X ribs between the motor saddles")],
     "floor_rear": [
-        (138, 141, 9, 46, 82, 87, "LATER: knife edge on top of the front battery saddle"),
-        (91, 93, 9, 46, 78, 81, "LATER: knife edge on top of the rear battery saddle"),
-        (138, 143, 6, 48, 33, 81, "LATER: 2 mm slot between the front battery saddle and the front wall"),
         (97, 135, 13, 42, 32, 41, "LATER: pockets round the X ribs in the cradle")],
     "front_bulkhead": [(242, 248, 8, 11, 82, 87, "corner under the servo cage")],
     "lower_arm": [(253, 257, 28, 33, 29, 39, "sharp corner where the two legs meet")],

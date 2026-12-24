@@ -202,6 +202,7 @@ TIE_GAP = 0.2                               # rear tower pads to the cradle's re
 TIE_PAD_Z0 = 58.0                           # pads start above the wall's notch for the lower-link clevises
 TIE_BOLTS = [(s * y, 74.0) for s in (-1, 1) for y in (6.0, 16.5)]   # (y, z): M3 x 12 csk along X, from inside
                                             # the cradle through its rear wall into nuts in the tower's front wall
+TIE_SLOT_W = 7.0                # slots in the rear battery saddles to reach them
 TIE_BOLT_L = 12.0
 TIE_NUT_X = 79.4                            # tie-bolt nuts' front faces: 4.4 mm of wall in front of each nut
                                             # (to the wall's face at 83.8) takes the pull
@@ -284,8 +285,10 @@ BC_ARM_Y = (46.5, 51.5)         # arms down to the hinge tube, beside the cap's 
 BC_ARM_X = ((92.0, 102.0), (130.0, 140.0))   # the arms' x ranges: 10 mm along the tube, from its ends
 BC_ARM_GUSSET = (8.0, 14.0)     # inside each arm's top corner a gusset (legs) under a corner plate; outside
                                 # its foot a gusset from the tube's outer side this high up the arm
-BC_LUG = (80.0, 89.0, 7.0, 94.0)   # rear tower lug: x0, x1, half width, gusset foot z (top = RT_TOP)
-BC_REAR_SCREW = (85.0, 0.0)     # M3 x 16 down through the beam's rear tongue into an insert in the lug
+BC_LUG = (80.0, 91.0, 7.0, 92.0)   # rear tower lug: x0, x1 (1.4 mm short of the battery), half width, gusset foot z
+                                # (top = RT_TOP)
+BC_REAR_SCREW = (87.2, 0.0)     # M3 x 16 down through the beam's rear tongue into an insert in the lug: 3 mm of wall
+                                # behind it (0.8 before, and the head's counterbore broke out through the end)
 BC_REAR_SEAT = RT_TOP + 12.0    # its head sits in a counterbore, 12 mm over the lug
 BC_LATCH_X = (BAT_X - 6.0, BAT_X + 6.0)   # latch tongue: from the right rail over the dock onto its boss
 BC_LATCH_SCREW = (BAT_X, -56.5) # M3 x 10 down through the tongue into an insert in the boss on the dock's end wall
@@ -333,10 +336,20 @@ CR_RIB_W, CR_RIB_H = 3.0, 8.0      # battery cradle floor ribs (under the side-w
 CR_WINDOWS = ((BAT_X - 16.0, BAT_X - 4.0), (BAT_X + 4.0, BAT_X + 16.0))   # side-wall windows (x): either side of the middle saddle
 CR_WEB_Z1 = TUNNEL_Z1 - 0.7     # top of the cradle's tunnel webs
 FRONT_X1 = 314.0                # front bumper face (clear of the yoke's sweep)
-BUMPER_T = 7.0                  # front bumper wall's thickness
+BUMPER_T, BUMPER_HW, BUMPER_TOP = 7.0, 22.0, 66.0    # front bumper wall: thickness, half width, top z
 BUMPER_GUSSET = ((293.5, FZ), (301.5, 46.0), (FRONT_X1 - BUMPER_T, 65.0))   # back edge (x, z) of its gussets: from
                                 # 1.5 mm ahead of the front bulkhead, outside the yoke's sweep, to the wall near its top
 BUMPER_GUSSET_Y = (17.0, 21.0)  # their |y|
+BUMPER_R = 3.0                  # its corners, seen from above
+BUMPER_HOLE_D = 7.0             # its 3 openings for the TPU pad's pins: 2 on the lower arms' hinge axes (F_LA), big
+                                # enough for a hinge pin's 5.5 mm head, and 1 in the middle near the top
+BUMPER_TOP_HOLE = (57.0, 3.0, 9.6)   # the top one: z, wall left at the front, and the diameter of the pocket behind that
+                                # for the pin's head: the yoke swings 2.5 mm behind the bumper there
+BPAD_T, BPAD_LIP, BPAD_WRAP = 8.0, 2.2, 5.0     # TPU pad: thickness ahead of the bumper, lip round its top and ends, how
+                                # far back the lip reaches
+BPAD_FIT = 0.2                  # gap between the lip and the bumper
+BPAD_PIN = (6.6, 8.8, 5.2, 5.6, 1.6)    # its pins: shank, head and tip diameters, head length behind the wall, slit width
+BPAD_TOP_HEAD = 4.5             # the top pin's head length: 0.5 mm of it stands out of the pocket, 2 mm from the yoke
 
 # ---- front suspension (left side; the right side is mirrored) ----------------------------
 FRONT_RIM_SHIFT = 4.5                    # rim_front.stl: the bearing bore sits this much further out in the
@@ -1473,6 +1486,10 @@ def part_floor_rear():
         for xa, xb in ((92.0, 98.0), (BAT_X - 4, BAT_X + 4), (134.0, 140.0)):          # saddle ribs
             ya, yb = (TUNNEL_Y[1], hw - 3) if s > 0 else (-hw + 3, TUNNEL_Y[0])
             parts.append(box(xa, xb, ya, yb, FZ, zs))
+            if xa == 134.0:             # the front ones are filled up to the front wall (a 2 mm slot before)
+                parts.append(box(xb - 1.0, x1 - CR_FRONT_T + 0.1, ya, yb, FZ, CRADLE_TOP))
+                if s < 0:               # and on to the dock's corner, over the side wall
+                    parts.append(box(xb - 1.0, x1 - CR_FRONT_T + 0.1, -hw + 0.5, ya + 0.1, CRADLE_TOP - 8.5, CRADLE_TOP))
         # a web along each tunnel wall from the rear wall to the front wall, through the saddles
         # and as tall as them (up to under the battery), and an X of low floor ribs in each bay
         # between the saddles (the side-wall windows start above them)
@@ -1503,6 +1520,16 @@ def part_floor_rear():
             oval_y(BAT_CAP, TUNNEL_Y[1] - 1.0, hw - 3.0, BC_PAD_GAP),
             box(BAT_X - BAT_CAP[0] / 2 - BC_PAD_GAP, BAT_X + BAT_CAP[0] / 2 + BC_PAD_GAP, TUNNEL_Y[1] - 1.0, hw - 3.0,
                 oval_c(BAT_CAP), CRADLE_TOP + 40)]
+    # the left saddles' tops are cut flat where the oval leaves less than 2 mm of them: the front one level
+    # with the front wall behind it
+    ov = lambda x: oval_c(BAT_CAP) - (BAT_CAP[1] / 2 + BC_PAD_GAP) * math.sqrt(
+        1.0 - ((x - BAT_X) / (BAT_CAP[0] / 2 + BC_PAD_GAP)) ** 2)
+    cuts.append(box(91.0, 99.0, TUNNEL_Y[1] - 1.0, hw - 3.0, ov(94.0), CRADLE_TOP + 40))
+    cuts.append(box(133.0, 141.0, TUNNEL_Y[1] - 1.0, hw - 3.0, CRADLE_TOP, CRADLE_TOP + 40))
+    # and the rear saddles have a slot, open at the top, in front of each tie bolt: it goes in, and the hex key,
+    # through there (the wall is only 5 mm behind the saddles)
+    for y, z in TIE_BOLTS:
+        cuts.append(box(91.0, 99.0, y - TIE_SLOT_W / 2, y + TIE_SLOT_W / 2, z - TIE_SLOT_W / 2, CRADLE_TOP + 40))
     # battery clamp: hinge pin through the knuckles
     cuts.append(hole_x(hy, hz, BC_FLOOR_KNUCKLES[0][0] - 1, BC_FLOOR_KNUCKLES[1][1] + 1, M3_FIT))
     # the rear tower's lower-link clevises (and the nylocs inside the pillars) reach into the
@@ -1524,7 +1551,7 @@ def part_floor_rear():
         cuts.append(hole_x(y, z, CRADLE_X0 - 1, xi, M3_CLR))
     # flange bolts (along X) into inserts in the front wall, sonar mast inserts on top
     for y, z in FLANGE_BOLTS:
-        cuts.append(cyl((x1 - CR_FRONT_T - 0.5, y, z), (x1 + 0.5, y, z), M3_INS / 2))
+        cuts.append(cyl((x1 - CR_FRONT_T - 1.5, y, z), (x1 + 0.5, y, z), M3_INS / 2))    # 1 mm past the screw's tip
     for x, y in MAST_BOLTS:     # 8 deep: the mast's bolts also pass through the front brace's foot
         cuts.append(insert_down(x, y, CRADLE_TOP, 8.0))
     # lightening windows in the side walls
@@ -1576,7 +1603,7 @@ def part_floor_front():
                                  MOTOR_D / 2 + 1.0)))
     for xs in STRAP_X:
         parts.append(box(xs, xs + STRAP_W, -hw0, hw0, FZ, MOTOR_Z))
-    parts.append(rrect_z(FRONT_X1 - BUMPER_T, FRONT_X1, -22, 22, FLOOR_Z, 66.0, 3))           # bumper
+    parts.append(rrect_z(FRONT_X1 - BUMPER_T, FRONT_X1, -BUMPER_HW, BUMPER_HW, FLOOR_Z, BUMPER_TOP, BUMPER_R))   # bumper
     xw = FRONT_X1 - BUMPER_T / 2                                           # inside the wall: it has round corners
     for s in (-1, 1):       # its gussets: solid webs, flat on the floor and the wall and filling the corner
         for (xa, za), (xb, zb) in zip(BUMPER_GUSSET[:-1], BUMPER_GUSSET[1:]):
@@ -1605,9 +1632,52 @@ def part_floor_front():
     for x, y in FB_SCREWS:              # floor brace: inserts up into the motor saddles
         cuts.append(insert_up(x, y, FLOOR_Z))
     cuts.append(box(FF_HOLE[0], FF_HOLE[1], -FF_HOLE[2], FF_HOLE[2], FLOOR_Z - 1, FZ + 1))   # lightening
+    for s in (-1, 1):                   # openings for the TPU pad's pins, with a lead-in
+        y, r = s * F_LA[0], BUMPER_HOLE_D / 2
+        cuts += [cyl((FRONT_X1 - BUMPER_T - 1, y, F_LA[1]), (FRONT_X1 + 1, y, F_LA[1]), r),
+                 cone((FRONT_X1 - 0.8, y, F_LA[1]), (FRONT_X1 + 0.01, y, F_LA[1]), r, r + 0.81)]
+    z, tw, dp = BUMPER_TOP_HOLE         # and the top one, with a pocket behind it for the pin's head
+    cuts += [cyl((FRONT_X1 - BUMPER_T - 1, 0, z), (FRONT_X1 + 1, 0, z), r),
+             cone((FRONT_X1 - 0.8, 0, z), (FRONT_X1 + 0.01, 0, z), r, r + 0.81),
+             cyl((FRONT_X1 - BUMPER_T - 1, 0, z), (FRONT_X1 - tw, 0, z), dp / 2)]
     for xa, xb in F_LA_BUSH:      # 0.6 mm reliefs: the arm legs' corners pass here at full droop
         cuts.append(box(xa - 0.5, xb + 0.5, -11.0, 11.0, FZ - 0.6, FZ + 1))
     return D(body, *cuts)
+
+
+def part_bumper_pad():
+    """Soft pad on the front bumper (TPU): BPAD_T thick, with a lip round the bumper's top and ends that
+    locates it. 3 pins push through the bumper's openings, 2 low down and 1 in the middle near the top.
+    Each is split, so its wider head squeezes through and springs open behind the wall (the top one in a
+    pocket in the wall, clear of the yoke); the head's 45 deg shoulder lets it pull out again. The pad
+    prints on its front face, pins up, without supports."""
+    xw, xr = FRONT_X1, FRONT_X1 - BUMPER_T                   # the bumper's front and rear faces
+    hw, z0, z1 = BUMPER_HW + BPAD_FIT + BPAD_LIP, FLOOR_Z, BUMPER_TOP + BPAD_FIT + BPAD_LIP
+    xf, c = xw + BPAD_T, 2.5
+    body = box(xw - BPAD_WRAP, xf, -hw, hw, z0, z1)
+    d = 1 / math.sqrt(2)
+    zc = (z0 + z1) / 2
+    for s in (-1, 1):                   # 45 deg bevels round its front face
+        off = c * d + 10.0
+        body = D(body, obox((xf - c + off * d, s * (hw - c + off * d), zc), (d, s * d, 0), (-d, s * d, 0), 20.0, 60.0, 80.0),
+                 obox((xf - c + off * d, 0, (z1 - c if s > 0 else z0 + c) + s * off * d), (d, 0, s * d), (0, 1, 0), 20.0, 120.0, 60.0))
+    body = D(body, rrect_z(xr - 1.0, xw, -BUMPER_HW - BPAD_FIT, BUMPER_HW + BPAD_FIT, z0 - 1.0, BUMPER_TOP + BPAD_FIT,
+                           BUMPER_R + BPAD_FIT),
+             box(xr, xw, -BUMPER_HW - BPAD_FIT, BUMPER_HW + BPAD_FIT, z0 - 1.0, FZ + BPAD_FIT))     # the floor's square corners
+    ds, dh, dt, lh, sl = BPAD_PIN
+    rs, rh, rt = ds / 2, dh / 2, dt / 2
+    pins, slits = [], []
+    z_top, tw, _ = BUMPER_TOP_HOLE
+    # (y, z), x of the face the head springs open behind, head length, x where the slit ends
+    for y, z, xs, ln, xe in ((-F_LA[0], F_LA[1], xr, lh, xw - 3.0), (F_LA[0], F_LA[1], xr, lh, xw - 3.0),
+                             (0.0, z_top, xw - tw, BPAD_TOP_HEAD, xw + 1.0)):
+        at = lambda x: (x, y, z)
+        x1 = xs - 0.3                                        # the head's shoulder starts just behind that face
+        x2 = x1 - (rh - rs)                                  # 45 deg shoulder
+        pins += [cyl(at(xw + 0.5), at(x1), rs), cone(at(xw + 0.01), at(xw - 0.8), rs + 0.6, rs),
+                 cone(at(x1), at(x2), rs, rh), cyl(at(x2), at(x2 - 0.8), rh), cone(at(x2 - 0.8), at(xs - ln), rh, rt)]
+        slits.append(box(xs - ln - 1.0, xe, y - sl / 2, y + sl / 2, z - rh - 1, z + rh + 1))
+    return D(U(body, *pins), *slits)
 
 
 def part_floor_brace():
@@ -3273,6 +3343,7 @@ def find_appearance(words):
 PRINTED = [
     ("floor_rear", part_floor_rear),
     ("floor_front", part_floor_front),
+    ("bumper_pad", part_bumper_pad),
     ("floor_brace", part_floor_brace),
     ("battery_clamp", part_battery_clamp),
     ("rear_tower", part_rear_tower),
@@ -3311,6 +3382,7 @@ BODY_PARTS = {"body_bar"}       # printed parts that lift off with the body: not
 PETG_DENSITY = 1.27             # g/cm3
 PRINT_INFILL = 0.40             # inside the shell: 4 walls of 0.42 mm, 5 solid layers of 0.2 mm top and bottom
 PRINT_SKIN = 0.068              # cm: sets how much of a part is shell (see print_mass)
+TPU_PARTS = {"tyre", "bumper_pad"}
 SOLID_PARTS = {"knuckle_L", "knuckle_R", "c_hub_L", "c_hub_R", "lower_arm_L", "lower_arm_R", "steering_yoke",
                "a_frame", "rear_housing_lower", "rear_housing_upper"}     # printed at 100 % infill
 MAGNET_MASS = 1.8               # g
@@ -3321,7 +3393,7 @@ def print_mass(name, cm3, cm2):
     walls and skins are most of them. The share of a part's volume that is infill comes out as
     (1 - PRINT_SKIN * surface / volume) ** 2: within 3 % of a voxel count of walls, skins and infill for
     nearly all the parts (floor_brace: 10 % high)."""
-    if name == "tyre":
+    if name in TPU_PARTS:
         return cm3 * TPU_DENSITY
     if name in SOLID_PARTS:
         return cm3 * PETG_DENSITY
@@ -3369,7 +3441,7 @@ def build(step="all"):
         ref_app = find_appearance(["aluminum", "satin"]) or find_appearance(["steel"])
         tyre_app = find_appearance(["rubber"])
         for name, fn in PRINTED:
-            add_part(root, name, fn(), (tyre_app or printed_app) if name == "tyre" else printed_app)
+            add_part(root, name, fn(), (tyre_app or printed_app) if name in TPU_PARTS else printed_app)
         refs = ref_parts()
         for name, temp in refs.items():
             add_part(root, "REF_" + name, temp, ref_app)
@@ -3557,10 +3629,10 @@ def sweep_front(des, sides=(1, -1)):
     printed, refs = bodies_by_prefix(des.rootComponent)
     fixed = {n: b for n, b in printed + refs}
     log = ["front movement sweep (tyre centre travel, yoke angle):"]
-    fx = ["front_bulkhead", "floor_front", "floor_brace", "REF_servo", "REF_motor", "motor_strap_front", "motor_strap_mid",
+    fx = ["front_bulkhead", "floor_front", "bumper_pad", "floor_brace", "REF_servo", "REF_motor", "motor_strap_front", "motor_strap_mid",
           "REF_motor_bolts", "REF_front_bolts", "front_brace", "REF_brace_bolts"]
     pairs_fixed = {k: fx for k in ("arm", "c_hub", "knuckle", "wheel", "upper_link", "tie_rod", "shock", "yoke")}
-    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "REF_front_bolts", "REF_servo"]
+    pairs_fixed["yoke"] = ["front_bulkhead", "floor_front", "bumper_pad", "REF_front_bolts", "REF_servo"]
     pairs_moving = [("wheel", "arm"), ("wheel", "c_hub"), ("wheel", "upper_link"), ("wheel", "tie_rod"),
                     ("wheel", "shock"), ("knuckle", "c_hub"), ("knuckle", "arm"), ("knuckle", "upper_link"),
                     ("knuckle", "shock"), ("c_hub", "arm"), ("c_hub", "tie_rod"), ("c_hub", "shock"),
