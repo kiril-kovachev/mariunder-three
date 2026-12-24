@@ -41,6 +41,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
 | ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
 | ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | ![Front bumper from behind: a solid gusset on each side, flat on the floor and on the bumper's wall, with the yoke turning between them](renders/45_front_bumper_gussets.png) |
+| ![Left C-hub and knuckle from the front and above: the front clevis plate's foot joined to the front end of the back wall, the upper link's groove across the wall](renders/46_c_hub_top.png) | |
 
 ## Key numbers
 
@@ -414,7 +415,10 @@ them. The exception is the 4 chamber screws, which sit inside the housing.
     plates stand on square feet, full width, on the C-hub's upper plate, which runs on
     under the front one. Before, the front plate stood on the upper plate's front edge by
     only 1.5 mm, and its rounded bottom corners narrowed that joint further. At worst the
-    left tie-rod end passes 1.4 mm in front of the extension.
+    left tie-rod end passes 1.4 mm in front of the extension. The 3 mm gap that was left
+    between this foot and the front end of the back wall is filled, so the front plate is
+    tied straight to the wall. Nothing passes there: the nearest part, the left tie rod,
+    stays about 3 mm away.
 * **Shock:** bolted at both ends with M3 bolts and nylocs, both bolts along X like the arm's
   hinge pin, so the eyes only turn about their bolts. The 1/14 shocks work at a motion ratio
   of about 0.48 and set the wheel travel: fully extended at -11.5 mm, and at +16.5 mm on a
@@ -1025,7 +1029,7 @@ Volumes and masses come from the generator (at about 50 % infill).
 | tail | 1 | 46 cm3 | Bumper's back face on the bed (the engraved lettering prints as slots in the first layers): the plate, the side webs and the posts' front chamfers then rise at 45 deg or steeper. Supports only under the saddle's back face | Rear bumper with MARIUNDER 3 engraved in its back face, 2 magnet posts, saddle with slots for the spine's ribs. 4 inserts in the saddle's top |
 | front_bulkhead | 1 | 99 cm3 | Base on the bed, supports under the servo-cage shelves, the cage roof, the hoop and the bridge over the front bushings | 14 inserts: 6 in the base, 4 on the servo shelves, 4 for the front brace (2 in the back of the hoop, 2 in the top of the cage roof over the upper-link tower). A magnet pocket in each body post. A slot in each side of the hoop column for an upper-link nyloc |
 | lower_arm_L / _R | 1 + 1 | 6.9 cm3 | Flat side down, small supports under the bushings | The shock bridge between the legs, with a slot in its top at the front leg for an M3 nyloc |
-| c_hub_L / _R | 1 + 1 | 6.8 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
+| c_hub_L / _R | 1 + 1 | 6.9 cm3 | As in the car (kingpin vertical, so the bearing seats print round), supports under the upper plate and under the lower plate's outer end, round the screw counterbore | The back wall's pad and the gusset under the upper plate have 45 deg undersides |
 | knuckle_L / _R | 1 + 1 | 5.4 cm3 | As in the car, supports under the steering arm and the wheel boss | 1 insert in the lower boss, for the kingpin screw. A 4 mm hole in the upper boss for the dowel pin (a press fit), with a 2.6 mm channel down the kingpin axis. Pocket for the M5 nyloc on the inner face |
 | steering_yoke | 1 | 6.5 cm3 | On the web ("lay on face"), no supports | |
 | sonar_mast | 1 | 11 cm3 | Front face of the holder plate on the bed | HC-SR04 holder, tilted 10 deg up |

@@ -2406,6 +2406,8 @@ def part_c_hub(s):
     # the upper plate runs on under the front clevis plate: it stood on the plate's front edge by
     # 1.5 mm (the left tie-rod end passes 1.4 mm in front of the extension at worst)
     parts.append(box(ku[0] + 3.5, uo[0] + g + F_UL_EAR_T, uo[1] - 5.5, uo[1] + 5.5, qz0, qz1))
+    # and joins that foot to the wall's front end (a 3 mm gap was left between them; nothing passes there)
+    parts.append(box(ku[0] + 3.5, xw[1], y(w1 - 1.0), y(F_UL_OUT[1] - 4.5), qz0, qz1))
     # kingpin spot faces (cut below): where the level plate face lies short of the square face, a pad
     # up to it, so the gap to the knuckle's boss is the same all round
     for c, inward in ((kl, 1.0), (ku, -1.0)):
