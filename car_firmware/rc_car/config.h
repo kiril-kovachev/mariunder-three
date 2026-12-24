@@ -68,7 +68,8 @@
 // -----------------------------------------------------------------------------
 #define SERVO_CENTER_US    1500   // pulse for straight ahead
 #define SERVO_TRIM_US      0      // fine trim, + = more right
-#define SERVO_TRAVEL_US    350    // +/- travel from centre; keep inside the linkage's end stops
+#define SERVO_TRAVEL_US    250    // +/- travel from centre; keep the yoke inside its 30 deg lock. 250 us is
+                                  // 22-30 deg, depending on the servo: raise it once you have checked yours
 #define STEERING_DEADBAND  0.03f
 
 // -----------------------------------------------------------------------------

@@ -16,7 +16,7 @@ firmware for the transmitter, plus a reference receiver for the model side.
 ## RC car
 
 The RC car is a rear-wheel-drive, 3D-printed car driven by the transmitter over its nRF24
-link. An Arduino Nano receives the packets, drives a 12 V motor through an HW-039 (BTS7960)
+link. An Arduino Nano receives the packets, drives a 24 V motor at 12 V through an HW-039 (BTS7960)
 driver and steers with a metal-gear MG995/MG996R servo. An MPU-6050 holds the heading while the
 steering stick is centred, and an HC-SR04 behind the windscreen slows and then stops the car in
 front of obstacles. It runs on a Parkside X12V battery and reports its voltage back to the

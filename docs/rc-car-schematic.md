@@ -7,7 +7,7 @@ control packets over a standard **nRF24L01** radio (the same module type as the 
 using the transmitter's nRF24 link and protocol v1.
 It then:
 
-- drives a **12V brushed motor** through an **HW-039 (BTS7960 / IBT-2) H-bridge**;
+- drives a **24V brushed motor** at 12V through an **HW-039 (BTS7960 / IBT-2) H-bridge**;
 - steers with an **MG995 servo**;
 - uses an **MPU-6050** gyro to keep the car going straight (heading hold) when the steering stick
   is centred;
@@ -28,7 +28,7 @@ It then:
   (BTS7960 H-bridge)                    │ 5V rail
         │ M+/M−            ┌─────────┬──┴──────┬──────────┬───────────┬──────────┐
         ▼                  ▼         ▼         ▼          ▼           ▼          ▼
-   12V motor         Arduino Nano  MG995   HC-SR04   MPU-6050   HW-039 VCC  AMS1117-3.3
+   24V motor         Arduino Nano  MG995   HC-SR04   MPU-6050   HW-039 VCC  AMS1117-3.3
                      (5V pin)      servo                                         │ 3.3V
                                                                                  ▼
                                                                             nRF24L01
@@ -44,7 +44,7 @@ It then:
 | 1 | MPU-6050 module (GY-521) | 3-axis gyro + accelerometer, I2C 0x68; has its own 3.3V regulator, so VCC = 5V |
 | 1 | HC-SR04 ultrasonic sensor | 5V, ~15mA, 2–400cm, 15° cone, 10µs trigger pulse |
 | 1 | HW-039 motor driver (BTS7960 dual half-bridge, "IBT-2") | 43A; logic VCC 5V; motor supply = battery |
-| 1 | 12V brushed DC motor | Drive motor |
+| 1 | 24V brushed DC motor (label: ЗАЕ Пловдив, ДПИ 24/5, 24V) | Drive motor, run from the 12V battery: about half its rated speed and stall torque. Measure it at 12V first (see §2) |
 | 1 | MG995 servo | Steering; 4.8–7.2V, ~170mA unloaded, 1.2–1.5A loaded, budget **2.5A** peak |
 | 1 | 12V → 5V DC-DC buck converter | Input ≥15V rated, output 5.0–5.2V, **≥5A** (servo + logic); see §1 |
 | 1 | Parkside X12V battery (e.g. PAPK 12 A3, 12V max / 2Ah) + X12V battery adapter | 3S Li-ion: 12.6V full, ~10.8V nominal, cut off at 9.0V |
@@ -143,13 +143,19 @@ Parkside X12V battery (−) ──► STAR GROUND at HW-039 B−
 |-----------|-------------|------|
 | B+ | Battery rail after F1/SW1 | Thick wire; C1 1000µF across B+/B− |
 | B− | Battery − (star ground) | Thick wire |
-| M+ / M− | 12V motor | Thick wire; swap them if forward/reverse are inverted |
+| M+ / M− | Drive motor | Thick wire; swap them if forward/reverse are inverted |
 | VCC | 5V rail | Logic supply |
 | GND | Nano GND | Logic ground |
 | RPWM | D5 | Forward PWM; 10kΩ pull-down (R4) |
 | LPWM | D6 | Reverse PWM; 10kΩ pull-down (R5) |
 | R_EN + L_EN | D7 (joined) | 10kΩ pull-down (R6). HIGH = drive, LOW = coast (failsafe) |
 | R_IS + L_IS | A6 (joined) | Optional current sense: a voltage proportional to motor current |
+
+**The motor is a 24V type on a 12V battery.** A brushed motor's speed and stall torque both follow
+the voltage, so expect about half of each. No data sheet was found for it, so measure it before
+relying on it: clamp a 50mm arm to the shaft, press its end on a kitchen scale and give the motor 12V
+for a second. The car needs roughly 0.15–0.2 N·m for grass or a brisk start, so aim for a stall torque
+of at least 0.4 N·m (800g on the scale).
 
 - **Never drive RPWM and LPWM high together.** Keep one at 0 while the other carries the PWM.
   To brake, set both to 0 with EN high; to coast (failsafe), set EN low.

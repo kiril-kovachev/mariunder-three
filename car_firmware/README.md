@@ -6,7 +6,7 @@ car is driven by the Mariunder 3 transmitter
 
 | What | How |
 |---|---|
-| Drive | 12V motor through the HW-039 (BTS7960). The output is ramped (0 → full in 250 ms), Pot 1 sets the speed limit, and reverse is capped at 60 % |
+| Drive | 24V motor, run at 12V, through the HW-039 (BTS7960). The output is ramped (0 → full in 250 ms), Pot 1 sets the speed limit, and reverse is capped at 60 % |
 | Steering | MG995 servo, plus an **MPU-6050 heading hold** that keeps the car straight while the steering stick is centred. Pot 2 sets the gain |
 | Obstacle stop | The HC-SR04 slows forward throttle from 80 cm and blocks it at 25 cm (more at speed), measured from the front of the car (`SONAR_SETBACK_CM`). Reverse always works |
 | Failsafe | No packet for 300 ms, or the transmitter menu open: the motor coasts and the steering centres |
@@ -53,8 +53,9 @@ Do all of this with the **wheels off the ground**.
 4. **Steering direction:** push the right stick right. If the wheels turn left, set
    `STEERING_REVERSE 1`.
 5. **Servo centre and travel:** set `SERVO_CENTER_US` so the wheels point straight. Set
-   `SERVO_TRAVEL_US` so full lock just reaches the linkage's end stops without the servo buzzing
-   against them.
+   `SERVO_TRAVEL_US` so full lock stops just short of the linkage's end stops, without the servo
+   buzzing against them. On this chassis that is 30° of the steering yoke. It starts at 250 µs, which
+   stays inside that with any MG995/MG996R (they turn 0.09–0.12° per µs). Raise it in small steps.
 6. **Gyro direction:** hold the car still at power-up (gyro calibration takes about 1 s). Then
    turn it by hand to the right: `yaw` must go **positive**. If it goes negative, set
    `GYRO_DIRECTION -1`.

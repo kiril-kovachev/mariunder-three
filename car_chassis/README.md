@@ -41,7 +41,7 @@ take the loads were sized by hand calculation. Both results are below.
 | ![Front body mount, hood off: a magnet in each post's head, 3.3 mm under the hood, with a rim round the hood's own magnet. The posts lean out, so the front brace drops in between them](renders/40_front_magnets.png) | ![Body bar, raised 25 mm off the battery clamp with the body and the sonar mast hidden: a rib along its top, a pad at each end for the doors, and the 2 magnets in their seats in the clamp's top](renders/41_body_bar.png) |
 | ![The body from below with its bar: the end pads glued to the insides of the doors, the bar's 2 magnets and one of the hood's](renders/42_body_bar_doors.png) | ![Rear housing from behind: the bosses round the chamber screws run through both halves at the same width and taper into the chamber's top edge](renders/43_rear_housing_back.png) |
 | ![Steering yoke under the servo's horn: the top plate is thick ahead of the horn's rim, with the tie-rod screw's counterbore in it; both tie rods' inner balls on the screw between the plates](renders/44_steering_yoke.png) | ![Front bumper from behind: a solid gusset on each side, flat on the floor and on the bumper's wall, with the yoke turning between them](renders/45_front_bumper_gussets.png) |
-| ![Left C-hub and knuckle from the front and above: the front clevis plate's foot joined to the front end of the back wall, the upper link's groove across the wall](renders/46_c_hub_top.png) | |
+| ![Left C-hub and knuckle from the front and above: the front clevis plate's foot joined to the front end of the back wall, the upper link's groove across the wall](renders/46_c_hub_top.png) | ![Tail from below: the sloping plate and both side webs run into the back of the bumper](renders/47_tail_joint.png) |
 
 ## Key numbers
 
@@ -53,9 +53,9 @@ take the loads were sized by hand calculation. Both results are below.
 | Tyres | Printed TPU, **103.4 x 40.7 mm** (10 % bigger than the first 94 x 37 mm), on `rim_front.stl` and `rim_rear.stl` (both made from `rim.stl`) |
 | Ground clearance | **34.7 mm** under the floor, **30.7 mm** under the floor brace (from the rear tower to the front of the bulkhead). The unsprung parts (they rise with the wheel): front C-hubs 30.7 mm, lower arms 31.7 mm, rear housing 35.2 mm |
 | Body | Lowest point 90.9 mm above the ground, about as low as the rear tyres allow on their bump stops at full axle roll. The hood sits about 5.1 mm above the servo cage |
-| Mass without the body | About 2.0 kg with the battery and the hardware (PETG at about 50 % infill) |
-| Centre of gravity | 73.0 mm above the ground, 138.2 mm ahead of the rear axle |
-| Weight split | 54 % front / 46 % rear |
+| Mass | About **2.2 kg** with the battery and the hardware, **2.5 kg** with the body. Calculated as printed: 4 walls and 40 % infill, the crash parts solid |
+| Centre of gravity | 72.0 mm above the ground, 138.3 mm ahead of the rear axle. With the body: 82.0 mm and 133.5 mm |
+| Weight split | 54 % front / 46 % rear (52 / 48 with the body) |
 | Front suspension | Lower A-arm + C-hub + rod-end upper link. Travel -11.5 / +16.5 mm at the wheel, set by the shocks (with a 2.5 mm bump stop). Caster 4 deg, KPI 6 deg |
 | Rear suspension | Rigid axle on a 4-link: 2 parallel lower links + an A-frame. Travel -13 / +11.3 mm at the axle centre, set by the shocks (with a 5 mm bump stop). +-12 deg axle roll, on the stops at +4.5 mm heave |
 | Steering | Yoke +-30 deg (35 with the first tyres). Inner wheel 30 deg, outer 26 deg (about 75 % Ackermann). Turning circle about 1.15 m |
@@ -88,8 +88,9 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     longer on the inside, so the same axle hex holds the wheel 10 mm further out. The
     housing tube is 3 mm longer at each end, and the outer axle bearings moved out 2 mm with
     it (they sit behind a 1 mm lip at the tube end). The 3 mm axle then has 8 mm more lever
-    to the wheel, not 10. That leaves it a safety factor of 1.5, the least the strength
-    check accepts, so the rear can't go any wider on this axle.
+    to the wheel, not 10. That left it a safety factor of 1.5, the least the strength
+    check accepts, and with the printed parts' real weight it is 1.4. So the rear can't go
+    any wider on this axle.
   * **Front:** the wheel bearings sit 6 mm further out on the axle bolt, and a boss on the
     knuckle fills the gap (see the front wheel, below). The lower arms are also 5 mm longer
     than at first (see the shock's bottom mount, below). `rim_front.stl` takes 4.5 mm of
@@ -155,7 +156,7 @@ the axles under the body's wheel arches, and the battery out by lifting the body
     rest and 1.6 mm at full articulation, as at the saddles.
   * **Battery cradle, diagonal:** an X of 3 x 8 mm ribs in each bay between the saddles,
     under the side-wall windows.
-  * **Floor brace, under both floors:** a separate 4 mm brace (`floor_brace.stl`, 20 g,
+  * **Floor brace, under both floors:** a separate 4 mm brace (`floor_brace.stl`, 30 g,
     238 mm long), from the rear tower's feet to the front bulkhead's front floor screws.
     From the rear:
     * A plate under the rear tower's feet.
@@ -341,7 +342,8 @@ the deck, with slots that take the spine's ribs.
   ribs.
 * A sloping plate and two triangular **side webs** (4 mm, under the plate's edges) run from
   the saddle down to the bumper, so the tail is a channel instead of a plate on two thin
-  bars.
+  bars. Both now run into the bumper: the plate used to stop 0.9 mm short of it and the webs
+  0.5 mm, so the bumper with its two posts was a separate piece that touched nothing.
 * The bumper's back face looks like a number plate, so it reads **MARIUNDER** with **3**
   under it. The letters are 8.6 mm tall with 1.5 mm strokes, engraved 0.8 mm deep in a narrow
   font that the generator draws from round-ended strokes (`TAIL_PLATE`, `STROKE_FONT`). The
@@ -435,10 +437,10 @@ them. The exception is the 4 chamber screws, which sit inside the housing.
     ahead of it. The bolt clamps the ball, and the eye swivels on it. This joint is in single
     shear: a second ear behind the eye would sweep through the front floor and the
     bulkhead's floor tab at full droop. With the eye 3.5 mm from the bridge, the bolt still
-    has a safety factor of 3.6.
+    has a safety factor of 3.5.
     * The bridge holds the bolt along 18.5 mm of hole and ties the two legs together under
       the shock. Taken with the bolt loose in its hole, the plastic at the rear of the hole
-      bears 4.9 MPa at a 5 g landing (safety factor 4.1). The old 8 mm boss on the rear leg
+      bears 5.1 MPa at a 5 g landing (safety factor 4.0). The old 8 mm boss on the rear leg
       held the bolt in a 3.6 mm wall behind a plain nut: 9.7 MPa (2.1).
     * A bridge this long only fits because the lower arms are 5 mm longer than at first.
       On the old arms the C-hub's posts hit it from 5.5 mm of droop. Now nothing touches the
@@ -465,7 +467,7 @@ suspension's bolt holes, front and rear, are 3.2 mm instead of 3.4 mm, so the bo
 the hinge pins don't rattle in them.
 
 **Front brace.** The shock hoop used to reach the rest of the chassis only down through the
-bulkhead's base and the 3 mm front floor. A brace (`front_brace.stl`, 22 g) now ties the hoop
+bulkhead's base and the 3 mm front floor. A brace (`front_brace.stl`, 26 g) now ties the hoop
 and the upper-link tower straight back to the battery cradle:
 
 * **Front end:** a 5 mm plate bears on the hoop's back face, with a block under it onto the
@@ -643,7 +645,7 @@ front and - the rear.
 ### Battery clamp
 
 The battery used to be held by two hook-and-loop straps through slots in the cradle's floor.
-Now a printed frame (`battery_clamp.stl`, 26 g) holds it down. It is hinged along the top
+Now a printed frame (`battery_clamp.stl`, 35 g) holds it down. It is hinged along the top
 of the cradle's left wall, on the side of the battery's thick cap end, and the strap slots
 are gone.
 
@@ -739,8 +741,8 @@ axles sit where they did on the chassis.
   strap (at full bump). At 30 deg they kept 0.8 and 1.6 mm, and now, with the kingpins 5 mm
   further out (see the shock's bottom mount), 2.8 and 5.1 mm. The turning circle grows from
   about 1.02 to 1.15 m.
-* Each tyre is about 27 g heavier (76 g), so the car is about 2.0 kg without the body.
-  The rear axle and the front axle bolts go from a safety factor of 2.0 to 1.9.
+* Each tyre is about 27 g heavier (76 g). That took the rear axle and the front axle bolts
+  from a safety factor of 2.0 to 1.9 (see the strength table for what they are now).
 * The CG is 72.8 mm above the ground instead of 69.1.
 * The sonar sits 10 mm higher, so the lowest point its beam reaches ahead of the car is
   about 10 mm higher too.
@@ -836,7 +838,9 @@ shocks are at 75.0 and 82.6 mm. The axle steers 0.33 deg and moves 4.2 mm sidewa
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.35 kg).
+* A **5 g landing** on all four wheels with the body on (2.51 kg). The printed parts weigh
+  what their walls, skins and infill come to. They used to count at half their solid weight,
+  which left out about 0.2 kg.
 * **Full servo stall** (1.1 N m) into one steering arm.
 
 The PETG allowable is 20 MPa across the layers. Steel bolts are taken at half their yield
@@ -844,22 +848,22 @@ strength.
 
 | Part | Stress | Safety factor |
 |---|---|---|
-| Rear axle, 3 mm, at the outer bearing (purchased) | 293 MPa | 1.5 |
-| Housing tube at the chamber | 9.1 MPa | 2.2 |
-| Rear tower pillar root | 2.9 MPa | 7.0 |
-| A-frame apex M4 stud (1.5 g sideways) | 31.2 MPa | 9.6 |
-| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 1.8 MPa | 10.9 |
-| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.6 MPa | 12.2 |
-| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 9.7 MPa | 2.1 |
-| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.0 MPa | 3.3 |
-| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.0 MPa | 6.7 |
-| Front lower arm leg at the shock bridge, 7 x 10 mm | 4.9 MPa | 4.0 |
-| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 138 MPa | 3.6 |
-| Front shock bridge: bolt bearing at the rear of its 18.5 mm hole (bolt taken loose) | 4.9 MPa | 4.1 |
-| Front hinge pin M3, bending between the blocks | 78 MPa | 3.8 |
-| Front shock hoop crossbar | 1.7 MPa | 11.5 |
-| C-hub block under the ears | 1.4 MPa | 14.0 |
-| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 101 MPa | 2.2 |
+| Rear axle, 3 mm, at the outer bearing (purchased) | 327 MPa | **1.4** |
+| Housing tube at the chamber | 10.1 MPa | 2.0 |
+| Rear tower pillar root | 3.2 MPa | 6.2 |
+| A-frame apex M4 stud (1.5 g sideways) | 34.8 MPa | 8.6 |
+| A-frame apex clevis ear, 12 x 5.5 mm (1.5 g sideways) | 2.0 MPa | 9.8 |
+| Front floor at the flange: 60 x 3 mm plate + 2 gusset webs | 1.7 MPa | 11.8 |
+| Front floor between the motor saddles: 60 x 3 mm plate + 2 rails 4 x 14 mm | 10.0 MPa | 2.0 |
+| Front floor at the lightening hole: 30 x 3 mm plate + 2 rails | 6.2 MPa | 3.2 |
+| Battery cradle at the side-wall windows: floor, wall strips, tunnel webs | 3.1 MPa | 6.5 |
+| Front lower arm leg at the shock bridge, 7 x 10 mm | 5.1 MPa | 3.9 |
+| Front shock bottom bolt: M3 **12.9**, single shear with a 3.5 mm lever | 143 MPa | 3.5 |
+| Front shock bridge: bolt bearing at the rear of its 18.5 mm hole (bolt taken loose) | 5.1 MPa | 4.0 |
+| Front hinge pin M3, bending between the blocks | 81 MPa | 3.7 |
+| Front shock hoop crossbar | 1.8 MPa | 11.1 |
+| C-hub block under the ears | 1.5 MPa | 13.5 |
+| Front axle bolt M5, thread at the knuckle face (taken as stainless A2-70) | 105 MPa | 2.1 |
 | Steering arm root, 10 x 9 mm, at servo stall | 7.2 MPa | 2.8 |
 | Tie-rod screw on the steering arm: M3 **12.9**, single shear with a 5 mm lever | 226 MPa | 2.2 |
 | Yoke web, 15 x 6 mm | 7.3 MPa | 2.7 |
@@ -965,19 +969,21 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 
 **What is left:**
 
-* **The 3 mm rear axle** is the most loaded part (safety factor 1.5, down from 2.4 with the
-  wider track, the heavier rear and the bigger tyres). It is purchased and cannot be
-  thicker, and it is why the track stops at 164 mm.
-* **The most loaded printed parts** are the housing tube (safety factor 2.2), the yoke web
+* **The 3 mm rear axle** is the most loaded part (safety factor 1.4, down from 2.4 with the
+  wider track, the heavier rear and the bigger tyres). That is under the 1.5 the strength
+  check asks for, so `check` marks it WEAK: it holds up to a landing of about 4.5 g with that
+  margin. It is purchased and cannot be thicker, and it is why the track stops at 164 mm.
+  Every 100 g off the car gives back about 0.06. Keep a spare axle.
+* **The most loaded printed parts** are the housing tube (safety factor 2.0), the yoke web
   (2.7) and the steering arm root (2.8, up from 1.8). The front shock mounts went from 2.1
-  to 4.1 with the bridge. The yoke's top plate is lower still at its worst point: 1.4 in the
+  to 4.0 with the bridge. The yoke's top plate is lower still at its worst point: 1.4 in the
   stress model with one rod taking the servo's whole stall force (0.6 before it was
   thickened). Print the knuckles, the yoke and the housing halves at 100 %
   infill.
-* **The most loaded bolts** are the front axle bolts (2.2, taken as stainless A2-70) and
+* **The most loaded bolts** are the front axle bolts (2.1, taken as stainless A2-70) and
   the steering-arm screws (2.2, grade 12.9). A steel 12.9 axle bolt would double the
   axle bolts' margin.
-* **The CG is higher** (72.6 mm). That is the price of the clearance, the travel and the
+* **The CG is higher** (72.0 mm, 82.0 with the body). That is the price of the clearance, the travel and the
   bigger tyres.
 * **Little margin at the arches.** On their bump stops at full axle roll, the rear tyres
   clear theirs by about 0.5 mm (about 9 mm straight). On its bump stop at full lock, the
@@ -993,7 +999,8 @@ the saddles and 75 MPa at the lightening hole: the weakest place in the chassis.
 | File | What it is |
 |---|---|
 | [car_chassis_generator.py](car_chassis_generator.py) | The parametric generator (Fusion Python API). Every dimension is a parameter at the top |
-| [stl/](stl/) | The 27 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
+| [stl/](stl/) | The 28 printable parts, one STL each, in **car coordinates** (orient them in the slicer, see below) |
+| [scan_prints.py](scan_prints.py) | Scans the STLs for thin walls, slits and ribs that stop short of the wall they should join (see [Running the generator](#running-the-generator)) |
 | [car_chassis_assembly.step](car_chassis_assembly.step) | The whole assembly (printed parts + stand-ins for the purchased parts) for other CAD tools |
 | [car_chassis.f3d](car_chassis.f3d) | Fusion archive of the generated design, with the rims and the scaled body |
 | [renders/](renders/) | The pictures above |
@@ -1011,7 +1018,8 @@ take crash and steering loads at **100 % infill**, or in PA-CF or ASA if you hav
 * A-frame
 * both housing halves
 
-Volumes and masses come from the generator (at about 50 % infill).
+Volumes and masses come from the generator. It weighs the parts as printed: 4 walls of 0.42 mm,
+5 solid layers top and bottom and 40 % infill, or solid for the parts in this list.
 
 | STL | Qty | Volume | Print it | Notes |
 |---|---|---|---|---|
@@ -1284,7 +1292,8 @@ every screw that passes through a rod-end ball.
      1 mm toe-in, then lock the jam nuts.
    * End points: set `SERVO_TRAVEL_US` in
      [car_firmware/rc_car/config.h](../car_firmware/rc_car/config.h) so the yoke stops just
-     short of 30 deg each way. That is the lock that was checked for clashes. Past it, the
+     short of 30 deg each way. It starts at 250 us, which is safe with any MG996R (about 22 deg
+     on most, 30 on some); most need about 330. That is the lock that was checked for clashes. Past it, the
      bigger front tyres touch the floor beside the motor and the front motor strap.
 8. **Electronics** on the spine:
    * Put the HW-039 (BTS7960) with its heatsink at the front end of the spine.
@@ -1414,11 +1423,24 @@ The generator runs in Fusion. Use **Utilities > Scripts and Add-Ins > +** and se
 `kinematics_report()` and `strength_report()` are plain Python, so they also run without
 Fusion.
 
+After an export, scan the STLs too. It needs Python 3 with numpy and scipy, and takes about 2 minutes:
+
+```
+python scan_prints.py
+```
+
+It checks that each part is one closed piece, and lists walls under 1.2 mm and slits and notches up to about 3.5 mm wide, such as a rib that stops
+short of the wall it should join, and ends with exit code 1 if it finds a new one. What is meant
+(nut slots, sharp corners) or still to be fixed (marked LATER) is listed with its reason in `KNOWN`
+at the top of the script.
+
 Latest `check` results (abridged):
 
 ```
-mass without body: 1998 g
-CG: x = 139.3 mm, z = 67.9 mm (72.6 mm above the ground)  ->  front/rear = 55/45 %
+mass without body: 2219 g
+CG: x = 138.3 mm, z = 67.3 mm (72.0 mm above the ground)  ->  front/rear = 54/46 %
+with the body (295 g): 2514 g, CG x = 133.5 mm, 82.0 mm above the ground  ->  front/rear = 52/48 %
+printed parts in more than one piece: none
 static interferences > 0.5 mm3: 0
 body shell clearance (2 mm margin, servo cage 0.5 mm, tyres at full travel: no contact; front post seats exact): all clear
 sonar beam (15 deg half angle + 16 mm aperture, tilt 10 deg, cans 170 mm above the ground):

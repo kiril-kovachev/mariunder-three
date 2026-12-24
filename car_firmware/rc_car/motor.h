@@ -1,5 +1,5 @@
 #pragma once
-// HW-039 (BTS7960) H-bridge driving the 12V brushed motor.
+// HW-039 (BTS7960) H-bridge driving the brushed motor (a 24V type, run at 12V).
 //   forward: RPWM = duty, LPWM = 0      reverse: RPWM = 0, LPWM = duty
 //   brake:   both 0, EN high (low-side switches short the motor)
 //   coast:   EN low (bridge off, motor free-wheels) - used for failsafe

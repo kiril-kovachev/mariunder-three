@@ -4,7 +4,7 @@
 //  Receiver for the Mariunder 3 transmitter (nRF24 link, protocol v1).
 //  Hardware: docs/rc-car-schematic.md   Settings: config.h
 //
-//  * Drive:     12V motor via HW-039 (BTS7960), ramped, speed limit on Pot 1
+//  * Drive:     24V motor at 12V via HW-039 (BTS7960), ramped, speed limit on Pot 1
 //  * Steering:  MG995 servo + MPU-6050 heading hold (gain on Pot 2)
 //  * Safety:    failsafe after 300 ms without packets or while the TX menu is
 //               open; throttle must be neutral before driving off; HC-SR04

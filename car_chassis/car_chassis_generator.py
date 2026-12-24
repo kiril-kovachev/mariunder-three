@@ -2060,8 +2060,11 @@ def part_tail():
     bx0, bx1, bhw, bz0, bz1 = TAIL_BUMPER
     sx0, sx1, sz0 = TAIL_SADDLE
     saddle = box(sx0, sx1, -SPINE_HW, SPINE_HW, sz0, SPINE_Z0)
-    plate = bar((-14.0, 0, SPINE_RIB_Z0 - 2), (bx1 + 2, 0, bz1 - 6), 28.0, 4.0)
-    webs = [prism_xz([(sx1, sz0 + 0.5), (bx1 + 0.5, bz0 + 1.0), (bx1 + 0.5, bz1), (sx0, sz0 + 0.5)],
+    p, q = (-14.0, 0, SPINE_RIB_Z0 - 2), (bx1 + 2, 0, bz1 - 6)
+    # on along its slope into the bumper. Its square end stopped 0.9 mm short and the webs 0.5 mm, so the
+    # bumper and its posts were a separate piece
+    plate = bar(p, vadd(p, vmul(vsub(q, p), (bx1 - 3.0 - p[0]) / (q[0] - p[0]))), 28.0, 4.0)
+    webs = [prism_xz([(sx1, sz0 + 0.5), (bx1 - 1.0, bz0 + 1.0), (bx1 - 1.0, bz1), (sx0, sz0 + 0.5)],
                      s * TAIL_WEB_Y[0], s * TAIL_WEB_Y[1]) for s in (-1, 1)]
     bumper = rrect_z(bx0, bx1, -bhw, bhw, bz0, bz1, 4.0)
     body = U(saddle, plate, *webs, bumper)
@@ -3303,13 +3306,41 @@ REF_MASS = {"axle": 25, "pinion": 4, "bearings": 10, "driveshaft": 35, "motor": 
             "battery": 185, "servo": 60, "shocks": 2 * 22 + 2 * 28, "rod_ends": 50, "blue_rods": 20,
             "front_axles": 2 * 20.5, "axle_bolts": 6, "tower_bolts": 14, "front_bolts": 20, "hub_bolts": 17.5,
             "motor_bolts": 11, "brace_bolts": 7, "clamp_bolts": 6, "dock_contacts": 7, "electronics": 110,
-            "post_magnets": 4 * 1.8, "clamp_magnets": 2 * 1.8}    # body_magnets count as the body's
+            "post_magnets": 4 * 1.8, "clamp_magnets": 2 * 1.8}    # the body's own 6 magnets: see check()
 BODY_PARTS = {"body_bar"}       # printed parts that lift off with the body: not in the car's mass
-PRINT_DENSITY = 1.27 * 0.55     # PETG, ~50 % infill -> effective g/cm3
+PETG_DENSITY = 1.27             # g/cm3
+PRINT_INFILL = 0.40             # inside the shell: 4 walls of 0.42 mm, 5 solid layers of 0.2 mm top and bottom
+PRINT_SKIN = 0.068              # cm: sets how much of a part is shell (see print_mass)
+SOLID_PARTS = {"knuckle_L", "knuckle_R", "c_hub_L", "c_hub_R", "lower_arm_L", "lower_arm_R", "steering_yoke",
+               "a_frame", "rear_housing_lower", "rear_housing_upper"}     # printed at 100 % infill
+MAGNET_MASS = 1.8               # g
 
 
-def density(name):
-    return TPU_DENSITY if name == "tyre" else PRINT_DENSITY
+def print_mass(name, cm3, cm2):
+    """Printed weight (g) from a part's volume and surface. The parts are mostly 3-6 mm thick, so the solid
+    walls and skins are most of them. The share of a part's volume that is infill comes out as
+    (1 - PRINT_SKIN * surface / volume) ** 2: within 3 % of a voxel count of walls, skins and infill for
+    nearly all the parts (floor_brace: 10 % high)."""
+    if name == "tyre":
+        return cm3 * TPU_DENSITY
+    if name in SOLID_PARTS:
+        return cm3 * PETG_DENSITY
+    core = cm3 * max(0.0, 1.0 - PRINT_SKIN * cm2 / cm3) ** 2
+    return PETG_DENSITY * (cm3 - (1.0 - PRINT_INFILL) * core)
+
+
+def body_shell_mass():
+    """The body shell's printed weight (g) and centre of gravity (x, z) in mm, from its mesh."""
+    vol, area, mx, mz = 0.0, 0.0, 0.0, 0.0
+    for t in body_map()["tris"]:
+        a, b, c = t[0:3], t[3:6], t[6:9]
+        n = vcross(vsub(b, a), vsub(c, a))
+        v = vdot(a, n) / 6.0
+        vol += v
+        area += vlen(n) / 2.0
+        mx += v * (a[0] + b[0] + c[0]) / 4.0
+        mz += v * (a[2] + b[2] + c[2]) / 4.0
+    return print_mass("body", abs(vol) / 1000.0, area / 100.0), mx / vol, mz / vol
 
 
 def add_part(root, name, temp, appearance=None):
@@ -3388,11 +3419,14 @@ def check(des):
     root = des.rootComponent
     printed, refs = bodies_by_prefix(root)
     tot, mx, mz = 0.0, 0.0, 0.0
+    lift = [body_shell_mass()]                      # what comes off with the body
+    lift.append((6 * MAGNET_MASS,) + lift[0][1:])
     for name, b in printed:
-        if name in BODY_PARTS:
-            continue
-        m = b.volume * density(name)
+        m = print_mass(name, b.volume, b.area)
         c = b.physicalProperties.centerOfMass
+        if name in BODY_PARTS:
+            lift.append((m, c.x * 10, c.z * 10))
+            continue
         tot += m
         mx += m * c.x * 10
         mz += m * c.z * 10
@@ -3406,13 +3440,20 @@ def check(des):
     log.append("mass without body: %.0f g" % tot)
     log.append("CG: x = %.1f mm, z = %.1f mm (%.1f mm above the ground)  ->  front/rear = %.0f/%.0f %%" %
                (xcg, zcg, zcg - GROUND_Z, 100 * xcg / WB, 100 - 100 * xcg / WB))
+    all_up = tot + sum(m for m, _, _ in lift)
+    xup = (mx + sum(m * x for m, x, _ in lift)) / all_up
+    zup = (mz + sum(m * z for m, _, z in lift)) / all_up
+    log.append("with the body (%.0f g): %.0f g, CG x = %.1f mm, %.1f mm above the ground  ->  front/rear = %.0f/%.0f %%" %
+               (all_up - tot, all_up, xup, zup - GROUND_Z, 100 * xup / WB, 100 - 100 * xup / WB))
     listed = set()
     for name, b in printed:
         if name not in listed:
             listed.add(name)
             n = sum(1 for q, _ in printed if q == name)
-            log.append("   %-20s %6.1f cm3  %5.0f g%s" % (name, b.volume, b.volume * density(name),
+            log.append("   %-20s %6.1f cm3  %5.0f g%s" % (name, b.volume, print_mass(name, b.volume, b.area),
                                                         "  (x%d)" % n if n > 1 else ""))
+    loose = ["%s (%d)" % (name, b.lumps.count) for name, b in printed if b.lumps.count != 1]
+    log.append("printed parts in more than one piece: %s" % (", ".join(loose) or "none"))
     coll = adsk.core.ObjectCollection.create()
     for name, b in printed + refs:
         coll.add(b)
@@ -3430,7 +3471,7 @@ def check(des):
     log.append("static interferences > 0.5 mm3: %d" % len(hits))
     for vol, a, b in hits:
         log.append("   %-22s x %-22s %9.1f mm3" % (a, b, vol))
-    log += strength_report(tot / 1000.0 + 0.25, xcg / WB)
+    log += strength_report(all_up / 1000.0, xup / WB)
     return log
 
 
