@@ -47,6 +47,8 @@ void WifiLink::ensurePassword() {
 }
 
 void WifiLink::startAp() {
+  m_wifiOn = true;  // ADC2 is WiFi's from here on: let the control task see it before WiFi starts
+  vTaskDelay(pdMS_TO_TICKS(4 * CONTROL_TICK_MS));
   WiFi.persistent(false);  // never write credentials to the WiFi NVS area
   WiFi.mode(WIFI_AP);
   ensurePassword();
@@ -55,7 +57,6 @@ void WifiLink::startAp() {
   const IPAddress mask(WIFI_AP_NETMASK);
   WiFi.softAPConfig(ip, ip, mask);
   WiFi.setSleep(false);  // no modem power-save: lowest latency
-  m_wifiOn = true;
 
   xSemaphoreTake(g_linkMutex, portMAX_DELAY);
   m_udp.begin(RC_UDP_PORT);
@@ -150,7 +151,17 @@ void WifiLink::service(uint32_t now) {
     stopAp(false);
     m_provAttempts = 0;
     m_roundFails = 0;
+    m_autoProvision = true;
     m_phase = PH_PROVISION;
+  }
+  // Handled between two attempts. The target may know the login already, so start the AP anyway.
+  if (m_provisionCancel.exchange(false) && m_phase == PH_PROVISION) {
+    m_provAttempts = 0;
+    m_autoProvision = false;
+    resetLiveness();
+    setState(LS_SEARCHING);
+    m_phase = PH_START_AP;
+    emit(LEV_BIND_FAIL, "Provision cancelled");
   }
   if (m_staLeft.exchange(false)) {
     m_targetKnown = false;
@@ -198,7 +209,7 @@ void WifiLink::service(uint32_t now) {
       if (m_targetKnown) {
         m_phase = PH_RUNNING;
         setHint("%s", "");
-      } else if (now - m_phaseStart > (m_roundFails ? 3UL * WIFI_JOIN_TIMEOUT_MS : (uint32_t)WIFI_JOIN_TIMEOUT_MS)) {
+      } else if (m_autoProvision && now - m_phaseStart > (m_roundFails ? 3UL * WIFI_JOIN_TIMEOUT_MS : (uint32_t)WIFI_JOIN_TIMEOUT_MS)) {
         RC_LOG("WiFi: target did not join, re-provisioning over BLE");
         stopAp(false);
         m_phase = PH_PROVISION;

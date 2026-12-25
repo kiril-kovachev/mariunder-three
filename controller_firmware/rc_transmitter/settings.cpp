@@ -103,8 +103,9 @@ void settingsInit() {
 void settingsSave() {
   if (!s_lock) s_lock = xSemaphoreCreateMutex();
   xSemaphoreTake(s_lock, portMAX_DELAY);
-  g_settings.crc = settingsCrc(g_settings);
+  s_saveRequested = false;  // first: a change made from here on asks for its own save
   Settings copy = g_settings;
+  copy.crc = settingsCrc(copy);
   Preferences prefs;
   if (prefs.begin(NVS_NAMESPACE, false)) {
     size_t n = prefs.putBytes(NVS_KEY, &copy, sizeof(copy));
@@ -113,7 +114,6 @@ void settingsSave() {
   } else {
     RC_LOG("Settings: NVS open failed");
   }
-  s_saveRequested = false;
   xSemaphoreGive(s_lock);
 }
 
@@ -133,7 +133,11 @@ void settingsFactoryReset() {
   settingsSave();
 }
 
-uint16_t settingsPacketRateHz() { return kPacketRates[g_settings.rateIdx < kPacketRateCount ? g_settings.rateIdx : 1]; }
+uint16_t settingsPacketRateHz() {
+  const uint16_t hz = kPacketRates[g_settings.rateIdx < kPacketRateCount ? g_settings.rateIdx : 1];
+  const bool slowRadio = g_settings.linkType == LINK_NRF24 && g_settings.nrfRate == RC_NRF_RATE_250K;
+  return slowRadio && hz > NRF_250K_MAX_HZ ? NRF_250K_MAX_HZ : hz;
+}
 
 uint32_t settingsSleepTimeoutMs() {
   uint8_t idx = g_settings.sleepIdx < kSleepCount ? g_settings.sleepIdx : 4;

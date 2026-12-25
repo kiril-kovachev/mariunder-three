@@ -228,7 +228,11 @@ const MenuItem kControlItems[] = {
        0, 15, 1, "%"),
   mInt("Expo", [] { return (int32_t)g_settings.expoPct; }, [](int32_t v) { g_settings.expoPct = v; },
        0, 80, 5, "%"),
-  mEnum("Packet rate", [] { return (int32_t)g_settings.rateIdx; }, [](int32_t v) { g_settings.rateIdx = v; },
+  mEnum("Packet rate", [] { return (int32_t)g_settings.rateIdx; },
+        [](int32_t v) {
+          g_settings.rateIdx = v;
+          if (settingsPacketRateHz() < kPacketRates[v]) UI::toast("250k: max 50 Hz");
+        },
         kPktRateNames, 3),
   mScreen("Input test", SCR_INPUT_TEST),
 };
@@ -318,6 +322,7 @@ void enterMenu() {
 
 void exitMenu() {
   s_editing = false;
+  Inputs::ignoreUntilReleased();  // the press that closes the menu is neither for the model nor a new long press
   s_screen = SCR_STATUS;
   settingsServiceSave();
 }
@@ -501,7 +506,7 @@ void drawConfirm() {
   if (s_confirmItem && s_confirmItem->confirm) drawWrapped(s_confirmItem->confirm, 0, 23, 10, 21, 3);
   s_lcd.drawHLine(0, 52, 128);
   s_lcd.drawStr(0, 62, "OK = yes");
-  s_lcd.drawStr(80, 62, "BACK = no");
+  s_lcd.drawStr(74, 62, "BACK = no");
 }
 
 void confirmEvent(const ButtonEvent& e) {
@@ -586,26 +591,26 @@ void calibEvent(const ButtonEvent& e) {
 }
 
 void drawCalib() {
-  s_lcd.setFont(FONT_SMALL);
-  s_lcd.drawBox(0, 0, 128, 11);
-  s_lcd.setDrawColor(0);
-  s_lcd.drawStr(2, 9, s_calStep == 0 ? "CALIBRATE 1/2" : "CALIBRATE 2/2");
-  s_lcd.setDrawColor(1);
   if (s_calStep == 0) {
+    s_lcd.setFont(FONT_SMALL);
+    s_lcd.drawBox(0, 0, 128, 11);
+    s_lcd.setDrawColor(0);
+    s_lcd.drawStr(2, 9, "CALIBRATE 1/2");
+    s_lcd.setDrawColor(1);
     drawWrapped("Release both sticks so they are centred, then press OK.", 0, 23, 10, 21, 3);
     s_lcd.setFont(FONT_TINY);
     char buf[32];
     snprintf(buf, sizeof(buf), "%4u %4u  %4u %4u", Inputs::raw(0), Inputs::raw(1), Inputs::raw(2), Inputs::raw(3));
     s_lcd.drawStr(0, 62, buf);
-  } else {
+  } else {  // eight lines of 8 px: no room for the title bar
     s_lcd.setFont(FONT_TINY);
-    s_lcd.drawStr(0, 19, "Move sticks+pots to all ends");
+    s_lcd.drawStr(0, 7, "2/2 Move all to both ends");
     for (uint8_t c = 0; c < RC_NUM_CHANNELS; c++) {
       char buf[32];
       snprintf(buf, sizeof(buf), "%-5s %4u %4u %4u", Inputs::channelName(c), s_cal[c].min, Inputs::raw(c), s_cal[c].max);
-      s_lcd.drawStr(0, 28 + c * 6, buf);
+      s_lcd.drawStr(0, 15 + c * 8, buf);
     }
-    s_lcd.drawStr(0, 64, "OK = save   BACK = cancel");
+    s_lcd.drawStr(0, 63, "OK = save   BACK = cancel");
   }
 }
 
@@ -614,13 +619,13 @@ void drawCalib() {
 // =============================================================================
 void drawInputTest() {
   s_lcd.setFont(FONT_TINY);
-  s_lcd.drawStr(0, 7, "INPUT TEST    BACK = exit");
+  s_lcd.drawStr(0, 7, "INPUT TEST hold BACK=exit");
   uint16_t ch[RC_NUM_CHANNELS];
   Inputs::computeChannels(ch);
   for (uint8_t c = 0; c < RC_NUM_CHANNELS; c++) {
     char buf[32];
     snprintf(buf, sizeof(buf), "%-5s raw %4u -> %4u", Inputs::channelName(c), Inputs::raw(c), ch[c]);
-    s_lcd.drawStr(0, 16 + c * 8, buf);
+    s_lcd.drawStr(0, 15 + c * 8, buf);
   }
   const uint8_t mask = Inputs::buttonMask();
   const char labels[] = "UDLROB12";
@@ -628,14 +633,11 @@ void drawInputTest() {
     const int x = b * 16;
     const char s[2] = {labels[b], 0};
     if (mask & (1 << b)) {
-      s_lcd.drawBox(x, 57, 12, 7);
+      s_lcd.drawBox(x, 56, 13, 8);
       s_lcd.setDrawColor(0);
-      s_lcd.drawStr(x + 4, 63, s);
-      s_lcd.setDrawColor(1);
-    } else {
-      s_lcd.drawFrame(x, 57, 12, 7);
-      s_lcd.drawStr(x + 4, 63, s);
     }
+    s_lcd.drawStr(x + 4, 63, s);
+    s_lcd.setDrawColor(1);
   }
 }
 
@@ -659,8 +661,8 @@ void drawInfo() {
     snprintf(buf, sizeof(buf), "TX batt: sense not fitted");
   }
   s_lcd.drawStr(0, y, buf); y += 8;
-  snprintf(buf, sizeof(buf), "Sleep %s, wake %s", Power::usesDeepSleep() ? "deep" : "light", Power::wakeButtonsText());
-  s_lcd.drawStr(0, y, buf); y += 8;
+  snprintf(buf, sizeof(buf), "Sleep mode %s", Power::usesDeepSleep() ? "deep" : "light"); s_lcd.drawStr(0, y, buf); y += 8;
+  snprintf(buf, sizeof(buf), "Wake: %s", Power::wakeButtonsText());      s_lcd.drawStr(0, y, buf); y += 8;
   const uint32_t up = millis() / 1000;
   snprintf(buf, sizeof(buf), "Heap %uk  Up %lu:%02lu:%02lu", (unsigned)(ESP.getFreeHeap() / 1024),
            (unsigned long)(up / 3600), (unsigned long)((up / 60) % 60), (unsigned long)(up % 60));
@@ -715,7 +717,7 @@ void drawStatus() {
 
   // --- Header: link type + detail | TX battery -----------------------------------
   s_lcd.setFont(FONT_TINY);
-  snprintf(buf, sizeof(buf), "%s %s", linkTypeName(ls.type), ls.detail);
+  snprintf(buf, sizeof(buf), "%s %s", ls.type == LINK_NRF24 ? "nRF" : linkTypeName(ls.type), ls.detail);
   buf[17] = 0;  // 17 x 5 px: stays clear of the battery gauge
   s_lcd.drawStr(0, 8, buf);
 
@@ -742,8 +744,19 @@ void drawStatus() {
   }
 
   // --- Link quality or hint ------------------------------------------------------------
+  // Telemetry can arrive although the model hears nothing from us. The flag has
+  // to last: right after the menu closes it is still set for a moment.
+  const bool fresh = ls.tlm.valid && (now - ls.tlm.rxMs) < TELEMETRY_STALE_MS;
+  static uint32_t failsafeSince = 0;
+  if (!(ls.state == LS_CONNECTED && fresh && (ls.tlm.flags & TLM_FLAG_FAILSAFE))) {
+    failsafeSince = 0;
+  } else if (!failsafeSince) {
+    failsafeSince = now ? now : 1;
+  }
   s_lcd.setFont(FONT_SMALL);
-  if (ls.state == LS_CONNECTED || ls.state == LS_SIGNAL_LOST) {
+  if (failsafeSince && now - failsafeSince > 500 && blink) {
+    centerStr(39, "MODEL IN FAILSAFE");
+  } else if (ls.state == LS_CONNECTED || ls.state == LS_SIGNAL_LOST) {
     char lq[8] = "--";
     if (ls.lq <= 100) snprintf(lq, sizeof(lq), "%u%%", ls.lq);
     if (ls.rssi != 0) {
@@ -759,7 +772,6 @@ void drawStatus() {
   }
 
   // --- Model battery -------------------------------------------------------------------
-  const bool fresh = ls.tlm.valid && (now - ls.tlm.rxMs) < TELEMETRY_STALE_MS;
   if (fresh && (ls.tlm.flags & TLM_FLAG_HAS_BATT)) {
     if (ls.tlm.battPct <= 100) {
       snprintf(buf, sizeof(buf), "Model %u.%02uV %u%%", ls.tlm.battMv / 1000, (ls.tlm.battMv % 1000) / 10, ls.tlm.battPct);
@@ -818,13 +830,28 @@ void drawToast() {
   portEXIT_CRITICAL(&s_toastMux);
   if (!show) return;
   s_lcd.setFont(FONT_SMALL);
-  const int w = s_lcd.getStrWidth(msg) + 10;
+  const int w = s_lcd.getStrWidth(msg) + 8;  // 20 characters just fit
   const int x = (128 - w) / 2;
   s_lcd.setDrawColor(0);
   s_lcd.drawBox(x - 2, 22, w + 4, 18);
   s_lcd.setDrawColor(1);
   s_lcd.drawRFrame(x, 24, w, 14, 3);
-  s_lcd.drawStr(x + 5, 34, msg);
+  s_lcd.drawStr(x + 4, 34, msg);
+}
+
+// The status screen has its own countdown in the footer; everywhere else it
+// takes over the title line.
+void drawSleepCountdown() {
+  if (s_sleepCountdown < 0 || s_screen == SCR_STATUS) return;
+  const bool titleBar = s_screen == SCR_MENU || s_screen == SCR_CONFIRM || (s_screen == SCR_CALIB && s_calStep == 0);
+  char buf[24];
+  snprintf(buf, sizeof(buf), "Sleep in %lds", (long)s_sleepCountdown);
+  s_lcd.setFont(titleBar ? FONT_SMALL : FONT_TINY);
+  s_lcd.setDrawColor(1);
+  s_lcd.drawBox(0, 0, 128, titleBar ? 11 : 8);
+  s_lcd.setDrawColor(0);
+  centerStr(titleBar ? 9 : 7, buf);
+  s_lcd.setDrawColor(1);
 }
 
 void render() {
@@ -841,6 +868,7 @@ void render() {
     case SCR_AP_INFO:    drawApInfo(); break;
     default:             drawStatus(); break;
   }
+  drawSleepCountdown();
   drawToast();
   s_lcd.sendBuffer();
 }
@@ -865,13 +893,22 @@ void handleEvent(const ButtonEvent& e) {
       } else if (e.type == BEV_PRESS && e.button == BTN_BACK) {
         LinkStatus ls;
         LinkManager::getStatus(ls);
-        if (ls.state == LS_BINDING) LinkManager::request(LinkManager::REQ_CANCEL_BIND);
+        if (ls.state == LS_BINDING) {
+          UI::toast("Cancelling...");  // Bluetooth finishes its current step first
+          LinkManager::request(LinkManager::REQ_CANCEL_BIND);
+        }
       }
       break;  // every other button is for the model
     }
     case SCR_MENU:    menuEvent(e); break;
     case SCR_CONFIRM: confirmEvent(e); break;
     case SCR_CALIB:   calibEvent(e); break;
+    case SCR_INPUT_TEST:  // every button is under test, so only holding BACK leaves
+      if (e.type == BEV_LONG && e.button == BTN_BACK) {
+        s_screen = SCR_MENU;
+        Buzzer::play(SND_CLICK);
+      }
+      break;
     default:  // info pages: BACK / LEFT / OK return to the menu
       if (e.type == BEV_PRESS && (e.button == BTN_BACK || e.button == BTN_LEFT || e.button == BTN_OK)) {
         s_screen = SCR_MENU;
@@ -914,7 +951,7 @@ void checkSleep() {
   if (Alarms::shutdownRequested()) goToSleep("TX battery empty");
 
   const uint32_t timeout = settingsSleepTimeoutMs();
-  const uint32_t idle = now - Inputs::lastActivityMs();
+  const uint32_t idle = msSince(now, Inputs::lastActivityMs());
   if (timeout == 0) {
     s_sleepCountdown = -1;
     return;

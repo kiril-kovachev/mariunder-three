@@ -216,12 +216,15 @@ void poll(uint32_t now) {
     return;
   }
 
-  if (now - s_lastChipCheck >= 1000) {  // module unplugged / brown-out
+  // Module unplugged, or reset by a supply dip: then it is in power-down with
+  // default registers, and the CRC length has fallen back from 16 to 8 bit.
+  if (now - s_lastChipCheck >= 1000) {
     s_lastChipCheck = now;
-    if (!s_radio.isChipConnected()) {
-      s_state = RADIO_ERROR;
+    if (!s_radio.isChipConnected() || s_radio.getCRCLength() != RF24_CRC_16) {
+      CAR_LOG("Radio: module lost, setting it up again");
+      s_wantBind = s_state == RADIO_BIND;
       s_lastInitTry = now;
-      CAR_LOG("Radio: module lost");
+      startRadio();
       return;
     }
   }

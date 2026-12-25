@@ -117,7 +117,7 @@ void RcLink::evaluate(uint32_t now) {
   if (s == LS_IDLE || s == LS_BINDING || s == LS_ERROR) return;
 
   const uint32_t last = m_lastResponse;
-  const bool alive = last != 0 && (now - last) < LINK_LOST_TIMEOUT_MS;
+  const bool alive = last != 0 && msSince(now, last) < LINK_LOST_TIMEOUT_MS;
 
   switch (s) {
     case LS_SEARCHING:
@@ -137,7 +137,7 @@ void RcLink::evaluate(uint32_t now) {
       if (alive) {
         setState(LS_CONNECTED);
         emit(LEV_CONNECTED, "Link restored");
-      } else if (now - m_lostSince > LINK_DISCONNECT_TIMEOUT_MS) {
+      } else if (msSince(now, m_lostSince) > LINK_DISCONNECT_TIMEOUT_MS) {
         setState(LS_SEARCHING);
         emit(LEV_DISCONNECTED, "Disconnected");
       }

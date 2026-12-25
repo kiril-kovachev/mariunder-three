@@ -54,21 +54,24 @@ Every pin and tunable is in [rc_transmitter/config.h](rc_transmitter/config.h).
 | nRF24 MOSI / MISO / SCK / CSN / CE | 23 / 19 / 5 / 27 / 4 | |
 | Connection LED | 0 | |
 | Buzzer (NPN driver) | 12 | |
-| TX battery sense (**optional add-on**) | 2 | See the hardware notes |
+| TX battery sense (**optional add-on**) | 2 | Off by default, see the hardware notes |
 
 If your buttons sit differently on the PCB, change the `PIN_BTN_*` defines in `config.h`.
 
 ## Hardware notes (please read)
 
-1. **Button 3 / GPIO15: remove R9 (the 10 k pull-down).** With R8 (pull-up) and R9 (pull-down)
-   both fitted, the released button sits at about 1.65 V. That is inside the ESP32's undefined
-   input zone (it needs more than 2.5 V to read HIGH), so the button can read as pressed at random.
+1. **Button 3 / GPIO15: no pull-down.** Earlier versions of the schematic had a 10 k pull-down, R9;
+   remove it if you fitted it. With R8 (pull-up) and R9 both there, the released button sits at
+   about 1.65 V. That is inside the ESP32's undefined input zone (it needs more than 2.5 V to read
+   HIGH), so the button can read as pressed at random.
    GPIO15 is safe to pull HIGH at boot; HIGH only enables the ROM boot log.
 2. **TX battery status needs a voltage divider.** The schematic has no battery measurement, and
    every ADC1 pin is already used. Add `BAT+ ─ 220 k ─ GPIO2 ─ 100 k ─ GND` plus 100 nF from GPIO2
-   to GND. These values keep GPIO2 LOW during reset, so flashing still works. GPIO2 is on ADC2,
-   which the WiFi driver blocks, so in **WiFi mode** the last reading is held (shown as "held" on
-   the Info page). Without the divider the TX shows "--" and never raises battery alarms.
+   to GND, then set `PIN_TX_BATT` to 2 in `config.h`. Leave it at -1 without the divider: the open
+   pin could read as an empty battery and put the TX to sleep. These values keep GPIO2 LOW during
+   reset, so flashing still works. GPIO2 is on ADC2, which the WiFi driver blocks, so in **WiFi
+   mode** the last reading is held (shown as "held" on the Info page). Without the divider the TX
+   shows a crossed-out battery and never raises battery alarms.
    A cleaner alternative is an I2C fuel gauge (for example MAX17048) on the OLED bus.
 3. **Sleep current is set by the hardware.** The always-on power LED (about 9 mA), the DevKit's
    LDO, the joystick and pot dividers, and the battery module's boost converter keep drawing power
@@ -97,7 +100,7 @@ OK press still goes to the model as a normal button.
 | UP / DOWN | Move the selection (auto-repeat) | +/- one step |
 | RIGHT / OK | Open a submenu, start editing, or run an action | RIGHT = +, OK = save |
 | LEFT / BACK | Back one level (from the top level: leave the menu) | LEFT = -, BACK = cancel |
-| Hold BACK | Leave the menu from anywhere | |
+| Hold BACK | Leave the menu from anywhere (*Input test*: back to the menu) | |
 
 While the menu is open, the TX sends `HOLD` packets: neutral channels, no buttons, and the
 `CTRL_FLAG_HOLD` flag set. The model goes to failsafe, but the link and telemetry stay up.
@@ -122,8 +125,8 @@ MENU
 │   ├─ Reverse channels ..... CH1-CH6 on/off
 │   ├─ Deadband ............. 0-15 %   (sticks)
 │   ├─ Expo ................. 0-80 %   (sticks)
-│   ├─ Packet rate .......... 25 / 50 / 100 Hz
-│   └─ Input test ........... raw ADC, output us, buttons
+│   ├─ Packet rate .......... 25 / 50 / 100 Hz   (at most 50 Hz at 250k)
+│   └─ Input test ........... raw ADC, output us, buttons (hold BACK to leave)
 ├─ Alerts
 │   ├─ Sounds ............... Off / Alarms / All  (TX-critical always sounds)
 │   ├─ TX batt low .......... 3300-3800 mV
@@ -145,10 +148,11 @@ MENU
 
 ### Status screen
 ```
-nRF24 CH76 1M Hi    87% [####]   <- link type + details | TX battery
+nRF CH76 1M Hi      87% [####]   <- link type + details | TX battery
 ─────────────────────────────────
           CONNECTED              <- or SEARCHING / SIGNAL LOST (flashing) / BINDING / RADIO ERROR
-     LQ 98%  RSSI -55            <- link quality (or a hint such as "Not paired")
+     LQ 98%  RSSI -55            <- link quality (or a hint such as "Not paired"), alternating with
+                                    MODEL IN FAILSAFE if the model answers but hears no valid packets
      Model 7.42V 64%             <- model battery from telemetry (flashes when low)
 [-|-][-|-][-|-][-|-][-|-][-|-] ▪▪▪▪▪▪▪▪   <- live channels and buttons, or a sleep countdown
 ```
@@ -176,9 +180,11 @@ double flash = binding · slow blink = radio error.
 ### nRF24 (default)
 1. Put the receiver in bind mode (reference receiver: hold BOOT while powering it on, or power it on with no stored binding).
 2. On the TX, choose *Connection → Bind receiver* and press OK. Keep the two within about 1 m: binding uses minimum power on purpose.
-3. The TX sends its unique address (derived from its MAC) and the current channel and rate. When the receiver confirms, the TX plays the bind-OK sound.
+3. The TX sends its unique address (derived from its MAC) and the current channel and rate. When the receiver answers on that address, the TX plays the bind-OK sound.
 
-Changing the **channel or data rate** while connected is pushed to the receiver automatically.
+Changing the **channel or data rate** while connected is pushed to the receiver automatically. If the
+receiver doesn't answer on the new setting (for example 250k on a module without the "+"), the TX
+goes back to the old one and shows "No answer: undone".
 If the receiver is off at the time, bind it again. Channels are limited to 0–83 (2400–2483 MHz),
 the legal 2.4 GHz ISM band. Channels 70–83 sit above most WiFi traffic.
 
@@ -191,12 +197,16 @@ the legal 2.4 GHz ISM band. Channels 70–83 sit above most WiFi traffic.
 1. Choose *Link type → WiFi*. On first use the TX generates a random 12-character WPA2 password (`RCTX-xxxx` SSID).
 2. The TX connects to the target over **BLE** (the paired one, or else the nearest), encrypts the link (LE Secure Connections) and writes the SSID, password, channel, IP and port. It then switches BLE off.
 3. The TX starts the access point. The target joins and sends `HELLO` packets over UDP. The TX learns the target's IP and starts streaming.
-4. If the target hasn't joined within 15 s, the TX provisions it again over BLE. *Provision target* forces this. *New AP password* rotates the credentials.
+4. If the target hasn't joined within 15 s, the TX provisions it again over BLE. *Provision target* forces this, and BACK
+   on the status screen stops it. *New AP password* rotates the credentials.
 
 BLE and the soft-AP are never active together, because Espressif rates softAP plus a BLE
 connection as unstable.
 
 ## Sleep and wake
+
+The auto-sleep timer restarts when you press a button or move a stick or pot. While connected, a stick
+held off centre also keeps the TX awake.
 
 The TX sleeps after the auto-sleep timeout (with a 30 s countdown and beeps), from
 *Power → Sleep now*, or when the TX battery has been critical for 20 s. Before sleeping it shuts

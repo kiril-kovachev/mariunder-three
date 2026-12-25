@@ -69,18 +69,23 @@ static void controlTask(void*) {
 
     const ControlPacket* toSend = nullptr;
     if ((int32_t)(now - nextPacket) >= 0) {
-      const uint32_t period = 1000UL / settingsPacketRateHz();
+      LinkStatus link;
+      LinkManager::getStatus(link);
+      uint16_t hz = settingsPacketRateHz();
+      if (link.state == LS_SEARCHING && hz > SEARCH_PACKET_HZ) hz = SEARCH_PACKET_HZ;
+      const uint32_t period = 1000UL / hz;
       nextPacket += period;
       if ((int32_t)(now - nextPacket) > (int32_t)period) nextPacket = now + period;  // resync after a stall
 
-      Inputs::computeChannels(ch);
-      Inputs::trackActivity(ch, now);
-
       const bool hold = UI::menuActive();
+      Inputs::computeChannels(ch);
+      Inputs::trackActivity(ch, now, link.state == LS_CONNECTED && !hold);
+      const uint8_t buttons = Inputs::takeButtons();
+
       pkt.seq++;
       pkt.flags = (hold ? CTRL_FLAG_HOLD : 0) | (Alarms::txBattLow() ? CTRL_FLAG_TX_BATT_LOW : 0);
       for (uint8_t i = 0; i < RC_NUM_CHANNELS; i++) pkt.ch[i] = hold ? RC_CH_MID : ch[i];
-      pkt.buttons = hold ? 0 : Inputs::buttonMask();
+      pkt.buttons = hold ? 0 : buttons;
       rcSeal(pkt);
       toSend = &pkt;
     }

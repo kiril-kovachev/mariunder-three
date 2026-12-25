@@ -64,6 +64,6 @@ void     settingsRequestSave();         // safe from any task / callback; saved 
 void     settingsServiceSave();         // UI loop: perform a requested save
 void     settingsFactoryReset();
 void     settingsDefaults(Settings& s);
-uint16_t settingsPacketRateHz();
+uint16_t settingsPacketRateHz();        // the chosen rate, capped for 250 kbps nRF24
 uint32_t settingsSleepTimeoutMs();      // 0 = never
 bool     settingsHasBleTarget();

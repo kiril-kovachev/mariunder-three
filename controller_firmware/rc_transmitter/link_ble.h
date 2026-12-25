@@ -12,6 +12,7 @@ class NimBLEAddress;
 class BleLink : public RcLink {
  public:
   BleLink();
+  ~BleLink() override;
   bool begin() override;
   void end() override;
   void sendControl(const ControlPacket& pkt, uint32_t now) override;

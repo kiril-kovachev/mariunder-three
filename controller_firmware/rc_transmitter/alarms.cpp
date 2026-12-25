@@ -85,7 +85,7 @@ void tick(uint32_t now) {
   }
 
   // --- Model battery (telemetry) ------------------------------------------------
-  const bool fresh = st.tlm.valid && (now - st.tlm.rxMs) < TELEMETRY_STALE_MS;
+  const bool fresh = st.tlm.valid && msSince(now, st.tlm.rxMs) < TELEMETRY_STALE_MS;
   const bool hasPct = (st.tlm.flags & TLM_FLAG_HAS_BATT) && st.tlm.battPct <= 100;
   const bool flagLow = st.tlm.flags & TLM_FLAG_BATT_LOW;
   if (!fresh) {

@@ -93,7 +93,10 @@ enum ButtonId : uint8_t {
 #define NRF_RETRIES          3            // auto-retransmits per packet (keep low: stale RC data is useless)
 #define NRF_BIND_TIMEOUT_MS  15000
 #define NRF_RF_UPDATE_TRIES  40           // attempts to push a channel/rate change to the bound receiver
-#define NRF_CHIP_CHECK_MS    1000         // periodic "is the module still there" check
+#define NRF_CHIP_CHECK_MS    1000         // periodic "is the module still there and set up" check
+#define NRF_RETRY_MS         3000         // try a missing module again this often
+#define NRF_RF_VERIFY_MS     400          // the receiver must answer on new settings within this time (< LINK_LOST_TIMEOUT_MS)
+#define NRF_250K_MAX_HZ      50           // a lost 250 kbps packet takes ~10 ms with its retries: 100 Hz would starve the UI
 
 // -----------------------------------------------------------------------------
 //  Status LED and buzzer
@@ -105,12 +108,14 @@ enum ButtonId : uint8_t {
 
 // -----------------------------------------------------------------------------
 //  Transmitter battery sense (optional add-on, not in the original schematic).
-//  Wire: BAT+ --220k-- GPIO2 --100k-- GND, plus 100nF from GPIO2 to GND.
+//  Off (-1) by default: without the divider the pin floats, and a reading that
+//  looks like an empty cell would power the transmitter down while driving.
+//  To use it, set PIN_TX_BATT to 2 and wire:
+//  BAT+ --220k-- GPIO2 --100k-- GND, plus 100nF from GPIO2 to GND.
 //  GPIO2 is ADC2, so it cannot be read while WiFi mode is active (last value is
 //  held). Readings outside 2.5-4.6 V are treated as "not fitted".
-//  Set PIN_TX_BATT to -1 to disable completely.
 // -----------------------------------------------------------------------------
-#define PIN_TX_BATT              2
+#define PIN_TX_BATT              -1
 #define TX_BATT_DIVIDER          3.2f     // (R_top + R_bottom) / R_bottom = (220k + 100k) / 100k
 #define TX_BATT_CALIBRATION      1.00f    // fine trim: real voltage / displayed voltage
 #define TX_BATT_LOW_MV_DEFAULT   3450     // warning threshold (editable in the menu)
@@ -127,6 +132,7 @@ enum ButtonId : uint8_t {
 // -----------------------------------------------------------------------------
 #define DEFAULT_LINK_TYPE          0      // 0 = nRF24, 1 = Bluetooth LE, 2 = WiFi
 #define DEFAULT_PACKET_RATE_IDX    1      // index into {25, 50, 100} Hz
+#define SEARCH_PACKET_HZ           25     // packet rate while no target answers yet
 #define LINK_LOST_TIMEOUT_MS       500    // no answer from target for this long -> SIGNAL LOST
 #define LINK_DISCONNECT_TIMEOUT_MS 8000   // signal lost for this long -> DISCONNECTED
 #define TELEMETRY_STALE_MS         3000   // model battery shown as "--" after this
@@ -176,6 +182,7 @@ enum ButtonId : uint8_t {
 #define SLEEP_DEFAULT_TIMEOUT_MIN 10       // must be one of {0,1,2,5,10,15,30,60}; 0 = never
 #define SLEEP_WARNING_S           30       // countdown + beeps before auto-sleep
 #define ACTIVITY_STICK_THRESHOLD  40       // channel change (us) that counts as "in use"
+#define STICK_HELD_THRESHOLD      100      // while connected, a stick held this far off centre (us) does too
 #define ULP_POLL_PERIOD_US        20000    // deep sleep button poll period
 
 // -----------------------------------------------------------------------------
@@ -188,6 +195,15 @@ enum ButtonId : uint8_t {
 #define LINK_TASK_PRIO      3
 #define LINK_TASK_CORE      0
 #define LINK_TASK_STACK     8192
+
+// -----------------------------------------------------------------------------
+//  Time since `since`. Another task may have stamped `since` just after this one
+//  read `now`; that counts as 0 ms, not as 49 days.
+// -----------------------------------------------------------------------------
+static inline uint32_t msSince(uint32_t now, uint32_t since) {
+  const uint32_t d = now - since;
+  return d > UINT32_MAX - 1000 ? 0 : d;
+}
 
 // -----------------------------------------------------------------------------
 //  Logging helper

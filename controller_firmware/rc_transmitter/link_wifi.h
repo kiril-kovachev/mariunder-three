@@ -16,6 +16,7 @@ class WifiLink : public RcLink {
   void sendControl(const ControlPacket& pkt, uint32_t now) override;
   void service(uint32_t now) override;
   void startBind() override { m_provisionRequest = true; }
+  void cancelBind() override { m_provisionCancel = true; }
   void applySettings() override { m_restartRequest = true; }
   bool usesAdc2() const override { return m_wifiOn; }
 
@@ -39,11 +40,13 @@ class WifiLink : public RcLink {
   uint32_t               m_lastRssi = 0;
   uint8_t                m_provAttempts = 0;
   uint8_t                m_roundFails = 0;   // consecutive failed provisioning rounds
+  bool                   m_autoProvision = true;  // off after a cancel, until asked again
   network_event_handle_t m_eventId = 0;
   volatile bool          m_wifiOn = false;
   std::atomic<bool>      m_udpReady{false};
   std::atomic<bool>      m_targetKnown{false};
   std::atomic<bool>      m_staLeft{false};
   std::atomic<bool>      m_provisionRequest{false};
+  std::atomic<bool>      m_provisionCancel{false};
   std::atomic<bool>      m_restartRequest{false};
 };

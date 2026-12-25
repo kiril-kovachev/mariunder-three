@@ -14,7 +14,9 @@ const uint8_t kCurveLen = sizeof(kCurve) / sizeof(kCurve[0]);
 volatile uint16_t s_mv = 0;
 volatile bool     s_present = false;
 volatile bool     s_stale = false;
+#if PIN_TX_BATT >= 0
 float             s_filtered = 0;
+#endif
 
 }  // namespace
 

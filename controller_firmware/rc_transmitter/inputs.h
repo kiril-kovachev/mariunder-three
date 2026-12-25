@@ -18,13 +18,14 @@ void     begin();
 void     scanButtons(uint32_t nowMs);
 void     sampleAnalog();
 void     computeChannels(uint16_t out[RC_NUM_CHANNELS]);
-void     trackActivity(const uint16_t ch[RC_NUM_CHANNELS], uint32_t nowMs);
+void     trackActivity(const uint16_t ch[RC_NUM_CHANNELS], uint32_t nowMs, bool driving);
+uint8_t  takeButtons();                // for one packet: buttons down now or pressed since the last call
 // --- any task -----------------------------------------------------------------
 uint8_t  buttonMask();                 // debounced, held-at-boot buttons masked out
 bool     anyButtonDown();              // raw debounced state (for sleep entry)
 uint16_t raw(uint8_t channel);         // filtered ADC counts 0..4095
 bool     popEvent(ButtonEvent& ev, uint32_t waitMs);
-void     ignoreUntilReleased();        // swallow presses currently held (after wake / boot)
+void     ignoreUntilReleased();        // swallow presses currently held (leaving the menu)
 void     noteActivity();
 uint32_t lastActivityMs();
 const char* buttonName(uint8_t id);

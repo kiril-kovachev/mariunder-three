@@ -31,6 +31,8 @@ void notifyCallback(NimBLERemoteCharacteristic* chr, uint8_t* data, size_t len, 
 
 BleLink::BleLink() : RcLink(LINK_BLE) { m_attrLock = xSemaphoreCreateMutex(); }
 
+BleLink::~BleLink() { vSemaphoreDelete(m_attrLock); }
+
 bool BleLink::begin() {
   s_active = this;
   if (!BleCommon::init()) {
@@ -91,6 +93,7 @@ bool BleLink::connectTo(const NimBLEAddress& addr) {
   m_ctrl = nullptr;  // attributes are rebuilt by connect()
   xSemaphoreGive(m_attrLock);
 
+  m_disconnected = false;  // before connecting: a drop from here on must not be forgotten
   if (!m_client->connect(addr, true)) return false;
 
   NimBLERemoteService* svc = m_client->getService(RC_BLE_SERVICE_UUID);
@@ -107,12 +110,15 @@ bool BleLink::connectTo(const NimBLEAddress& addr) {
     RC_LOG("BLE: target has no telemetry - link state will read as lost");
   }
 
-  m_disconnected = false;
   resetLiveness();
   xSemaphoreTake(m_attrLock, portMAX_DELAY);
   m_ctrl = ctrl;
   m_ready = true;
   xSemaphoreGive(m_attrLock);
+  if (!m_client->isConnected()) {  // dropped while subscribing
+    m_ready = false;
+    return false;
+  }
   setHint("%s", "");
   RC_LOG("BLE: connected to %s", addr.toString().c_str());
   return true;

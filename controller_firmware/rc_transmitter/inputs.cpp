@@ -18,6 +18,8 @@ constexpr uint8_t kRepeatMask = (1 << BTN_UP) | (1 << BTN_DOWN) | (1 << BTN_LEFT
 QueueHandle_t     s_queue = nullptr;
 volatile uint8_t  s_stable = 0;        // debounced state, bit = pressed
 volatile uint8_t  s_ignore = 0;        // pressed buttons to swallow until released
+volatile uint8_t  s_latched = 0;       // pressed since the last packet, even if already released
+portMUX_TYPE      s_mux = portMUX_INITIALIZER_UNLOCKED;
 uint8_t           s_count[BTN_COUNT];
 uint32_t          s_pressedAt[BTN_COUNT];
 uint32_t          s_nextRepeat[BTN_COUNT];
@@ -85,7 +87,10 @@ void scanButtons(uint32_t now) {
           s_pressedAt[i]  = now;
           s_nextRepeat[i] = now + BUTTON_REPEAT_DELAY_MS;
           s_longSent[i]   = false;
-          if (!(s_ignore & bit)) post(i, BEV_PRESS);
+          if (!(s_ignore & bit)) {
+            s_latched |= bit;
+            post(i, BEV_PRESS);
+          }
         } else {
           if (s_ignore & bit) {
             s_ignore &= ~bit;
@@ -160,9 +165,11 @@ void computeChannels(uint16_t out[RC_NUM_CHANNELS]) {
   }
 }
 
-void trackActivity(const uint16_t ch[RC_NUM_CHANNELS], uint32_t now) {
+void trackActivity(const uint16_t ch[RC_NUM_CHANNELS], uint32_t now, bool driving) {
   for (uint8_t c = 0; c < RC_NUM_CHANNELS; c++) {
-    if (abs((int)ch[c] - (int)s_activityRef[c]) > ACTIVITY_STICK_THRESHOLD) {
+    const bool moved = abs((int)ch[c] - (int)s_activityRef[c]) > ACTIVITY_STICK_THRESHOLD;
+    const bool held = driving && c < 4 && abs((int)ch[c] - RC_CH_MID) > STICK_HELD_THRESHOLD;
+    if (moved || held) {
       memcpy(s_activityRef, ch, sizeof(s_activityRef));
       s_lastActivity = now;
       return;
@@ -171,6 +178,11 @@ void trackActivity(const uint16_t ch[RC_NUM_CHANNELS], uint32_t now) {
 }
 
 uint8_t buttonMask() { return s_stable & ~s_ignore; }
+uint8_t takeButtons() {
+  const uint8_t mask = (s_stable | s_latched) & ~s_ignore;
+  s_latched = 0;
+  return mask;
+}
 bool anyButtonDown() {
   for (uint8_t i = 0; i < BTN_COUNT; i++) {
     if (readPressed(i)) return true;
@@ -185,7 +197,10 @@ bool popEvent(ButtonEvent& ev, uint32_t waitMs) {
 }
 
 void ignoreUntilReleased() {
+  portENTER_CRITICAL(&s_mux);  // UI task: the control task (same core) must not run halfway through
   s_ignore |= s_stable;
+  s_latched = 0;
+  portEXIT_CRITICAL(&s_mux);
   if (s_queue) xQueueReset(s_queue);
 }
 
