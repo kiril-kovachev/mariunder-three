@@ -67,7 +67,7 @@ It then:
 |-----|----------|--------------|-----------|-------|
 | D0 | RX | USB serial | — | Reserved |
 | D1 | TX | USB serial | — | Reserved |
-| D2 | INT0 | MPU-6050 INT | IN | Optional "data ready" interrupt |
+| D2 | INT0 | MPU-6050 INT | IN | Optional; the firmware doesn't use it |
 | D3 | INT1 | HC-SR04 ECHO | IN | Echo pulse timed by interrupt (non-blocking) |
 | D4 | GPIO | HC-SR04 TRIG | OUT | 10µs trigger pulse |
 | D5 | PWM (Timer0) | HW-039 RPWM | OUT | Forward speed; 10kΩ pull-down |
@@ -82,10 +82,10 @@ It then:
 | A0 | ADC | Battery voltage divider (100k / 33k) | IN | 12.6V → 3.13V |
 | A1 | GPIO | Status LED (via 330Ω) | OUT | |
 | A2 | GPIO | Bind button (to GND) | IN | `INPUT_PULLUP` |
-| A3 | GPIO | Spare | — | E.g. headlights through a logic MOSFET, switched by a transmitter button |
+| A3 | GPIO | Headlights (optional) | OUT | To the gate of a logic MOSFET, switched by the transmitter's UP button |
 | A4 | SDA | MPU-6050 SDA | I/O | I2C |
 | A5 | SCL | MPU-6050 SCL | OUT | I2C |
-| A6 | ADC only | HW-039 R_IS + L_IS (joined) | IN | Optional motor-current sense |
+| A6 | ADC only | HW-039 R_IS + L_IS (joined) | IN | Optional motor-current sense; the firmware doesn't read it yet |
 | A7 | ADC only | Spare | — | |
 
 ---
@@ -174,8 +174,9 @@ of at least 0.4 N·m (800g on the scale).
 | Red | 5V rail (or the separate UBEC, §1) | C3 1000µF right at the servo plug |
 | Orange / yellow | D9 | 10kΩ pull-down (R7) stops twitching at boot |
 
-The firmware drives it at 50Hz with 1000–2000µs pulses. Limit the travel in firmware to what the
-steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against the end stops.
+The firmware drives it at 50Hz with 1250–1750µs pulses: `SERVO_CENTER_US` ± `SERVO_TRAVEL_US` in
+`config.h`. Set the travel to what the steering linkage allows, so the servo never stalls against the
+end stops ([how to](../car_firmware/README.md#first-time-setup)).
 
 ### 4. MPU-6050 (GY-521) steering assist
 
@@ -191,15 +192,15 @@ steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against
 
 - **Mounting:** flat, with the Z axis vertical, near the car's centre, on double-sided foam tape
   to damp motor vibration.
-- **How the assist works:** while the steering stick is near centre, the firmware holds the heading.
-  It reads the gyro yaw rate (Z) and trims the servo so the yaw rate stays at 0, using a PI
-  controller. When the driver steers, the assist backs off. Pot 2 on the transmitter (CH6) can set
-  the gain.
+- **How the assist works:** while the car moves and the steering stick is near centre, the firmware
+  holds the heading. It adds up the gyro yaw rate (Z) into a heading error and trims the servo against
+  both (a PD controller). When the driver steers, the assist switches off. Pot 2 on the transmitter
+  (CH6) sets the gain.
 - **Calibration:** the firmware measures the gyro offset at power-up while the car stands still
-  (about 1s). Use the ±500°/s range and a ~44Hz digital low-pass filter.
+  (about 1s). It uses the ±500°/s range and a ~44Hz digital low-pass filter.
 - **Pull-ups:** the module pulls SDA/SCL up to its own 3.3V, which the Nano reads reliably.
-  `Wire.begin()` also turns on the AVR's weak internal pull-ups to 5V. If you want the bus to stay
-  strictly at 3.3V, turn them off after `Wire.begin()`.
+  `Wire.begin()` also turns on the AVR's weak internal pull-ups to 5V, and the firmware leaves them
+  on. If you want the bus to stay strictly at 3.3V, turn them off after `Wire.begin()`.
 
 ### 5. nRF24L01 radio
 
@@ -240,7 +241,7 @@ steering linkage allows (e.g. 1200–1800µs), so the servo never stalls against
   within 25cm of the car. The firmware subtracts the 16cm setback (`SONAR_SETBACK_CM`). For low
   obstacles, mount it on a front bumper instead: 5–10cm above the ground, tilted about 5° up so
   the 15° beam doesn't see the floor, and set the setback to 0.
-- **Timing:** ping every 50–60ms (about 18Hz). Time the echo with the INT1 interrupt, never with a
+- **Timing:** one ping every 60ms (about 16Hz). Time the echo with the INT1 interrupt, never with a
   blocking `pulseIn()`: a missed echo would freeze the control loop for up to 38ms.
 - **Behaviour:** only *forward* throttle is limited. It's scaled down linearly between a slow-down
   distance (e.g. 80cm) and a stop distance (e.g. 25cm), and blocked below that. Reverse always
@@ -254,12 +255,14 @@ A2 ──► push button ──► GND          (INPUT_PULLUP, no resistor)
 A1 ──► R3 330Ω ──► LED anode ──► LED cathode ──► GND
 ```
 
-| LED pattern (suggested) | Meaning |
-|-------------------------|---------|
-| Fast blink | Bind mode |
+| LED pattern | Meaning |
+|-------------|---------|
 | On | Receiving packets |
-| Slow blink | No signal: failsafe (motor coasting, steering centred) |
+| Slow blink (1Hz) | Failsafe: no signal or transmitter menu open (motor coasting, steering centred) |
+| Fast blink (5Hz) | Bind mode |
 | Double blink | Battery low |
+| Flicker (10Hz) | Battery cut-off: motor disabled until power-off |
+| Short flash every 2s | nRF24 module not responding |
 
 ---
 
@@ -341,17 +344,17 @@ stall current, not just its running current.
   The nRF24 part of
   [controller_firmware/rc_receiver_reference](../controller_firmware/rc_receiver_reference/)
   shows the whole sequence.
-- **Suggested channel mapping** (matches the reference receiver):
+- **Channel mapping** (`CH_*` and `BTN_*` in the car's `config.h`):
 
   | Transmitter | Car function |
   |-------------|--------------|
   | CH2 (left stick Y) | Throttle: forward / reverse |
   | CH3 (right stick X) | Steering |
-  | CH5 (Pot 1) | Maximum speed limit |
+  | CH5 (Pot 1) | Speed limit (fully left = 25%, fully right = 100%) |
   | CH6 (Pot 2) | Steering-assist gain (fully left = off) |
   | J1 click (button bit 6) | Toggle the steering assist |
   | J2 click (button bit 7) | Toggle the obstacle stop (e.g. for pushing objects) |
-  | UP (button bit 0) | Headlights on A3 (optional) |
+  | UP (button bit 0) | Toggle the headlights on A3 (optional) |
 
 ---
 
@@ -400,6 +403,7 @@ D13  ──► nRF24 SCK                     nRF24 VCC = AMS1117-3.3 (C8 10µF +
 A0   ◄── battery divider: VBAT ─ R1 100k ─┬─ R2 33k ─ GND  (C11 100nF)
 A1   ──► R3 330Ω ──► status LED ──► GND
 A2   ◄── bind button ──► GND (INPUT_PULLUP)
+A3   ──► headlight MOSFET gate (optional)
 
 Battery + ─ F1 ─ SW1 ─┬─ HW-039 B+ (C1 1000µF) ─ motor via M+/M− (C4 100nF)
                       └─ converter IN+

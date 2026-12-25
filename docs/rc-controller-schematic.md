@@ -15,7 +15,7 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 | 1 | 0.96" OLED display (I2C, 4-pin: GND/VCC/SCL/SDA) | 128×64 |
 | 1 | NRF24L01 2.4GHz transceiver module (standard, no PA/LNA) | SPI interface; 1.9–3.6V; 11.3mA transmitting at 0dBm, 13.5mA receiving; 5V-tolerant inputs |
 | 1 | LED (3mm or 5mm, green recommended) | Power-on indicator (always-on) |
-| 1 | LED (3mm or 5mm, blue recommended) | Connection established indicator (firmware-controlled) |
+| 1 | LED (3mm or 5mm, **blue**) | Connection indicator (firmware-controlled). Not red or green, see §8 |
 | 1 | Active buzzer module (3.3V) | Feedback buzzer |
 | 1 | 18650 Battery Shield V3 + one 18650 cell | Only its **5V output** is used (→ DevKit VIN). Its 3V output pins stay **unconnected** (see §1) |
 | 1 | TP4056 USB-C board | Only its USB-C socket is used, wired to the shield's charge input (external charging port) |
@@ -43,7 +43,7 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 | 26 | GPIO26 | Joystick 2 SW (button) | IN | 10kΩ pull-up to 3.3V; active-LOW |
 | 13 | GPIO13 | Button 1 | IN | 10kΩ pull-up to 3.3V; active-LOW |
 | 14 | GPIO14 | Button 2 | IN | 10kΩ pull-up to 3.3V; active-LOW |
-| 15 | GPIO15 | Button 3 | IN | 10kΩ pull-up + 10kΩ pull-down; see Boot Safety |
+| 15 | GPIO15 | Button 3 | IN | 10kΩ pull-up to 3.3V; active-LOW. No pull-down; see Boot Safety |
 | 16 | GPIO16 | Button 4 | IN | 10kΩ pull-up to 3.3V; active-LOW |
 | 17 | GPIO17 | Button 5 | IN | 10kΩ pull-up to 3.3V; active-LOW |
 | 18 | GPIO18 | Button 6 | IN | 10kΩ pull-up to 3.3V; active-LOW |
@@ -54,8 +54,8 @@ Hand-held RC transmitter based on the ESP32-DevKitC (ESP32-WROOM-32, 38-pin). Co
 | 5  | GPIO5  | NRF24L01 SCK | OUT (SPI) | |
 | 27 | GPIO27 | NRF24L01 CSN | OUT | Active-LOW chip select |
 | 4  | GPIO4  | NRF24L01 CE | OUT | Chip enable |
-| 2  | GPIO2  | (unused / onboard LED) | — | GPIO2 freed; onboard blue DevKitC LED remains connected but not driven by this design |
-| 0  | GPIO0  | Connection LED | OUT | 150Ω series resistor to LED2 anode; DevKitC onboard pull-up holds HIGH at boot (LED off if cathode to GND) — safe for normal boot |
+| 2  | GPIO2  | Nothing (onboard LED only) | — | Optional: transmitter battery sense, a 220k/100k divider that must also be switched on in the firmware. See the [hardware notes](../controller_firmware/README.md#hardware-notes-please-read) |
+| 0  | GPIO0  | Connection LED | OUT | 150Ω series resistor to LED2 anode (use a blue LED); the DevKitC onboard pull-up holds it HIGH at boot, see §8 |
 | 12 | GPIO12 | Buzzer transistor base (via 1kΩ) | OUT | 10kΩ pull-down to GND; see Boot Safety |
 
 ---
@@ -128,13 +128,20 @@ Each dual-axis joystick module has 5 pins: GND, VCC, VRX, VRY, SW.
 
 ### 3. Potentiometers (×2)
 
-Wire each 10kΩ potentiometer as a voltage divider:
+Wire each 10kΩ potentiometer as a voltage divider. Pin 1 is the left one when you look at the shaft
+with the three pins pointing down:
 
 | Pot Pin | Connects To | Note |
 |---------|-------------|------|
-| Pin 1 (left) | 3.3V rail | Full-scale reference |
+| Pin 1 (left) | GND rail | Dial fully left (anticlockwise) = 0V = channel at 1000µs |
 | Pin 2 (wiper) | GPIO32 (Pot 1) / GPIO33 (Pot 2) | Analog output 0–3.3V |
-| Pin 3 (right) | GND rail | Zero reference |
+| Pin 3 (right) | 3.3V rail | Dial fully right (clockwise) = 3.3V = channel at 2000µs |
+
+On the RC car, fully left is then the lowest speed limit (Pot 1) and steering assist off (Pot 2).
+
+> **Built from an earlier version of this page?** It had pins 1 and 3 the other way round, so the
+> dials work backwards. There's no need to rewire: turn on *Controls → Reverse channels* for Pot 1
+> and Pot 2. *Input test* should then show about 1000 for CH5 and CH6 with the dials fully left.
 
 ### 4. Push Buttons (×6)
 
@@ -144,7 +151,7 @@ All buttons are **active-LOW**: one terminal to GPIO, other terminal to GND. A 1
 |--------|------|---------|------------|
 | Button 1 | GPIO13 | 10kΩ to 3.3V | Button terminal |
 | Button 2 | GPIO14 | 10kΩ to 3.3V | Button terminal |
-| Button 3 | GPIO15 | 10kΩ to 3.3V | Button terminal (also 10kΩ pull-down — see Boot Safety) |
+| Button 3 | GPIO15 | 10kΩ to 3.3V | Button terminal |
 | Button 4 | GPIO16 | 10kΩ to 3.3V | Button terminal |
 | Button 5 | GPIO17 | 10kΩ to 3.3V | Button terminal |
 | Button 6 | GPIO18 | 10kΩ to 3.3V | Button terminal |
@@ -204,11 +211,11 @@ GPIO0 ──► R15 (150Ω) ──► LED2 anode ──► LED2 cathode ──�
 
 | Node | Detail |
 |------|--------|
-| R15 | 150Ω, 1/4W. Limits current to (3.3V − 2.0V) / 150Ω ≈ 8.7mA |
-| LED2 | Blue 3mm/5mm LED, Vf ≈ 2.0V (blue Vf ≈ 3.0V → use 100Ω if blue: (3.3V − 3.0V) / 100Ω = 3mA, dim but visible; 68Ω for 4.4mA) |
-| GPIO0 | GPIO0 drives HIGH when NRF24L01 link is established, LOW otherwise |
+| R15 | 150Ω, 1/4W. With a blue LED: (3.3V − 3.0V) / 150Ω = 2mA, dim but visible. 100Ω gives 3mA, 68Ω gives 4.4mA |
+| LED2 | **Blue** 3mm/5mm LED, Vf ≈ 3.0V. Not red or green, see below |
+| GPIO0 | Steady HIGH while the model answers. Blink patterns show searching, signal lost, binding and radio errors ([list](../controller_firmware/README.md#connection-led)) |
 
-> **Boot safety (GPIO0):** GPIO0 is the boot-mode strapping pin — HIGH = normal run, LOW = download mode. The DevKitC has an onboard 10kΩ pull-up. The LED circuit pulls GPIO0 HIGH through R15 when the firmware drives it, and the pin floats to the onboard pull-up HIGH at power-on before firmware initializes. This means the connection LED is briefly on at boot (< 1 second), then goes off and turns on only when firmware establishes a link. This is acceptable behavior. Do **not** add an external pull-down on GPIO0.
+> **Boot safety (GPIO0):** GPIO0 is the boot-mode strapping pin: HIGH = normal run, LOW = download mode. Until the firmware starts, only the DevKitC's onboard 10kΩ pull-up holds it, and LED2 limits it to roughly the LED's forward voltage. The ESP32 needs about 2.5V to be sure of a HIGH. A blue LED leaves about 2.6V. A red or green one leaves about 1.8V, so the board might start in download mode. The LED glows faintly for a moment at power-on, which is normal. Do **not** add an external pull-down on GPIO0, and don't press the DevKit's BOOT button while the firmware is running: it shorts the driven pin to GND.
 
 ### 9. Buzzer (Active, 3.3V)
 
@@ -248,7 +255,7 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 | C7 | 100nF ceramic | 1 | Joystick 2 VCC to GND | Decoupling |
 | C8 | 100nF ceramic | 1 | ESP32 DevKit 3V3 pin to GND | High-frequency decoupling at the rail source |
 | R1 | 150Ω, 1/4W | 1 | Power LED1 series | Current limiting (power-on LED) |
-| R15 | 150Ω, 1/4W (or 100Ω for blue LED) | 1 | Connection LED2 series | Current limiting (connection LED) |
+| R15 | 150Ω, 1/4W (100Ω or 68Ω for a brighter LED) | 1 | Connection LED2 series | Current limiting (connection LED) |
 | R2 | 1kΩ | 1 | GPIO12 to BC547 base | Transistor base current limit |
 | R3 | 10kΩ | 1 | GPIO12 to GND | Boot-safe pull-down (buzzer) |
 | R4 | 10kΩ | 1 | GPIO25 to 3.3V | Joystick 1 SW pull-up |
@@ -256,7 +263,6 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 | R6 | 10kΩ | 1 | GPIO13 to 3.3V | Button 1 pull-up |
 | R7 | 10kΩ | 1 | GPIO14 to 3.3V | Button 2 pull-up |
 | R8 | 10kΩ | 1 | GPIO15 to 3.3V | Button 3 pull-up |
-| R9 | 10kΩ | 1 | GPIO15 to GND | Button 3 / boot pull-down (strapping) |
 | R10 | 10kΩ | 1 | GPIO16 to 3.3V | Button 4 pull-up |
 | R11 | 10kΩ | 1 | GPIO17 to 3.3V | Button 5 pull-up |
 | R12 | 10kΩ | 1 | GPIO18 to 3.3V | Button 6 pull-up |
@@ -265,7 +271,9 @@ GPIO12 ──► R2 (1kΩ) ──► Base (BC547)
 | Q1 | BC547 or 2N2222 | 1 | Buzzer driver | NPN transistor, TO-92 |
 | D1 | 1N4148 | 1 | Across buzzer terminals | Flyback protection |
 
-**Total passive count:** 8 capacitors, 15 resistors, 1 transistor, 1 diode
+**Total passive count:** 8 capacitors, 14 resistors, 1 transistor, 1 diode
+
+There is no R9: it was a pull-down on Button 3 that made the button unreliable (see [Boot Safety](#strapping-pin-summary)).
 
 ---
 
@@ -293,7 +301,7 @@ ESP32 DevKit VIN ──► on-board LDO ──► 3V3 pin = 3.3V rail
                                        │
                                        ├──────────► Potentiometer 1 & 2 (one end each)
                                        │
-                                       ├──────────► Button pull-up network (R4–R12)
+                                       ├──────────► Button pull-up network (R4–R8, R10–R12)
                                        │
                                        ├──────────► Buzzer (+) (switched by Q1)
                                        │
@@ -318,7 +326,7 @@ peaks don't add up.
 | Potentiometers (2× 10kΩ) | 0.7mA | 0.7mA | 0.7mA |
 | Pull-up resistors (8× 10kΩ, current only while a button is pressed) | 0 | 2.6mA | 2.6mA |
 | Power LED1 (always on) | 8.7mA | 8.7mA | 8.7mA |
-| Connection LED2 (GPIO0, when on) | 8.7mA | 8.7mA | 8.7mA |
+| Connection LED2 (GPIO0, when on; 4.4mA with R15 = 68Ω) | 2mA | 4.4mA | 4.4mA |
 | Buzzer (via transistor) | 0 (off) | 30mA | 30mA |
 | **Total** | **~100mA** | **~160mA** | **~330mA (spikes up to ~450mA)** |
 
@@ -339,12 +347,14 @@ The ESP32 samples these pins at reset to determine boot mode and flash voltage. 
 
 | GPIO | Strapping Function | Required Level at Boot | This Design |
 |------|--------------------|----------------------|-------------|
-| GPIO0 | Boot mode (DOWNLOAD vs NORMAL) | HIGH = normal run | Not used in this design; has onboard pull-up on DevKitC |
-| GPIO2 | Must not hold LOW during programming | LOW OK during run | Power LED; driven by firmware after boot |
+| GPIO0 | Boot mode (DOWNLOAD vs NORMAL) | HIGH = normal run | Connection LED2 through R15; the DevKitC onboard pull-up holds it HIGH. Use a blue LED (see §8) |
+| GPIO2 | Download mode, together with GPIO0 | LOW or floating to flash the board; any level for a normal run | Not connected (onboard LED only). The optional battery-sense divider keeps it LOW |
 | GPIO12 | Flash voltage select (3.3V vs 1.8V) | **LOW = 3.3V flash** | R3 (10kΩ to GND) holds LOW at boot; buzzer driver |
-| GPIO15 | MTDO, JTAG | Should be HIGH or LOW depending on use | R8 (pull-up) + R9 (pull-down) form 20kΩ divider → ~1.65V. Acceptable as floating-safe; ensure button is not held at boot |
+| GPIO15 | MTDO: ROM boot messages on or off | Either works (LOW = no boot messages) | R8 (10kΩ to 3.3V) holds it HIGH. Safe even with Button 3 held at boot |
 
 > **Critical:** R3 (10kΩ, GPIO12 to GND) is mandatory. If GPIO12 floats HIGH at boot, the ESP32 attempts to use 1.8V flash voltage and will not start.
+
+> **Remove R9 if you fitted it.** Earlier versions of this page had a 10kΩ pull-down (R9) from GPIO15 to GND. Together with R8 it holds the released button at about 1.65V, between LOW and HIGH, so Button 3 (LEFT) can read as pressed at random.
 
 ### NRF24L01 Decoupling Placement
 
@@ -363,7 +373,7 @@ The active buzzer is driven through Q1 (BC547 NPN) as a low-side switch:
 
 ### SPI Bus (NRF24L01)
 
-The NRF24L01 uses SPI Mode 0 (CPOL=0, CPHA=0). The ESP32 SPI2 (HSPI) bus is used:
+The NRF24L01 uses SPI Mode 0 (CPOL=0, CPHA=0). The firmware uses the ESP32's SPI3 (VSPI) bus, the Arduino default, with SCK moved to GPIO5:
 - MOSI: GPIO23
 - MISO: GPIO19
 - SCK: GPIO5
@@ -374,7 +384,7 @@ No other SPI devices on this bus. CSN and CE are independent GPIO, not tied to t
 
 ### ADC Linearity Note
 
-The ESP32's onboard ADC has known non-linearity, especially at the top and bottom of the range (< 0.1V and > 3.1V). For joystick and potentiometer readings, use an ADC calibration scheme in firmware (esp-idf provides `esp_adc_cal` for this). Mechanically, joystick center will read ~1.65V; expect ±50mV variation unit-to-unit.
+The ESP32's onboard ADC has known non-linearity, especially at the top and bottom of the range (< 0.1V and > 3.1V). Joystick center reads ~1.65V, with about ±50mV variation unit-to-unit. The firmware's *Controls → Calibrate sticks* measures the real centers and end points: run it once after building.
 
 ---
 
@@ -391,12 +401,12 @@ GPIO34 (ADC1_CH6) ──────────────► Joystick2 VRX
 GPIO35 (ADC1_CH7) ──────────────► Joystick2 VRY
 GPIO26            ──[R5:10k]3V3──► Joystick2 SW (also to GND)
 
-GPIO32 (ADC1_CH4) ──────────────► Pot1 wiper
-GPIO33 (ADC1_CH5) ──────────────► Pot2 wiper
+GPIO32 (ADC1_CH4) ──────────────► Pot1 wiper   (left pin GND, right pin 3V3)
+GPIO33 (ADC1_CH5) ──────────────► Pot2 wiper   (left pin GND, right pin 3V3)
 
 GPIO13 ──[R6:10k]3V3──► Button1 (also to GND)
 GPIO14 ──[R7:10k]3V3──► Button2 (also to GND)
-GPIO15 ──[R8:10k]3V3──► Button3 (also to GND, + R9:10k to GND boot)
+GPIO15 ──[R8:10k]3V3──► Button3 (also to GND)
 GPIO16 ──[R10:10k]3V3─► Button4 (also to GND)
 GPIO17 ──[R11:10k]3V3─► Button5 (also to GND)
 GPIO18 ──[R12:10k]3V3─► Button6 (also to GND)
@@ -413,7 +423,7 @@ GPIO27 ──────────────────► NRF24L01 CSN
 GPIO4  ──────────────────► NRF24L01 CE
 
 3.3V ──[R1:150Ω]──► LED1(+) ──► LED1(−) ──► GND   (power-on, always-on)
-GPIO0 ──[R15:150Ω]─► LED2(+) ──► LED2(−) ──► GND  (connection established, firmware)
+GPIO0 ──[R15:150Ω]─► LED2(+) ──► LED2(−) ──► GND  (connection, firmware; blue LED)
 
 GPIO12 ──[R2:1kΩ]───► Q1 Base
        ──[R3:10kΩ]──► GND  (boot pull-down)
