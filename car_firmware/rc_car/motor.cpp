@@ -4,6 +4,7 @@
 namespace {
 
 float s_out = 0.0f;
+float s_speed = 0.0f;
 
 void writeBridge(float v) {
   int duty = (int)(fabs(v) * 255.0f + 0.5f);
@@ -63,5 +64,19 @@ void coast() {
 }
 
 float output() { return s_out; }
+
+// There is no speed sensor. The estimate jumps up with the output (the car is
+// never faster than that) and falls no quicker than the car can brake.
+void track(float dt) {
+  const bool faster = s_speed >= 0.0f ? s_out > s_speed : s_out < s_speed;
+  const float step = dt / MOTOR_BRAKING_S;
+  if (faster) {
+    s_speed = s_out;
+  } else {
+    s_speed += constrain(s_out - s_speed, -step, step);
+  }
+}
+
+float speed() { return s_speed; }
 
 }  // namespace Motor

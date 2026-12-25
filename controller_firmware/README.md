@@ -151,8 +151,8 @@ MENU
 nRF CH76 1M Hi      87% [####]   <- link type + details | TX battery
 ─────────────────────────────────
           CONNECTED              <- or SEARCHING / SIGNAL LOST (flashing) / BINDING / RADIO ERROR
-     LQ 98%  RSSI -55            <- link quality (or a hint such as "Not paired"), alternating with
-                                    MODEL IN FAILSAFE if the model answers but hears no valid packets
+     LQ 98%  RSSI -55            <- link quality (or a hint such as "Not paired"), in turn with
+                                    messages from the model, such as MODEL IN FAILSAFE
      Model 7.42V 64%             <- model battery from telemetry (flashes when low)
 [-|-][-|-][-|-][-|-][-|-][-|-] ▪▪▪▪▪▪▪▪   <- live channels and buttons, or a sleep countdown
 ```

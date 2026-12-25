@@ -8,13 +8,16 @@ const int16_t kClear = 999;  // "no echo" sorts above any real distance
 volatile uint32_t s_riseUs = 0;
 volatile uint32_t s_pulseUs = 0;
 volatile bool     s_done = false;
+volatile bool     s_edge = false;  // ECHO moved: the sensor is alive, even if it hears nothing
 
 bool     s_waiting = false;
 uint32_t s_pingMs = 0;
 int16_t  s_hist[3] = {kClear, kClear, kClear};
 uint8_t  s_histIdx = 0;
+uint8_t  s_silentPings = 0;
 
 void echoIsr() {
+  s_edge = true;
   if (digitalRead(PIN_SONAR_ECHO)) {
     s_riseUs = micros();
   } else {
@@ -54,13 +57,16 @@ void update(uint32_t now) {
       const uint32_t cm = pulse / 58;  // speed of sound, round trip
       push((cm >= 2 && cm <= 400) ? (int16_t)cm : kClear);
     } else if (now - s_pingMs >= SONAR_ECHO_WAIT_MS) {
-      s_waiting = false;  // no echo edge at all: treat as clear
+      s_waiting = false;  // no end of the echo pulse in time: treat as clear
       push(kClear);
     }
   }
 
   if (!s_waiting && now - s_pingMs >= SONAR_PERIOD_MS) {
     s_pingMs = now;
+    if (s_edge) s_silentPings = 0;
+    else if (s_silentPings < 255) s_silentPings++;
+    s_edge = false;
     noInterrupts();
     s_done = false;
     interrupts();
@@ -77,5 +83,7 @@ int16_t distanceCm() {
   const int16_t m = max(min(a, b), min(max(a, b), c));
   return m >= kClear ? -1 : m;
 }
+
+bool fault() { return s_silentPings >= SONAR_FAULT_PINGS; }
 
 }  // namespace Sonar

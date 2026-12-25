@@ -9,6 +9,9 @@ const uint8_t  kCurvePct[] = {0,    2,    5,    15,   30,   40,   50,   60,   68
 const uint8_t  kCurveLen   = sizeof(kCurveMv) / sizeof(kCurveMv[0]);
 
 float    s_mv = 0.0f;
+float    s_restMv = 0.0f;       // without the dip under load: charge and low warning go by this
+uint32_t s_loadedAt = 0;
+uint32_t s_warnSince = 0;
 bool     s_present = false;
 bool     s_low = false;
 bool     s_cutoff = false;
@@ -29,7 +32,7 @@ void begin() {
   s_mv = readMv();
 }
 
-void update(uint32_t now) {
+void update(uint32_t now, bool motorLoaded) {
   const float mv = readMv();
   // Big jumps (battery plugged in or removed) are taken at once; otherwise smooth.
   s_mv = (fabs(mv - s_mv) > 1500.0f) ? mv : s_mv + 0.2f * (mv - s_mv);
@@ -37,13 +40,24 @@ void update(uint32_t now) {
   if (!s_present) {
     s_low = false;
     s_belowSince = 0;
+    s_warnSince = 0;
+    s_restMv = 0.0f;
     return;
   }
 
+  // Follow the voltage quickly at rest, but only slowly (30 s) under load, so a
+  // sprint does not look like an empty battery and a long run still shows.
+  if (motorLoaded) s_loadedAt = now;
+  const float follow = now - s_loadedAt >= BATT_REST_MS ? 0.1f : 0.1f / 30.0f;
+  if (s_mv > s_restMv) s_restMv = s_mv;
+  else s_restMv += follow * (s_mv - s_restMv);
+
   const float lowMv = (float)BATT_LOW_MV_PER_CELL * BATT_CELLS;
   const float cutMv = (float)BATT_CUTOFF_MV_PER_CELL * BATT_CELLS;
-  if (s_mv < lowMv) s_low = true;
-  else if (s_mv > lowMv + 150.0f) s_low = false;  // hysteresis
+  if (s_mv >= (float)BATT_WARN_MV_PER_CELL * BATT_CELLS) s_warnSince = 0;
+  else if (!s_warnSince) s_warnSince = now ? now : 1;
+  if (s_restMv < lowMv || (s_warnSince && now - s_warnSince >= BATT_WARN_DELAY_MS)) s_low = true;
+  else if (s_restMv > lowMv + 150.0f) s_low = false;  // hysteresis
 
   if (s_mv < cutMv) {
     if (!s_belowSince) s_belowSince = now ? now : 1;
@@ -61,7 +75,7 @@ uint16_t millivolts() { return s_present ? (uint16_t)s_mv : 0; }
 
 uint8_t percent() {
   if (!s_present) return 0;
-  const uint16_t cell = (uint16_t)(s_mv / BATT_CELLS);
+  const uint16_t cell = (uint16_t)(s_restMv / BATT_CELLS);
   if (cell <= kCurveMv[0]) return 0;
   for (uint8_t i = 1; i < kCurveLen; i++) {
     if (cell < kCurveMv[i]) {

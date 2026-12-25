@@ -7,9 +7,10 @@
 //  * Drive:     24V motor at 12V via HW-039 (BTS7960), ramped, speed limit on Pot 1
 //  * Steering:  MG995 servo + MPU-6050 heading hold (gain on Pot 2)
 //  * Safety:    failsafe after 300 ms without packets or while the TX menu is
-//               open; throttle must be neutral before driving off; HC-SR04
-//               blocks forward throttle near obstacles; latched battery
-//               cut-off; watchdog; pull-downs keep the bridge off at reset
+//               open: brakes to a stop; throttle must be neutral before
+//               driving off; HC-SR04 limits the speed near obstacles so the
+//               car can still stop; latched battery cut-off; watchdog;
+//               pull-downs keep the bridge off at reset
 //  * Telemetry: battery voltage / %, low-battery and failsafe flags, link
 //               quality - shown on the transmitter as "Model battery"
 //  * Binding:   hold the bind button while switching on (or 3 s while
@@ -58,7 +59,7 @@ float stick(uint16_t us, float deadband) {
 }
 
 // Pot channel (1000..2000 us) -> 0..1
-float pot(uint16_t us) { return constrain((us - RC_CH_MIN) / (float)(RC_CH_MAX - RC_CH_MIN), 0.0f, 1.0f); }
+float pot(uint16_t us) { return constrain(((int16_t)us - RC_CH_MIN) / (float)(RC_CH_MAX - RC_CH_MIN), 0.0f, 1.0f); }
 
 void handleButtons(uint8_t buttons) {
   const uint8_t pressed = buttons & ~s_prevButtons;  // rising edges only
@@ -69,16 +70,26 @@ void handleButtons(uint8_t buttons) {
   digitalWrite(PIN_LIGHTS, s_lightsOn ? HIGH : LOW);
 }
 
+// Brake as long as the car can still be rolling, then switch the bridge off.
+void stopMotor() {
+  if (Motor::speed() != 0.0f) Motor::brake();
+  else Motor::coast();
+}
+
 void enterFailsafe(bool requireRearm) {
   s_failsafe = true;
   if (requireRearm) s_armed = false;
   s_throttleCmd = 0.0f;
   s_steerCmd = 0.0f;
-  Motor::coast();
+  s_obstacleBlocking = false;
+  stopMotor();
   Steering::center();
 }
 
-void controlStep(float dt) {
+void controlStep(uint32_t now, float dt) {
+  Motor::track(dt);
+  Steering::sense(now, Motor::output() == 0.0f && Motor::speed() == 0.0f);
+
   ControlPacket c;
   uint32_t age = 0;
   const bool have = Radio::latest(c, age);
@@ -110,32 +121,28 @@ void controlStep(float dt) {
   throttle *= limit;
   if (throttle < 0.0f) throttle *= REVERSE_LIMIT;
 
-  // Obstacle stop: limit forward throttle only; reverse always works.
+  // Obstacle stop: allow only the speed from which the car can still stop in
+  // time, and brake fully while it is faster than that. Reverse always works.
   s_distance = Sonar::distanceCm();
   if (s_distance >= 0) s_distance = max(s_distance - SONAR_SETBACK_CM, 0);   // from the front of the car
   s_obstacleBlocking = false;
-  if (s_obstacleOn && throttle > 0.0f && s_distance >= 0) {
-    const float speed = max(Motor::output(), 0.0f);
-    const float stopCm = OBSTACLE_STOP_CM + OBSTACLE_SPEED_MARGIN_CM * speed;
-    const float slowCm = OBSTACLE_SLOW_CM + OBSTACLE_SPEED_MARGIN_CM * speed;
-    float allowed = 1.0f;
-    if (s_distance <= stopCm) allowed = 0.0f;
-    else if (s_distance < slowCm) allowed = (s_distance - stopCm) / (slowCm - stopCm);
+  if (s_obstacleOn && throttle >= 0.0f && s_distance >= 0) {
+    const float allowed = constrain((s_distance - OBSTACLE_STOP_CM) / (float)OBSTACLE_BRAKING_CM, 0.0f, 1.0f);
     if (throttle > allowed) throttle = allowed;
-    s_obstacleBlocking = allowed == 0.0f;
+    s_obstacleBlocking = Motor::speed() > allowed + 0.05f;
   }
 
   s_throttleCmd = throttle;
   s_steerCmd = steer;
 
   if (Battery::cutoff()) {
-    Motor::coast();
-  } else if (s_obstacleBlocking && Motor::output() > 0.0f) {
-    Motor::brake();  // stop now, don't ramp down into the obstacle
+    stopMotor();
+  } else if (s_obstacleBlocking) {
+    Motor::brake();  // now, without the ramp
   } else {
     Motor::drive(throttle, dt);
   }
-  Steering::update(steer, Motor::output(), assistGain, s_assistOn, dt);
+  Steering::update(steer, Motor::speed(), assistGain, s_assistOn, dt);
 }
 
 void updateTelemetry() {
@@ -151,6 +158,11 @@ void updateTelemetry() {
     if (Battery::low()) t.flags |= TLM_FLAG_BATT_LOW;
   }
   if (s_failsafe) t.flags |= TLM_FLAG_FAILSAFE;
+  if (!s_armed) t.flags |= TLM_FLAG_NOT_ARMED;
+  if (Battery::cutoff()) t.flags |= TLM_FLAG_BATT_CUTOFF;
+  if (!s_obstacleOn) t.flags |= TLM_FLAG_OBSTACLE_OFF;
+  else if (Sonar::fault()) t.flags |= TLM_FLAG_SONAR_FAULT;
+  if (s_assistOn && Steering::fault()) t.flags |= TLM_FLAG_GYRO_FAULT;
   t.rxLq = Radio::linkQuality();
   t.rssi = 0;  // the nRF24 has no RSSI
   Radio::setTelemetry(t);
@@ -186,6 +198,7 @@ void updateLed(uint32_t now) {
   else if (Battery::cutoff())                    on = (now / 50) % 2;                         // 10 Hz flicker
   else if (Battery::low())                       on = t < 100 || (t >= 200 && t < 300);       // double blink
   else if (s_failsafe)                           on = t < 500;                                // 1 Hz
+  else if (!s_armed)                             on = t >= 100;                               // short gap: throttle not neutral yet
   else                                           on = true;                                   // driving
   digitalWrite(PIN_STATUS_LED, on ? HIGH : LOW);
 }
@@ -229,7 +242,7 @@ void setup() {
   delay(20);
   const bool bindHeld = digitalRead(PIN_BIND_BUTTON) == LOW;
   digitalWrite(PIN_STATUS_LED, HIGH);
-  Steering::begin();  // centres the servo, calibrates the gyro (keep the car still ~1 s)
+  Steering::begin();  // centres the servo, starts the gyro (calibrated once the car stands still for 1 s)
   Sonar::begin();
   Battery::begin();
   Radio::begin(bindHeld);
@@ -254,12 +267,12 @@ void loop() {
 
   if (now - s_lastBattery >= 100) {
     s_lastBattery = now;
-    Battery::update(now);
+    Battery::update(now, fabs(Motor::speed()) > BATT_LOAD_SPEED);
   }
   if (now - s_lastControl >= CONTROL_PERIOD_MS) {
     const float dt = (now - s_lastControl) / 1000.0f;
     s_lastControl = now;
-    controlStep(dt);
+    controlStep(now, dt);
   }
   if (now - s_lastTelemetry >= TELEMETRY_PERIOD_MS) {
     s_lastTelemetry = now;

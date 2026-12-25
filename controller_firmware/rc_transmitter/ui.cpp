@@ -708,6 +708,28 @@ const char* stateLabel(const LinkStatus& ls) {
   }
 }
 
+// What the model reports about itself, one line at a time: `turn` counts up and
+// every notice gets its share. Returns nullptr when it is the link quality's turn.
+const char* modelNotice(uint8_t flags, uint32_t turn) {
+  struct Notice { uint8_t flag; const char* text; };
+  static const Notice kNotices[] = {
+    {TLM_FLAG_FAILSAFE,     "MODEL IN FAILSAFE"},
+    {TLM_FLAG_BATT_CUTOFF,  "BATTERY CUT-OFF"},
+    {TLM_FLAG_NOT_ARMED,    "CENTRE THE THROTTLE"},
+    {TLM_FLAG_SONAR_FAULT,  "NO OBSTACLE SENSOR"},
+    {TLM_FLAG_OBSTACLE_OFF, "OBSTACLE STOP OFF"},
+    {TLM_FLAG_GYRO_FAULT,   "NO STEERING ASSIST"},
+  };
+  if (flags & TLM_FLAG_FAILSAFE) flags &= ~TLM_FLAG_NOT_ARMED;  // part of the failsafe
+  const char* active[sizeof(kNotices) / sizeof(kNotices[0])];
+  uint8_t n = 0;
+  for (const Notice& k : kNotices) {
+    if (flags & k.flag) active[n++] = k.text;
+  }
+  const uint8_t i = turn % (n + 1);
+  return i < n ? active[i] : nullptr;
+}
+
 void drawStatus() {
   LinkStatus ls;
   LinkManager::getStatus(ls);
@@ -744,18 +766,23 @@ void drawStatus() {
   }
 
   // --- Link quality or hint ------------------------------------------------------------
-  // Telemetry can arrive although the model hears nothing from us. The flag has
-  // to last: right after the menu closes it is still set for a moment.
+  // The model's flags have to last half a second: right after connecting, or
+  // after the menu closes, some are still set for a moment. They clear at once.
   const bool fresh = ls.tlm.valid && (now - ls.tlm.rxMs) < TELEMETRY_STALE_MS;
-  static uint32_t failsafeSince = 0;
-  if (!(ls.state == LS_CONNECTED && fresh && (ls.tlm.flags & TLM_FLAG_FAILSAFE))) {
-    failsafeSince = 0;
-  } else if (!failsafeSince) {
-    failsafeSince = now ? now : 1;
+  const uint8_t flags = ls.state == LS_CONNECTED && fresh ? ls.tlm.flags : 0;
+  static uint8_t lastFlags = 0, shownFlags = 0;
+  static uint32_t flagsSince = 0;
+  if (flags != lastFlags) {
+    lastFlags = flags;
+    flagsSince = now;
   }
+  if (now - flagsSince > 500) shownFlags = flags;
+  else shownFlags &= flags;
+  const char* notice = modelNotice(shownFlags, now / 1200);
+
   s_lcd.setFont(FONT_SMALL);
-  if (failsafeSince && now - failsafeSince > 500 && blink) {
-    centerStr(39, "MODEL IN FAILSAFE");
+  if (notice) {
+    centerStr(39, notice);
   } else if (ls.state == LS_CONNECTED || ls.state == LS_SIGNAL_LOST) {
     char lq[8] = "--";
     if (ls.lq <= 100) snprintf(lq, sizeof(lq), "%u%%", ls.lq);

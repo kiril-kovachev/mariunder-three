@@ -148,7 +148,7 @@ Parkside X12V battery (−) ──► STAR GROUND at HW-039 B−
 | GND | Nano GND | Logic ground |
 | RPWM | D5 | Forward PWM; 10kΩ pull-down (R4) |
 | LPWM | D6 | Reverse PWM; 10kΩ pull-down (R5) |
-| R_EN + L_EN | D7 (joined) | 10kΩ pull-down (R6). HIGH = drive, LOW = coast (failsafe) |
+| R_EN + L_EN | D7 (joined) | 10kΩ pull-down (R6). HIGH = drive or brake, LOW = coast |
 | R_IS + L_IS | A6 (joined) | Optional current sense: a voltage proportional to motor current |
 
 **The motor is a 24V type on a 12V battery.** A brushed motor's speed and stall torque both follow
@@ -158,7 +158,8 @@ for a second. The car needs roughly 0.15–0.2 N·m for grass or a brisk start, 
 of at least 0.4 N·m (800g on the scale).
 
 - **Never drive RPWM and LPWM high together.** Keep one at 0 while the other carries the PWM.
-  To brake, set both to 0 with EN high; to coast (failsafe), set EN low.
+  To brake, set both to 0 with EN high; to coast, set EN low. In failsafe the firmware brakes first,
+  then sets EN low.
 - **The pull-downs (R4–R6) keep the bridge off** while the Nano boots or is being flashed, when its
   pins float.
 - Some HW-039 boards have the silkscreen pairs swapped. Check that D5 really drives forward before
@@ -196,8 +197,8 @@ end stops ([how to](../car_firmware/README.md#first-time-setup)).
   holds the heading. It adds up the gyro yaw rate (Z) into a heading error and trims the servo against
   both (a PD controller). When the driver steers, the assist switches off. Pot 2 on the transmitter
   (CH6) sets the gain.
-- **Calibration:** the firmware measures the gyro offset at power-up while the car stands still
-  (about 1s). It uses the ±500°/s range and a ~44Hz digital low-pass filter.
+- **Calibration:** the firmware measures the gyro offset whenever the car stands still for a second,
+  first after power-up. It uses the ±500°/s range and a ~44Hz digital low-pass filter.
 - **Pull-ups:** the module pulls SDA/SCL up to its own 3.3V, which the Nano reads reliably.
   `Wire.begin()` also turns on the AVR's weak internal pull-ups to 5V, and the firmware leaves them
   on. If you want the bus to stay strictly at 3.3V, turn them off after `Wire.begin()`.
@@ -243,10 +244,11 @@ end stops ([how to](../car_firmware/README.md#first-time-setup)).
   the 15° beam doesn't see the floor, and set the setback to 0.
 - **Timing:** one ping every 60ms (about 16Hz). Time the echo with the INT1 interrupt, never with a
   blocking `pulseIn()`: a missed echo would freeze the control loop for up to 38ms.
-- **Behaviour:** only *forward* throttle is limited. It's scaled down linearly between a slow-down
-  distance (e.g. 80cm) and a stop distance (e.g. 25cm), and blocked below that. Reverse always
-  works, so the car can back away. Add more stopping distance at high speed. Soft surfaces and
-  sharp angles can return no echo: treat "no echo" as "clear", not as "obstacle".
+- **Behaviour:** only *forward* throttle is limited, to the speed from which the car can still stop
+  25cm before the obstacle. Measure your car's braking distance and set it in the firmware
+  ([how](../car_firmware/README.md#first-time-setup)). Reverse always works, so the car can back
+  away. Soft surfaces and sharp angles can return no echo, which counts as "clear". A sensor that
+  gives no pulse at all is reported on the transmitter.
 
 ### 7. Bind button and status LED
 
@@ -258,7 +260,8 @@ A1 ──► R3 330Ω ──► LED anode ──► LED cathode ──► GND
 | LED pattern | Meaning |
 |-------------|---------|
 | On | Receiving packets |
-| Slow blink (1Hz) | Failsafe: no signal or transmitter menu open (motor coasting, steering centred) |
+| Slow blink (1Hz) | Failsafe: no signal or transmitter menu open (motor stopped, steering centred) |
+| On, with a short gap every second | Waiting for the throttle to return to neutral |
 | Fast blink (5Hz) | Bind mode |
 | Double blink | Battery low |
 | Flicker (10Hz) | Battery cut-off: motor disabled until power-off |
@@ -334,8 +337,8 @@ stall current, not just its running current.
   - use the TX's nRF24 settings: 16-bit CRC, dynamic payloads, auto-ack with ack payloads,
     5-byte address, and the channel and rate it learned during binding (defaults: channel 76, 1Mbps);
   - put a fresh `TelemetryPacket` in the ack queue after every received packet, with the battery
-    mV/% and the `TLM_FLAG_BATT_LOW` and `TLM_FLAG_FAILSAFE` flags;
-  - go to failsafe (EN low = motor coasting, servo centred) if no valid packet arrives for 300ms,
+    mV/% and the `TLM_FLAG_*` state flags;
+  - go to failsafe (motor brakes, then EN low; servo centred) if no valid packet arrives for 300ms,
     or if `CTRL_FLAG_HOLD` is set (transmitter menu open);
   - accept a `PKT_BIND` on its bound address as a channel/rate change.
 - **Binding:** hold the bind button (A2) while switching the car on. The car listens on the bind

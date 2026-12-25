@@ -35,7 +35,7 @@
 //  Radio (nRF24L01 or nRF24L01+) - channel and rate come from the transmitter when binding
 // -----------------------------------------------------------------------------
 #define NRF_PA_LEVEL       3    // 0 = MIN, 1 = LOW, 2 = HIGH, 3 = MAX
-#define FAILSAFE_MS        300  // no valid packet for this long -> motor coasts, steering centres
+#define FAILSAFE_MS        300  // no valid packet for this long -> motor brakes to a stop, steering centres
 #define REARM_AFTER_MS     2000 // after a loss this long, throttle must return to neutral first
 #define BIND_HOLD_MS       3000 // hold the bind button this long (while running) to enter bind mode
 
@@ -62,6 +62,7 @@
 #define MOTOR_RAMP_PER_S   4.0f   // max output change per second (4.0 = 0 -> full in 250 ms)
 #define SPEED_LIMIT_MIN    0.25f  // speed limit with Pot 1 fully left
 #define REVERSE_LIMIT      0.60f  // reverse is capped to this fraction of the forward limit
+#define MOTOR_BRAKING_S    1.2f   // time the car takes to stop from full speed with the motor braking (measure it, see README)
 
 // -----------------------------------------------------------------------------
 //  Steering servo (MG995)
@@ -85,8 +86,9 @@
 #define ASSIST_MAX         0.50f  // max correction, fraction of full lock
 #define ASSIST_CENTER_BAND 0.06f  // stick within this band = "go straight"
 #define ASSIST_MIN_THROTTLE 0.08f // assist only while the car is driven
-#define GYRO_CAL_SAMPLES   400    // power-up bias calibration (car must stand still ~1 s)
-#define GYRO_CAL_MAX_SPREAD 250   // raw counts; more spread = car moved, calibrate again
+#define GYRO_CAL_SAMPLES   100    // bias calibration: 1 s of standing still, repeated whenever the car stands
+#define GYRO_CAL_MAX_SPREAD 250   // raw counts; more spread = car moved, those samples don't count
+#define GYRO_RETRY_MS      500    // try a silent gyro again this often
 
 // -----------------------------------------------------------------------------
 //  Obstacle stop (HC-SR04, front)
@@ -94,9 +96,11 @@
 #define OBSTACLE_DEFAULT_ON 1
 #define SONAR_PERIOD_MS    60     // ping interval (~16 Hz)
 #define SONAR_ECHO_WAIT_MS 45     // HC-SR04 holds ECHO ~38 ms when it hears nothing
-#define OBSTACLE_STOP_CM   25     // forward throttle blocked below this
-#define OBSTACLE_SLOW_CM   80     // forward throttle scaled down below this
-#define OBSTACLE_SPEED_MARGIN_CM 40 // extra distance added at full forward speed
+#define SONAR_FAULT_PINGS  8      // this many pings without any echo pulse = sensor dead or unplugged
+#define OBSTACLE_STOP_CM   25     // the car stops this far from an obstacle
+#define OBSTACLE_BRAKING_CM 200   // distance the car needs to stop from full speed (measure it, see README).
+                                  // Closer than this + OBSTACLE_STOP_CM, the speed is limited to what
+                                  // still lets the car stop in time
 #define SONAR_SETBACK_CM   16     // sensor face to the front of the car (behind the windscreen
                                   // in car_chassis); distances above are from the front
 
@@ -108,7 +112,11 @@
 #define BATT_VREF_MV            5000.0f  // AVcc from the 5V converter; trim with BATT_CALIBRATION
 #define BATT_CALIBRATION        1.00f    // real voltage / displayed voltage
 #define BATT_PRESENT_MV         5000     // below this: no battery (running from USB)
-#define BATT_LOW_MV_PER_CELL    3400     // report "battery low" to the transmitter
+#define BATT_LOW_MV_PER_CELL    3400     // resting voltage: report "battery low" to the transmitter
+#define BATT_WARN_MV_PER_CELL   3150     // voltage under load, for BATT_WARN_DELAY_MS: close to the cut-off, report it too
+#define BATT_WARN_DELAY_MS      1000
+#define BATT_REST_MS            1000     // the voltage counts as resting after this long without load
+#define BATT_LOAD_SPEED         0.10f    // estimated speed that counts as load
 #define BATT_CUTOFF_MV_PER_CELL 3000     // stop the motor (latched until power-off)
 #define BATT_CUTOFF_DELAY_MS    2000     // must stay below cut-off this long (ignores load sag)
 

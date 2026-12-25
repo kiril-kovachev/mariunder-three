@@ -37,6 +37,11 @@ enum RcPacketType : uint8_t {
 #define TLM_FLAG_BATT_LOW     0x01  // target considers its battery low
 #define TLM_FLAG_FAILSAFE     0x02  // target is currently in failsafe
 #define TLM_FLAG_HAS_BATT     0x04  // battMv / battPct fields are valid
+#define TLM_FLAG_NOT_ARMED    0x08  // target waits for the throttle to return to neutral
+#define TLM_FLAG_BATT_CUTOFF  0x10  // motor is off to protect the battery
+#define TLM_FLAG_OBSTACLE_OFF 0x20  // the driver has switched the obstacle stop off
+#define TLM_FLAG_SONAR_FAULT  0x40  // obstacle sensor does not answer: no obstacle stop
+#define TLM_FLAG_GYRO_FAULT   0x80  // gyro missing or not calibrated: no steering assist
 
 // nRF24 data rate codes used in BindPacket.dataRate
 #define RC_NRF_RATE_250K 0
