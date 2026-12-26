@@ -667,8 +667,9 @@ are gone.
 * **Frame:** an arm up from each end of the tube, a cross bar over each side of the
   battery, a rail over the cap on the left, a rail over the stem's ridge on the right, and a
   12 mm beam along the middle of the collar's top. The arms are 10 mm wide along the tube and
-  5 mm thick. A gusset outside each arm's foot runs 14 mm up it from the tube's outer side, and
-  inside each top corner an 8 mm gusset sits under a corner plate, so the arms' joints to the
+  5 mm thick. A gusset outside each arm's foot runs 14 mm up it from the tube's outer side. The
+  arm's inner face runs into the tube in an 8 mm radius (it ended in a square 1 mm step before).
+  Inside each top corner an 8 mm gusset sits under a corner plate, so the arms' joints to the
   tube and to the cross bars are no longer bare corners. The faces that press on the battery stand
   1.5 mm clear of it. 2 mm foam tape on them takes up the battery's tolerance and stops it
   rattling. The saddles under the cap are shaped to its oval and stand 1.5 mm clear of it,

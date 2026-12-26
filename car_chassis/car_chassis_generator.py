@@ -285,6 +285,8 @@ BC_ARM_Y = (46.5, 51.5)         # arms down to the hinge tube, beside the cap's 
 BC_ARM_X = ((92.0, 102.0), (130.0, 140.0))   # the arms' x ranges: 10 mm along the tube, from its ends
 BC_ARM_GUSSET = (8.0, 14.0)     # inside each arm's top corner a gusset (legs) under a corner plate; outside
                                 # its foot a gusset from the tube's outer side this high up the arm
+BC_HEEL_R = 8.0                 # and inside its foot this radius from the arm's inner face, 1 mm inboard of the tube's
+                                # side, round into the tube, tangent to both (a square step before)
 BC_LUG = (80.0, 91.0, 7.0, 92.0)   # rear tower lug: x0, x1 (1.4 mm short of the battery), half width, gusset foot z
                                 # (top = RT_TOP)
 BC_REAR_SCREW = (87.2, 0.0)     # M3 x 16 down through the beam's rear tongue into an insert in the lug: 3 mm of wall
@@ -1718,7 +1720,8 @@ def part_floor_brace():
 def part_battery_clamp():
     """Frame over the battery, hinged along the cradle's left wall: a tube on the M3 x 70 pin
     between floor_rear's two knuckles, an arm up from it at each end of the battery (10 mm along
-    the tube, a gusset outside its foot onto the tube and one inside its top corner), a cross bar
+    the tube, a gusset outside its foot onto the tube, its inner face rounded into the tube, and a
+    gusset inside its top corner), a cross bar
     from each arm over to a right rail, a cap rail on the cap's top with a pusher down its end, a
     centre beam on the collar's top and a right rail on the stem's ridge. The beam runs back onto
     the rear tower's lug (M3 x 16 down into an insert); a tongue runs from the right rail over the
@@ -1749,9 +1752,15 @@ def part_battery_clamp():
              box(BAR_MAG[0] - 7.5, BAR_MAG[0] + 7.5, BC_RAIL_R[0], -BAR_MAG[1] + 7.5, BC_TOP - 7.0, BC_TOP)]  # body magnet's pad
     ya, yb = BC_ARM_Y
     gt, gb = BC_ARM_GUSSET
+    # each arm's heel: an arc on the arm's inner face (at its lower end, zh) that runs into the tube at (yt, zt)
+    yc, dr = ya + BC_HEEL_R, BC_HEEL_R - BC_KNUCKLE_R
+    zh = hz + math.sqrt(dr ** 2 - (yc - hy) ** 2)
+    yt, zt = hy - (yc - hy) / dr * BC_KNUCKLE_R, hz - (zh - hz) / dr * BC_KNUCKLE_R
     for (x0, x1), (ax0, ax1) in zip(BC_BARS, BC_ARM_X):
         parts.append(box(x0, x1, BC_RAIL_R[0], yb, zx, BC_TOP))                    # cross bar
-        parts.append(box(ax0, ax1, ya, yb, hz, BC_TOP))                            # arm
+        parts.append(box(ax0, ax1, ya, yb, zh, BC_TOP))                            # arm
+        parts.append(I(cyl((ax0, yc, zh), (ax1, yc, zh), BC_HEEL_R),               # its heel
+                       box(ax0 - 1, ax1 + 1, ya - 1, yt + 0.5, zt, zh + 0.1)))
         parts.append(box(ax0, ax1, ya - gt, yb, zx, BC_TOP))                       # corner plate
         parts.append(prism_yz([(ya, zx), (ya - gt, zx), (ya, zx - gt)], ax0, ax1))  # top gusset
         parts.append(prism_yz([(yb, hz), (hy + BC_KNUCKLE_R, hz), (yb, hz + gb)], ax0, ax1))   # foot gusset
