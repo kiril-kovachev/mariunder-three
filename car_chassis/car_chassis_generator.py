@@ -1840,8 +1840,10 @@ def part_rear_housing(which):
     for s in (-1, 1):
         g, ly = RLL_GAP[0] / 2, RLL_AXLE[1]
         for ya, yb in ((ly - g - RH_IN_EAR_T, ly - g), (ly + g, ly + g + RL_EAR_T)):
-            solid = U(solid, ear_y(RLL_AXLE[0], RLL_AXLE[2], s * ya, s * yb, 6.0, zc, x0=-1.0))
-        # web behind the rod-end eye: with the tube above, the clevis is a closed box
+            solid = U(solid, ear_y(RLL_AXLE[0], RLL_AXLE[2], s * ya, s * yb, 6.0, zc, x0=-1.0),
+                      box(-1.0, RLL_AXLE[0], s * ya, s * yb, RLL_AXLE[2] - 6.0, RLL_AXLE[2]))   # square behind the bolt
+        # web behind the rod-end eye: with the tube above, the clevis is a closed box. It joins both ears down
+        # to its bottom edge (they were round behind the bolt too, and its lowest 6 mm hung free)
         solid = U(solid, box(-1.0, RLL_AXLE[0] - RE_EYE_R - 1.0, s * (ly - g), s * (ly + g), RLL_AXLE[2] - 6.0, zc))
         # shock bottom: double-shear clevis on the tube (the eye between two ears, M3 bolt along Y)
         sx, sy, sz = RSH_BOT
@@ -1900,7 +1902,8 @@ def part_rear_housing(which):
     cuts.append(hole_y(RAF_APEX[0], RAF_APEX[2], RAF_APEX[1] - 11, RAF_APEX[1] + 11, RE_BOLT_CLR))
     for x, y in CASE_BOLTS:
         cuts += [vhole(x, y, CH_Z0 - 1, zc, M3_CLR), insert_up(x, y, zc),
-                 cyl((x, y, CH_Z0 - 2), (x, y, CH_Z0 + 3), HOUSING_POCKET_R)]
+                 cyl((x, y, CH_Z0 - 5), (x, y, CH_Z0 + 3), HOUSING_POCKET_R)]    # (and the key's way in past
+                                                                                  # the left lower-link ear)
     for x, y in TUBE_BOLTS:                 # through both halves, nyloc in a hex pocket in the block's top
         cuts += [vhole(x, y, TUBE_BLOCK[2] - 1, TUBE_BLOCK[3], M3_CLR),
                  cyl((x, y, TUBE_BLOCK[2] - 1), (x, y, TUBE_HEAD_Z), HOUSING_POCKET_R),

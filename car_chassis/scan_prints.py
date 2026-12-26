@@ -47,8 +47,7 @@ KNOWN = {
     "lower_arm": [(253, 257, 28, 33, 29, 39, "sharp corner where the two legs meet")],
     "rear_housing_lower": [
         (8, 17, 27, 31, 33, 40, "nut slot in the inner lower-link ear"),
-        (9, 14, 23, 26, 34, 39, "end of the lower link's bolt hole"),
-        (1, 6, 28, 32, 34, 37, "corner between the ear and a screw boss")],
+        (9, 14, 23, 26, 34, 39, "end of the lower link's bolt hole")],
     "rear_housing_upper": [(-8, -1, 29, 33, 54, 63, "nut slot in the inner shock ear")],
     "rear_tower": [
         (76, 80, 3, 20, 70, 79, "nut slots for the tie bolts to the cradle"),

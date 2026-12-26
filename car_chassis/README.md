@@ -253,9 +253,12 @@ The housing is located by a **4-link**:
   axle shifts sideways in roll. With a rod end at each end, the links swivel (5.9 deg at
   full roll) instead of twisting the bolts.
   * **Housing end:** the outer ear is 5.5 mm thick and the inner ear 7 mm. A web behind the
-    eye closes the clevis into a box. The M3 x 20 goes in from outside. Its nut sits in a
-    slot in the inner ear, open to the front, because the gear chamber leaves no room for
-    a spanner.
+    eye closes the clevis into a box. Behind the bolt the ears are square, so the web joins
+    them down to its bottom edge (they were round there, and its lowest 6 mm hung free). By a
+    finite-element estimate the bolt moves 8-26 % less under load. On the left, the inner ear is
+    notched for the head of the chamber screw beside it. The M3 x 20 goes in from outside. Its
+    nut sits in a slot in the inner ear, open to the front, because the gear chamber leaves no
+    room for a spanner.
   * **Tower end:** a pad on the pillar and a 5.5 mm outer ear, joined by bridges above and
     below the eye. The M3 x 30 goes in from outside, through the pillar, into a nyloc on
     the pillar's inner face.
@@ -852,7 +855,7 @@ shocks are at 75.0 and 82.6 mm. The axle steers 0.33 deg and moves 4.2 mm sidewa
 
 **Strength** is checked for two cases:
 
-* A **5 g landing** on all four wheels with the body on (2.51 kg). The printed parts weigh
+* A **5 g landing** on all four wheels with the body on (2.52 kg). The printed parts weigh
   what their walls, skins and infill come to. They used to count at half their solid weight,
   which left out about 0.2 kg.
 * **Full servo stall** (1.1 N m) into one steering arm.
@@ -1043,7 +1046,7 @@ Volumes and masses come from the generator. It weighs the parts as printed: 4 wa
 | floor_brace | 1 | 29 cm3 | Flat, countersinks on the bed. It is 238 x 52 mm: on a 220 mm bed, lay it diagonally | Plate under the rear tower's feet, rails with an X in each of the battery cradle's two bays and under the front floor, strip under the keel, front cross member; 4 mm thick. 16 countersunk holes |
 | battery_clamp | 1 | 38 cm3 | **Flip**: top on the bed, supports under the hinge tube | Frame over the battery: hinge tube, 2 arms gusseted at both ends (the gussets need no supports), 2 cross bars, 2 rails, the pusher, the seats for the body bar's 2 magnets, a centre beam with a tongue onto the rear tower's lug and a latch tongue onto the dock. 3.4 mm holes for the hinge pin and the 2 screws; no inserts |
 | motor_strap_rear / _mid / _front | 1 + 1 + 1 | 3 cm3 | On the flat ring face | 10 mm wide. Pocket in each side block for the bolt head |
-| rear_housing_lower | 1 | 24 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
+| rear_housing_lower | 1 | 25 cm3 | **Flip**: split face on the bed, clevises up | Bearing seats print as holes. A slot for an M3 nut in each inner lower-link ear |
 | rear_housing_upper | 1 | 24 cm3 | Split face on the bed | 4 inserts for the chamber screws, and a hex pocket for a nyloc in the top of each tube-end block. A slot for an M3 nut in the top of each inner shock ear |
 | pinion_carrier | 1 | 4.9 cm3 | Flange on the bed | Both pinion bearings. The roof of the driveshaft cup's pocket is a short bridge. Its 4 inserts go in the pad on the chamber's front wall |
 | rear_tower | 1 | 66 cm3 | Feet on the bed, 5 walls | Bridges above every eye, below the lower-link eyes, under the cross web at the back (45 mm between the pillars) and under the front wall (27 mm between its 45 deg gussets). The undersides of the spine gussets, of the battery clamp's lug (on the front of the top bar) and of the diagonals across the pillars' windows are at 45 deg. A slot for an M4 nut under the top bar at each shock bolt, 4 in the top of the front wall for the cradle tie bolts, and a hex pocket for one in the top of each foot. Inserts: 4 on top for the spine, 2 in the spine gussets, 1 in the clamp's lug |
